@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <cstdint>
 #include <iterator>
 
@@ -163,11 +164,15 @@ std::vector<std::string> Words(const std::string& text) {
 
 namespace catalist {
 
-std::optional<int> ParseNumber(const std::string& text) {
+std::optional<int> ParseNumber(std::string_view text, size_t most) {
 	bool digits =
-	    not text.empty() and text.size() <= 9 and
+	    not text.empty() and text.size() <= most and
 	    std::all_of(text.begin(), text.end(), [](char c) { return c >= '0' and c <= '9'; });
-	return digits ? std::optional<int>(std::stoi(text)) : std::nullopt;
+	if (not digits)
+		return std::nullopt;
+	int number = 0;
+	std::from_chars(text.data(), text.data() + text.size(), number);
+	return number;
 }
 
 }  // namespace catalist

@@ -50,7 +50,7 @@ int ReadChoice(App& app, int highest) {
 			                          output::Paint(">", output::kMagenta, app.color), highest));
 		if (not answer)
 			return 0;
-		auto number = ParseNumber(*answer);
+		auto number = ParseTyped(*answer);
 		if (number and *number <= highest)
 			return *number;
 		app.out << std::format("{} Enter a number from 0 to {}.\n",

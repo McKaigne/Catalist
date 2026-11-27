@@ -15,7 +15,7 @@ std::string Prompt(App& app, const std::string& text) {
 // Nothing on an empty answer; asks again until the answer is a whole number.
 std::optional<int> AskCount(App& app, const std::string& text, int highest = 0) {
 	while (auto answer = AskText(app, Prompt(app, text))) {
-		auto number = ParseNumber(*answer);
+		auto number = ParseTyped(*answer);
 		if (number and (highest == 0 or *number <= highest))
 			return number;
 		Warn(app, highest == 0

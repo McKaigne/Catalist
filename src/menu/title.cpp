@@ -53,7 +53,7 @@ void AskCount(App& app, const Entry& title, const std::string& prompt, CountFiel
 	auto text = AskText(app, std::format("{} (Enter to go back): ", prompt));
 	if (not text)
 		return;
-	auto number = ParseNumber(*text);
+	auto number = ParseTyped(*text);
 	if (not number) {
 		Warn(app, "Enter a whole number.");
 		return;
@@ -65,7 +65,7 @@ void AskScore(App& app, const Entry& title) {
 	auto text = AskText(app, "Score from 0 to 10 (Enter to go back): ");
 	if (not text)
 		return;
-	auto number = ParseNumber(*text);
+	auto number = ParseTyped(*text);
 	if (not number or *number > 10) {
 		Warn(app, "Enter a number from 0 to 10.");
 		return;

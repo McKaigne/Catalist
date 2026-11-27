@@ -18,6 +18,11 @@ namespace catalist {
 // counts as 0, so every menu can be left.
 [[nodiscard]] int ReadChoice(App& app, int highest);
 void Pause(App& app);
+// Typed numbers stop at six digits, so counts and their sums stay well inside
+// an int and every count saved can be read back.
+[[nodiscard]] inline std::optional<int> ParseTyped(const std::string& text) {
+	return ParseNumber(text, 6);
+}
 
 }  // namespace catalist
 

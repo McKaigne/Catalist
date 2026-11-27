@@ -26,7 +26,7 @@ Every screen is plain ASCII, so the sample runs below can be pasted into the PDF
 | Input validation and errors | Met   | =ReadChoice=, =AskCount=, =AskScore=, =AskDate=, =AskScoreFilter= |
 | User-friendly menu          | Met   | Numbered main menu and submenus, a numbered menu under each list |
 | Exit option                 | Met   | =0= on the main menu                                  |
-| Clean, readable code        | Met   | Google naming, 113 passing tests                      |
+| Clean, readable code        | Met   | Google naming, 114 passing tests                      |
 
 * Title Page
 *APP NAME:* Catalist
@@ -180,7 +180,7 @@ int ReadChoice(App& app, int highest) {
 			                          output::Paint(">", output::kMagenta, app.color), highest));
 		if (not answer)
 			return 0;
-		auto number = ParseNumber(*answer);
+		auto number = ParseTyped(*answer);
 		if (number and *number <= highest)
 			return *number;
 		app.out << std::format("{} Enter a number from 0 to {}.\n",
@@ -519,7 +519,7 @@ bool TitleHolds(const Entry& shown, const std::string& text) {
 }
 #+end_src
 
-Source: =src/core/text.cpp:124-148=
+Source: =src/core/text.cpp:125-149=
 #+begin_src cpp
 std::string Folded(const std::string& text) {
 	std::string folded;
@@ -691,7 +691,7 @@ auto text =
 	                         output::Paint(">", output::kMagenta, app.color)));
 if (not text)
 	break;
-auto row = ParseNumber(*text);
+auto row = ParseTyped(*text);
 if (row and *row > 0 and static_cast<size_t>(*row) <= last - first)
 	TitleScreen(app, shown[first + static_cast<size_t>(*row) - 1]);
 else
@@ -871,7 +871,7 @@ void AskScore(App& app, const Entry& title) {
 	auto text = AskText(app, "Score from 0 to 10 (Enter to go back): ");
 	if (not text)
 		return;
-	auto number = ParseNumber(*text);
+	auto number = ParseTyped(*text);
 	if (not number or *number > 10) {
 		Warn(app, "Enter a number from 0 to 10.");
 		return;
@@ -1104,7 +1104,7 @@ Source: =src/menu/add.cpp:15-26=
 // Nothing on an empty answer; asks again until the answer is a whole number.
 std::optional<int> AskCount(App& app, const std::string& text, int highest = 0) {
 	while (auto answer = AskText(app, Prompt(app, text))) {
-		auto number = ParseNumber(*answer);
+		auto number = ParseTyped(*answer);
 		if (number and (highest == 0 or *number <= highest))
 			return number;
 		Warn(app, highest == 0
@@ -1472,7 +1472,7 @@ bool WriteFile(const std::filesystem::path& file, const std::string& text) {
 *** 8.4 A damaged file is never saved over
 Catalist names the bad row and stops.
 
-Source: =src/storage/catalogue.cpp:125-150=
+Source: =src/storage/catalogue.cpp:125-151=
 #+begin_src cpp
 Result<bool> Catalogue::Load() {
 	anime_.clear();
@@ -1488,7 +1488,8 @@ Result<bool> Catalogue::Load() {
 
 	auto records = csv_codec::SplitRecords(*text);
 	if (records.empty() or records[0] != csv_codec::kHeader)
-		return std::unexpected(std::format("{} is not a Catalist list", file_.string()));
+		return std::unexpected(std::format(
+		    "{} is not a Catalist list, or was saved by an older version", file_.string()));
 	for (size_t i = 1; i < records.size(); ++i) {
 		auto row = csv_codec::DecodeEntry(csv_codec::SplitFields(records[i]));
 		if (not row or FindById(GetList(row->type), row->id))
@@ -1700,7 +1701,7 @@ Capture these at a terminal, then caption them Figure 1, Figure 2 and so on. The
 12. Exit.
 
 * Testing and Sample Runs
-The project has 113 automated tests, including a smoke test that runs the real program, and all of them pass at this commit. They use temporary data.
+The project has 114 automated tests, including a smoke test that runs the real program, and all of them pass at this commit. They use temporary data.
 
 These runs are real output from a small sample list, captured at an 80-column terminal (the first at 120 columns, so the big logo shows). =[main menu]= marks where the home screen was drawn again.
 

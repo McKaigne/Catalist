@@ -194,7 +194,10 @@ void ChangeTitle(App& app, const Entry& before, const Entry& after) {
 		Note(app, "Nothing changed.");
 		return;
 	}
-	app.db.UpdateEntry(after);
+	if (not app.db.UpdateEntry(after)) {
+		Fail(app, "that title is no longer in your lists");
+		return;
+	}
 	if (not app.db.Save(app.Stamp())) {
 		Fail(app, std::format("could not save {}", app.db.file().string()));
 		return;

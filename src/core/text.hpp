@@ -3,6 +3,7 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace catalist::utf8 {
@@ -24,8 +25,8 @@ namespace catalist::utf8 {
 
 namespace catalist {
 
-// Digits only, at most nine of them: no sign, space or other character.
-[[nodiscard]] std::optional<int> ParseNumber(const std::string& text);
+// Digits only, at most `most` of them: no sign, space or other character.
+[[nodiscard]] std::optional<int> ParseNumber(std::string_view text, size_t most = 9);
 
 }  // namespace catalist
 

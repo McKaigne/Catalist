@@ -159,7 +159,7 @@ void AskScoreFilter(App& app, ListView& view) {
 	auto text = AskText(app, "Score from 1 to 10, or 0 for no score (Enter to go back): ");
 	if (not text)
 		return;
-	auto number = ParseNumber(*text);
+	auto number = ParseTyped(*text);
 	if (not number or *number > 10) {
 		Warn(app, "Enter a number from 0 to 10.");
 		Pause(app);
@@ -300,7 +300,7 @@ void ListScreen(App& app, MediaType type) {
 					                         output::Paint(">", output::kMagenta, app.color)));
 				if (not text)
 					break;
-				auto row = ParseNumber(*text);
+				auto row = ParseTyped(*text);
 				if (row and *row > 0 and static_cast<size_t>(*row) <= last - first)
 					TitleScreen(app, shown[first + static_cast<size_t>(*row) - 1]);
 				else

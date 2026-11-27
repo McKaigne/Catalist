@@ -37,3 +37,13 @@ TEST_CASE("utf8 folded ignores case and punctuation") {
 	CHECK(utf8::Words("Odd, Taxi") == std::vector<std::string>{"odd", "taxi"});
 	CHECK(utf8::Words("--").empty());
 }
+
+TEST_CASE("parse number takes only digits, up to a limit") {
+	CHECK(catalist::ParseNumber("0") == 0);
+	CHECK(catalist::ParseNumber("123456789") == 123456789);
+	CHECK_FALSE(catalist::ParseNumber("1234567890"));
+	CHECK_FALSE(catalist::ParseNumber("1234567", 6));
+	CHECK_FALSE(catalist::ParseNumber(""));
+	CHECK_FALSE(catalist::ParseNumber("-1"));
+	CHECK_FALSE(catalist::ParseNumber(" 1"));
+}

@@ -28,9 +28,9 @@ bool HasDateShape(std::string_view text) {
 std::optional<IsoDate> IsoDate::Parse(std::string_view date_str) {
 	if (not HasDateShape(date_str))
 		return std::nullopt;
-	auto year = ParseNumber(std::string(date_str.substr(0, 4)));
-	auto month = ParseNumber(std::string(date_str.substr(5, 2)));
-	auto day = ParseNumber(std::string(date_str.substr(8, 2)));
+	auto year = ParseNumber(date_str.substr(0, 4));
+	auto month = ParseNumber(date_str.substr(5, 2));
+	auto day = ParseNumber(date_str.substr(8, 2));
 	if (not year or not month or not day)
 		return std::nullopt;
 	return FromParts(*year, *month, *day);

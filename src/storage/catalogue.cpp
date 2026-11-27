@@ -136,7 +136,8 @@ Result<bool> Catalogue::Load() {
 
 	auto records = csv_codec::SplitRecords(*text);
 	if (records.empty() or records[0] != csv_codec::kHeader)
-		return std::unexpected(std::format("{} is not a Catalist list", file_.string()));
+		return std::unexpected(std::format(
+		    "{} is not a Catalist list, or was saved by an older version", file_.string()));
 	for (size_t i = 1; i < records.size(); ++i) {
 		auto row = csv_codec::DecodeEntry(csv_codec::SplitFields(records[i]));
 		if (not row or FindById(GetList(row->type), row->id))

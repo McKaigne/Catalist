@@ -19,6 +19,7 @@
 \usepackage[table]{xcolor}
 \usepackage{fancyhdr,titlesec,enumitem,booktabs,tabularx,array,float,caption,needspace}
 \usepackage{fancyvrb}
+\usepackage[most]{tcolorbox}
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric,shapes.misc,positioning,arrows.meta,calc}
 \usepackage[hidelinks]{hyperref}
@@ -74,21 +75,26 @@
 % the type size so the line fits the page; #2 is the window title.
 \ExplSyntaxOn
 \NewDocumentCommand{\termsize}{m}{
-  \dim_set:Nn \l_tmpa_dim { \fp_eval:n { min(9, 466 / (#1 * 0.6)) } pt }
+  \dim_set:Nn \l_tmpa_dim { \fp_eval:n { min(9, 444 / (#1 * 0.6)) } pt }
   \dim_set:Nn \l_tmpb_dim { 1.3 \l_tmpa_dim }
   \fontsize{\l_tmpa_dim}{\l_tmpb_dim}\selectfont
 }
 \ExplSyntaxOff
 
-% A captured screen, set like any code listing: rules above and below and
-% the program's own colours. #1 is the widest line, which sets the type size
-% so the line fits; #2 names what ran.
+% A captured screen, drawn as a picture of the terminal: its own background
+% and a thin border, so it does not read as text typed into the page. #1 is
+% the widest line, which sets the type size so the line fits; #2 names what
+% ran.
+\definecolor{screenbg}{HTML}{F5F5F7}
+\definecolor{screenrule}{HTML}{B4B7C0}
+\tcbset{screenbox/.style={enhanced, colback=screenbg, colframe=screenrule, boxrule=0.8pt,
+  arc=2pt, left=10pt, right=10pt, top=8pt, bottom=8pt, before skip=4pt, after skip=6pt}}
 \newenvironment{terminal}[2]
   {\VerbatimEnvironment
-   \begin{Verbatim}[commandchars=\|\{\}, frame=lines, framerule=0.4pt, framesep=7pt,
-                    rulecolor=\color{muted}, xleftmargin=0pt,
+   \begin{tcolorbox}[screenbox]
+   \begin{Verbatim}[commandchars=\|\{\},
                     formatcom={\color{termfg}\termfont\termsize{#1}}]}
-  {\end{Verbatim}}
+  {\end{Verbatim}\end{tcolorbox}}
 
 \newcommand{\screen}[1]{\input{screens/#1}}
 \newenvironment{shot}{\begin{figure}[H]\centering}{\end{figure}}

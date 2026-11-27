@@ -1612,43 +1612,43 @@ Once, before the move to CSV, the real list was matched against AniList by MyAni
 flowchart TD
     A([Start]) --> B[Load catalist.csv]
     B --> C{File readable?}
-    C -- No --> D[Show the error and stop]
-    C -- Yes --> E[Show the home screen and main menu]
+    C -- No --> D([Show the error and stop])
+    C -- Yes --> E[Show the main menu]
     E --> F[/Read choice/]
     F --> G{Number from 0 to 3?}
     G -- No --> F
-    G -- 0 --> Z([Goodbye and exit])
-    G -- 3 --> T[Import or export MyAnimeList XML]
-    T --> E
+    G -- 0 --> Z([Goodbye])
+    G -- 3 --> T[/Import & Export: read choice 0 to 4/]
+    T -- 0 --> E
+    T -- 1 or 2 --> IM[Import the XML file, asking about values that differ]
+    IM --> SI[Save catalist.csv]
+    SI --> T
+    T -- 3 or 4 --> EX[Write the XML file]
+    EX --> T
     G -- 1 or 2 --> L[Show the Anime or Manga list]
     L --> K[/Read choice/]
     K --> W{Number from 0 to 9?}
     W -- No --> K
     W -- 0 --> E
+    W -- 2 to 5, 7 to 9 --> V[Search, filter, sort, clear, stats or page]
+    V --> L
+    W -- 6 --> AN[/Read the name/]
+    AN --> AQ{Blank or in the list already?}
+    AQ -- Yes --> L
+    AQ -- No --> AD[/Read the total, status and progress/]
+    AD --> SA[Save catalist.csv]
+    SA --> L
     W -- 1 --> ON[/Read a title number/]
-    ON --> TP[Open the title page]
-    W -- 2 --> SR[/Read text and search the list/]
-    W -- 3 or 4 --> FS[Choose a filter or sort]
-    W -- 5 --> CL[Clear the search and filters]
-    W -- 6 --> AD[Type the name, total and status]
-    W -- 7 --> ST[Show the list's stats]
-    W -- 8 or 9 --> PG[Next or previous page]
+    ON --> TP[Show the title page]
     TP --> TA{Action?}
-    TA -- 1 to 5 --> UP[Change progress, status, score or details]
-    TA -- 6 --> RM{Confirm remove?}
-    RM -- Yes --> DEL[Remove the title]
+    TA -- 1 to 5 --> UP[Change the title]
+    UP --> SU[Save catalist.csv]
+    SU --> TP
+    TA -- 6 --> RM{Confirm?}
     RM -- No --> TP
-    UP --> SV[Save catalist.csv]
-    AD --> SV
-    DEL --> SV
-    SV --> L
-    UP -.-> TP
+    RM -- Yes --> DEL[Remove the title]
+    DEL --> SA
     TA -- 0 --> L
-    FS --> L
-    CL --> L
-    ST --> L
-    PG --> L
-    SR --> L
 #+end_src
 
 * Pseudocode
@@ -1661,7 +1661,7 @@ DO
     READ choice, asking again until it is a number from 0 to 3
     SWITCH choice
         CASE 1, 2: OPEN the anime or manga list
-        CASE 3:    import or export a MyAnimeList XML file
+        CASE 3:    open IMPORT & EXPORT
 WHILE choice is not 0
 SHOW "Goodbye!"
 
@@ -1670,25 +1670,65 @@ OPEN a list:
         SHOW the titles that match the search and filters, sorted, 20 a page
         READ choice, asking again until it is a number from 0 to 9
         SWITCH choice
-            CASE 0: return to the main menu
-            CASE 1: READ a title number; IF it is on the page THEN open it
+            CASE 1: READ a title number; IF it is on the page THEN OPEN that title
             CASE 2: READ text and search the list
                     IF nothing matches THEN keep the list and name the closest title
-            CASE 3, 4: filter or sort        CASE 5: clear the search and filters
-            CASE 6: add a title              CASE 7: show stats
-            CASE 8, 9: next or previous page
+            CASE 3: filter by status, score or format
+            CASE 4: sort, or reverse the order
+            CASE 5: clear the search and filters
+            CASE 6: ADD a title
+            CASE 7: show the list's stats
+            CASE 8, 9: go to the next or previous page
+            CASE 0: return to the main menu
 
 OPEN a title:
     LOOP
         SHOW the title's card and its actions
-        READ choice from 0 to 6
+        READ choice, asking again until it is a number from 0 to 6
         SWITCH choice
             CASE 1: count one more episode or chapter, unless at the total
-            CASE 2: set progress      CASE 3: set status, unless it is refused
-            CASE 4: set score         CASE 5: set total, volumes, dates or name
+            CASE 2: set progress
+            CASE 3: set status, unless the status is refused
+            CASE 4: set score from 0 to 10
+            CASE 5: set total, volumes, dates or name
             CASE 6: IF confirmed THEN remove the title and return to the list
             CASE 0: return to the list
         SAVE catalist.csv after every change
+
+ADD a title:
+    READ the name; IF it is blank THEN return to the list
+    IF the name is in the list already THEN say so and return to the list
+    READ the total, or none if unknown, asking again until it is a whole number
+    READ the status
+    IF the status is Watching, On Hold or Dropped THEN
+        READ the progress, asking again until it is a whole number up to the total
+    IF Watching and the progress is at the total THEN make it Completed
+    SAVE catalist.csv and return to the list
+
+IMPORT & EXPORT:
+    DO
+        SHOW the Import & Export menu
+        READ choice, asking again until it is a number from 0 to 4
+        SWITCH choice
+            CASE 1, 2: IMPORT an anime or manga XML file
+            CASE 3, 4: EXPORT the anime or manga list
+    WHILE choice is not 0
+
+IMPORT a file:
+    READ the file name; IF it is blank THEN return
+    IF the file cannot be read, is compressed or has no titles of this kind THEN
+        show the error and return
+    FOR each title in the file
+        IF it is in the list already and some values differ THEN
+            SHOW both values and READ k, f, r, t or q
+            IF q THEN cancel, and import nothing
+    ADD the new titles, and take the file's values where the answer was f or t
+    SAVE catalist.csv
+
+EXPORT a list:
+    READ the file name; IF it is blank THEN return
+    IF the file exists and the answer to "Replace it?" is no THEN return
+    WRITE the list as MyAnimeList XML
 #+end_example
 
 * Screenshots of the Running Program

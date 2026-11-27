@@ -1562,47 +1562,85 @@ These were decided during development, then replaced when the course requirement
 Once, before the move to CSV, the real list was matched against AniList by MyAnimeList id. Of 680 titles, 671 gained an AniList id (no longer kept) and 441 gained a different English name. Nine keep their romaji name only. That one-off script is not part of the program.
 
 * Flowchart
+The flowchart is in five parts, one for each kind of screen. A lettered circle joins them: an arrow into a circle carries on at the top of the part with that letter. Each menu asks again until the answer is one of its numbers.
+
+** M: Start and the main menu
 #+begin_src mermaid
 flowchart TD
     A([Start]) --> B[Load catalist.csv]
-    B --> C{File readable?}
-    C -- No --> D([Show the error and stop])
-    C -- Yes --> E[Show the main menu]
-    E --> F[/Read choice/]
-    F --> G{Number from 0 to 3?}
-    G -- No --> F
-    G -- 0 --> Z([Goodbye])
-    G -- 3 --> T[/Import & Export: read choice 0 to 4/]
-    T -- 0 --> E
-    T -- 1 or 2 --> IM[Import the XML file, asking about values that differ]
-    IM --> SI[Save catalist.csv]
-    SI --> T
-    T -- 3 or 4 --> EX[Write the XML file]
-    EX --> T
-    G -- 1 or 2 --> L[Show the Anime or Manga list]
-    L --> K[/Read choice/]
-    K --> W{Number from 0 to 9?}
-    W -- No --> K
-    W -- 0 --> E
-    W -- 2 to 5, 7 to 9 --> V[Search, filter, sort, clear, stats or page]
-    V --> L
-    W -- 6 --> AN[/Read the name/]
-    AN --> AQ{Blank or in the list already?}
-    AQ -- Yes --> L
-    AQ -- No --> AD[/Read the total, status and progress/]
-    AD --> SA[Save catalist.csv]
-    SA --> L
-    W -- 1 --> ON[/Read a title number/]
-    ON --> TP[Show the title page]
-    TP --> TA{Action?}
-    TA -- 1 to 5 --> UP[Change the title]
+    B --> C{Readable?}
+    C -- No --> D([Show the error, stop])
+    C -- Yes --> M((M))
+    M --> E[Show the main menu]
+    E --> F[/Read 0 to 3/]
+    F -- 0 --> Z([Goodbye])
+    F -- 1 or 2 --> L((L))
+    F -- 3 --> X((X))
+    classDef c font-weight:bold,fill:#eef0f3
+    class M,L,X c
+#+end_src
+
+** L: A list
+#+begin_src mermaid
+flowchart TD
+    L((L)) --> SL[Show the Anime or Manga list]
+    SL --> F[/Read 0 to 9/]
+    F -- 0 --> M((M))
+    F -- 1 --> ON[/Read a title number/]
+    ON --> OK{On page?}
+    OK -- Yes --> T((T))
+    OK -- No --> L2((L))
+    F -- 6 --> A((A))
+    F -- other --> V[Search, filter, sort, clear, stats or page]
+    V --> L3((L))
+    classDef c font-weight:bold,fill:#eef0f3
+    class L,M,T,A,L2,L3 c
+#+end_src
+
+** T: A title page
+#+begin_src mermaid
+flowchart TD
+    T((T)) --> TP[Show the title page]
+    TP --> F[/Read 0 to 6/]
+    F -- 0 --> L((L))
+    F -- 1 to 5 --> UP[Change the title]
     UP --> SU[Save catalist.csv]
-    SU --> TP
-    TA -- 6 --> RM{Confirm?}
-    RM -- No --> TP
-    RM -- Yes --> DEL[Remove the title]
-    DEL --> SA
-    TA -- 0 --> L
+    SU --> T2((T))
+    F -- 6 --> RM{y or n?}
+    RM -- n --> T3((T))
+    RM -- y --> DEL[Remove the title]
+    DEL --> SA[Save catalist.csv]
+    SA --> L2((L))
+    classDef c font-weight:bold,fill:#eef0f3
+    class T,L,T2,T3,L2 c
+#+end_src
+
+** A: Add a title
+#+begin_src mermaid
+flowchart TD
+    A((A)) --> AN[/Read the name, Enter goes back/]
+    AN --> AQ{Listed?}
+    AQ -- Yes --> L4((L))
+    AQ -- No --> AD[/Read total, status, progress/]
+    AD --> SA[Save catalist.csv]
+    SA --> L5((L))
+    classDef c font-weight:bold,fill:#eef0f3
+    class A,L4,L5 c
+#+end_src
+
+** X: Import & Export
+#+begin_src mermaid
+flowchart TD
+    X((X)) --> T[Show Import & Export]
+    T --> F[/Read 0 to 4/]
+    F -- 0 --> M((M))
+    F -- 1 or 2 --> IM[Import the XML, asking about values that differ]
+    IM --> S[Save catalist.csv]
+    S --> X2((X))
+    F -- 3 or 4 --> EX[Write the XML file]
+    EX --> X3((X))
+    classDef c font-weight:bold,fill:#eef0f3
+    class X,M,X2,X3 c
 #+end_src
 
 * Pseudocode

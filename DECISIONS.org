@@ -264,7 +264,7 @@ DrawOptions(app, {"Anime", "Manga", "Import & Export"}, "Exit");
 *** 2.2 Breadcrumb headings
 Each screen is headed by its path, separated by slashes, such as =Catalist / Anime / Filter / By Status=. The last part is bold. A title's page includes its name.
 
-Source: =src/menu/list.cpp:253=
+Source: =src/menu/list.cpp:252=
 #+begin_src cpp
 std::string crumb = std::format("Catalist / {}", TypeToString(type));
 #+end_src
@@ -554,7 +554,7 @@ std::string Folded(const std::string& text) {
 *** 3.3 A typo gets a suggestion
 A search that finds nothing leaves the list as it was and names the closest title, such as "Nothing matches 'freiren'. Did you mean Sousou no Frieren?".
 
-Source: =src/menu/list.cpp:318-328=
+Source: =src/menu/list.cpp:317-327=
 #+begin_src cpp
 ListView searched = view;
 searched.search = *text;
@@ -588,7 +588,7 @@ std::optional<int> TypoCost(const std::vector<std::string>& words, const std::st
 #+end_src
 
 *** 3.4 Filters by status, score and format
-3 Filter narrows the list to one status, one score (=0= for no score) or, for anime, one format. Filters and the search combine, and Clear Filters, or 5 Clear Search/Filter on the list, removes them all.
+3 Filter opens a menu: By Status, By Score (=0= for no score), By Format for anime only, and Clear Filters. Each filter keeps one value, and choosing it again replaces that value. Filters of different kinds and the search all apply together. Clear Filters removes the filters and keeps the search; 5 Clear Search/Filter on the list removes both.
 
 Source: =src/menu/list.cpp:42-47=
 #+begin_src cpp
@@ -600,7 +600,7 @@ bool Shows(const ListView& view, const Entry& e) {
 }
 #+end_src
 
-Source: =src/menu/list.cpp:189-220=
+Source: =src/menu/list.cpp:188-219=
 #+begin_src cpp
 void AskFilter(App& app, ListView& view, const std::string& crumb) {
 	bool anime = view.type == MediaType::kAnime;
@@ -660,7 +660,7 @@ int Compare(const Entry& a, const Entry& b, SortKey key) {
 }
 #+end_src
 
-Source: =src/menu/list.cpp:222-239=
+Source: =src/menu/list.cpp:221-238=
 #+begin_src cpp
 void AskSort(App& app, ListView& view, const std::string& crumb) {
 	ClearScreen(app);
@@ -705,7 +705,7 @@ std::string Narrowed(const ListView& view) {
 *** 3.7 Long lists are paged
 A list shows 20 titles a page, numbered from 1 on each page. 8 and 9 move between pages. 1 Open a Title asks for a title number, and one that is not on the page is refused with a note.
 
-Source: =src/menu/list.cpp:295-309=
+Source: =src/menu/list.cpp:294-308=
 #+begin_src cpp
 if (shown.empty()) {
 	notice = "There are no titles to open.";

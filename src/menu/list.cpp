@@ -180,7 +180,6 @@ void AskFormatFilter(App& app, ListView& view, const std::string& heading) {
 }
 
 void ClearFilters(ListView& view) {
-	view.search.clear();
 	view.status.reset();
 	view.score.reset();
 	view.format.reset();
@@ -335,6 +334,7 @@ void ListScreen(App& app, MediaType type) {
 				AskSort(app, view, crumb);
 				break;
 			case 5:
+				view.search.clear();
 				ClearFilters(view);
 				view.page = 0;
 				break;

@@ -144,6 +144,13 @@ TEST_CASE_FIXTURE(MenuFixture, "menu filters by status, score and format, and cl
 	CHECK(Has(LastList(out), "2 of 2 titles   Sorted"));
 }
 
+TEST_CASE_FIXTURE(MenuFixture, "menu clear filters keeps the search") {
+	Seed();
+	CHECK(Run("1\n2\ntaxi\n3\n1\n2\n3\n4\n0\n0\n") == 0);
+	CHECK(Has(out, "1 of 2 titles: 'taxi', Watching"));
+	CHECK(Has(LastList(out), "1 of 2 titles: 'taxi'   Sorted"));
+}
+
 TEST_CASE_FIXTURE(MenuFixture, "menu gives manga no format filter") {
 	Seed();
 	CHECK(Run("2\n3\n0\n0\n0\n") == 0);

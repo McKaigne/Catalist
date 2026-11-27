@@ -44,8 +44,10 @@ numbered menu: 1 Open a Title (then type its number), 2 Search, 3 Filter,
 
 [[file:docs/screenshots/search.png]]
 
-3 Filter narrows by status, score or (for anime) format. 4 Sort orders by
-last updated, title, status, score, progress or start date, or reverses.
+3 Filter narrows by status, score or (for anime) format; filters of
+different kinds and the search apply together. Its Clear Filters keeps the
+search, and 5 on the list clears both. 4 Sort orders by last updated, title,
+status, score, progress or start date, or reverses.
 
 [[file:docs/screenshots/filter.png]]
 

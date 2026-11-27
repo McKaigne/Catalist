@@ -54,7 +54,7 @@ int RunMenu(App& app) {
 				break;
 		}
 	} while (choice != 0);
-	app.out << output::Paint("Goodbye!", output::kMagenta, app.color) << "\n";
+	app.out << output::Paint("Goodbye!", output::kPink, app.color) << "\n";
 	return 0;
 }
 

@@ -73,7 +73,7 @@ char AskClash(App& app) {
 	                          {'r', "Keep Rest"},
 	                          {'t', "File Rest"},
 	                          {'q', "Quit"}})
-		keys += std::format("{} {}  ", output::Paint(std::string(1, key), output::kCyan, app.color),
+		keys += std::format("{} {}  ", output::Paint(std::string(1, key), output::kPurple, app.color),
 		                    label);
 	while (true) {
 		auto answer = ReadLine(app, keys.substr(0, keys.size() - 2) + ": ");
@@ -125,7 +125,7 @@ void ShowPathHelp(App& app, MediaType type) {
 	        << std::format("  ~ means your home folder: {}\n\n", gray(ExpandHome("~")))
 	        << "  For example:\n";
 	for (const auto& path : {name, "~/Downloads/" + name, ExpandHome("~/Downloads/" + name)})
-		app.out << "    " << output::Paint(path, output::kCyan, app.color) << "\n";
+		app.out << "    " << output::Paint(path, output::kPurple, app.color) << "\n";
 	app.out << "\n";
 }
 
@@ -145,7 +145,7 @@ bool ImportFile(App& app, MediaType type, const std::string& heading) {
 	    TypeKey(type), ExampleFile(type));
 	ShowPathHelp(app, type);
 	auto typed = AskText(app, std::format("{} File to import (Enter to go back): ",
-	                                      output::Paint(">", output::kMagenta, app.color)));
+	                                      output::Paint(">", output::kPink, app.color)));
 	if (not typed)
 		return false;
 	std::string path = FullPath(*typed);
@@ -198,7 +198,7 @@ bool ExportList(App& app, MediaType type, const std::string& heading) {
 	    TypeKey(type));
 	ShowPathHelp(app, type);
 	auto typed = AskText(app, std::format("{} File to save (Enter to go back): ",
-	                                      output::Paint(">", output::kMagenta, app.color)));
+	                                      output::Paint(">", output::kPink, app.color)));
 	if (not typed)
 		return false;
 	std::string path = FullPath(*typed);

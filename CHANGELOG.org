@@ -39,6 +39,9 @@ Entries below that describe them no longer apply.
   edit distance behind it. The note now only says that nothing matches.
 - Capital K and F at an import clash meaning r and t, which the prompt did
   not show. Capitals now mean the same as small letters.
+- Colours follow the Aura theme: purple numbers and logo, green for done,
+  orange stars and warnings, pink prompts, red errors. The logo is one colour
+  instead of a gradient.
 - Typed numbers stop at six digits, so a count raised by one episode at a
   time can always be saved and read back, and Stats totals cannot overflow.
 - The CI workflow, =.clangd=, and macOS from the flake. GCC builds Catalist;

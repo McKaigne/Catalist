@@ -35,8 +35,8 @@ std::optional<std::string> AskText(App& app, const std::string& prompt) {
 
 bool AskYes(App& app, const std::string& question) {
 	auto answer = ReadLine(
-	    app, std::format("{} ({}/{}): ", question, output::Paint("y", output::kCyan, app.color),
-		                 output::Paint("n", output::kCyan, app.color)));
+	    app, std::format("{} ({}/{}): ", question, output::Paint("y", output::kPurple, app.color),
+		                 output::Paint("n", output::kPurple, app.color)));
 	if (not answer)
 		return false;
 	std::string word = utf8::Lowercase(*answer);
@@ -47,14 +47,14 @@ int ReadChoice(App& app, int highest) {
 	while (true) {
 		auto answer =
 		    ReadLine(app, std::format("{} Enter choice [0-{}]: ",
-			                          output::Paint(">", output::kMagenta, app.color), highest));
+			                          output::Paint(">", output::kPink, app.color), highest));
 		if (not answer)
 			return 0;
 		auto number = ParseTyped(*answer);
 		if (number and *number <= highest)
 			return *number;
 		app.out << std::format("{} Enter a number from 0 to {}.\n",
-		                       output::Paint("!", output::kYellow, app.color), highest);
+		                       output::Paint("!", output::kOrange, app.color), highest);
 	}
 }
 

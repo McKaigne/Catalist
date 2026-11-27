@@ -87,13 +87,13 @@ void PrintRows(App& app, const ListView& view, const std::vector<Entry>& shown, 
 	for (size_t i = first; i < last; ++i) {
 		const Entry& e = shown[i];
 		std::vector<output::Styled> row = {
-		    {std::format("  {:>{}}", i - first + 1, digits), output::kCyan},
+		    {std::format("  {:>{}}", i - first + 1, digits), output::kPurple},
 		    {StatusMark(e.status), StatusColor(e.status)},
 		    {DisplayName(e)}};
 		if (anime)
 			row.push_back({MediaFormatLabel(e.format)});
-		row.push_back({output::Stars(e.score), output::kYellow});
-		row.push_back({OutOf(e.progress, e.total_units), output::kCyan});
+		row.push_back({output::Stars(e.score), output::kOrange});
+		row.push_back({OutOf(e.progress, e.total_units), output::kPurple});
 		rows.push_back(row);
 	}
 	std::vector<output::TableColumn> columns = {{}, {}, {.flexible = true}};
@@ -114,7 +114,7 @@ void PrintListMenu(App& app) {
 	constexpr int kRows = 5;
 	constexpr int kLabelWidth = 19;
 	auto number = [&app](int n) {
-		return output::Paint(std::to_string(n), output::kCyan, app.color);
+		return output::Paint(std::to_string(n), output::kPurple, app.color);
 	};
 	app.out << "\n";
 	for (int row = 1; row <= kRows; ++row) {
@@ -146,7 +146,7 @@ void PrintStats(App& app, MediaType type) {
 	}
 	row("Mean score",
 	    mean > 0.0 ? std::format("{:.2f}  {}", mean,
-	                             output::Paint(output::Stars(mean), output::kYellow, app.color))
+	                             output::Paint(output::Stars(mean), output::kOrange, app.color))
 	               : "-");
 	row(anime ? "Episodes" : "Chapters", std::to_string(TotalProgress(list)));
 	if (not anime)
@@ -297,7 +297,7 @@ void ListScreen(App& app, MediaType type) {
 				}
 				auto text =
 				    AskText(app, std::format("{} Title number (Enter to go back): ",
-					                         output::Paint(">", output::kMagenta, app.color)));
+					                         output::Paint(">", output::kPink, app.color)));
 				if (not text)
 					break;
 				auto row = ParseTyped(*text);
@@ -310,7 +310,7 @@ void ListScreen(App& app, MediaType type) {
 			case 2: {
 				auto text =
 				    AskText(app, std::format("{} Search {} (Enter to go back): ",
-					                         output::Paint(">", output::kMagenta, app.color),
+					                         output::Paint(">", output::kPink, app.color),
 					                         TypeKey(type)));
 				if (not text)
 					break;

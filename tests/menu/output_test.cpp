@@ -12,7 +12,7 @@ TEST_CASE("output writes a dash for a date that is not there") {
 }
 
 TEST_CASE("output paints only when colours are on") {
-	CHECK(output::Paint("new", output::kGreen, true) == "\x1b[32mnew\x1b[0m");
+	CHECK(output::Paint("new", output::kGreen, true) == "\x1b[38;2;97;255;202mnew\x1b[0m");
 	CHECK(output::Paint("new", output::kGreen, false) == "new");
 	CHECK(output::Paint("plain", nullptr, true) == "plain");
 }

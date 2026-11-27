@@ -19,12 +19,13 @@ namespace catalist::output {
 
 inline const char* const kBold = "1";
 inline const char* const kDim = "2";
-inline const char* const kRed = "31";
-inline const char* const kGreen = "32";
-inline const char* const kYellow = "33";
-inline const char* const kMagenta = "35";
-inline const char* const kCyan = "36";
-inline const char* const kGray = "90";
+// The Aura theme's colors.
+inline const char* const kPurple = "38;2;162;119;255";
+inline const char* const kGreen = "38;2;97;255;202";
+inline const char* const kOrange = "38;2;255;202;133";
+inline const char* const kPink = "38;2;246;148;255";
+inline const char* const kRed = "38;2;255;103;103";
+inline const char* const kGray = "38;2;109;109;109";
 
 // A bar of # for what is done and - for what is left, in brackets.
 [[nodiscard]] std::string Bar(int done, int total, int width, bool color);
@@ -42,7 +43,6 @@ struct Styled {
 
 [[nodiscard]] std::string Rows(const std::vector<TableColumn>& columns,
                                const std::vector<std::vector<Styled>>& rows, int width, bool color);
-
 
 }  // namespace catalist::output
 

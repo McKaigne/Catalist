@@ -22,7 +22,7 @@ void PrintCard(App& app, const Entry& e) {
 	CardRow(app, "Score",
 	        e.score > 0
 	            ? std::format("{}  {}/10",
-				              output::Paint(output::Stars(e.score), output::kYellow, app.color),
+				              output::Paint(output::Stars(e.score), output::kOrange, app.color),
 				              e.score)
 				: "-");
 	std::string bar = output::Bar(e.progress, e.total_units, 20, app.color);

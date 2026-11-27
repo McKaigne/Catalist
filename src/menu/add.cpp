@@ -9,7 +9,7 @@ namespace catalist {
 namespace {
 
 std::string Prompt(App& app, const std::string& text) {
-	return std::format("{} {}: ", output::Paint(">", output::kMagenta, app.color), text);
+	return std::format("{} {}: ", output::Paint(">", output::kPink, app.color), text);
 }
 
 // Nothing on an empty answer; asks again until the answer is a whole number.

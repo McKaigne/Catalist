@@ -56,11 +56,11 @@ void Done(App& app, const std::string& message) {
 }
 
 void Warn(App& app, const std::string& message) {
-	app.out << output::Paint("!", output::kYellow, app.color) << " " << message << "\n";
+	app.out << output::Paint("!", output::kOrange, app.color) << " " << message << "\n";
 }
 
 void Note(App& app, const std::string& message) {
-	app.out << output::Paint("-", output::kCyan, app.color) << " " << message << "\n";
+	app.out << output::Paint("-", output::kPurple, app.color) << " " << message << "\n";
 }
 
 void ClearScreen(App& app) {
@@ -69,21 +69,15 @@ void ClearScreen(App& app) {
 }
 
 void DrawLogo(App& app) {
-	static const char* const kShades[] = {"38;5;117", "38;5;111", "38;5;141",
-	                                      "38;5;177", "38;5;213", "38;5;219"};
 	bool big = app.columns >= logo::kBigWidth;
 	if (not big and app.columns < logo::kMiniWidth)
 		return;
 	std::string art = big ? logo::kBig : logo::kMini;
-	std::vector<std::string> lines;
 	for (size_t start = 1, end; start < art.size(); start = end + 1) {
 		end = art.find('\n', start);
-		lines.push_back(art.substr(start, end - start));
-	}
-	for (size_t i = 0; i < lines.size(); ++i)
-		app.out << output::Paint(lines[i], kShades[i * std::size(kShades) / lines.size()],
-		                         app.color)
+		app.out << output::Paint(art.substr(start, end - start), output::kPurple, app.color)
 		        << "\n";
+	}
 	app.out << "\n";
 }
 
@@ -108,7 +102,7 @@ void DrawHeading(App& app, const std::string& heading) {
 void DrawOption(App& app, int number, int digits, const std::string& label) {
 	app.out << std::format(
 	    "  {}  {}\n",
-	    output::Paint(std::format("{:>{}}", number, digits), output::kCyan, app.color), label);
+	    output::Paint(std::format("{:>{}}", number, digits), output::kPurple, app.color), label);
 }
 
 void DrawOptions(App& app, const std::vector<std::string>& items, const std::string& leave) {
@@ -134,15 +128,15 @@ const char* StatusColor(WatchStatus status) {
 		case WatchStatus::kWatching:
 			return output::kGreen;
 		case WatchStatus::kCompleted:
-			return output::kMagenta;
+			return output::kPink;
 		case WatchStatus::kOnHold:
-			return output::kYellow;
+			return output::kOrange;
 		case WatchStatus::kDropped:
 			return output::kRed;
 		case WatchStatus::kPlanToWatch:
 			return output::kGray;
 		case WatchStatus::kRewatching:
-			return output::kCyan;
+			return output::kPurple;
 	}
 	return nullptr;
 }
@@ -203,7 +197,7 @@ void ChangeTitle(App& app, const Entry& before, const Entry& after) {
 		return;
 	}
 	std::string name = output::Paint(DisplayName(after), output::kBold, app.color);
-	std::string arrow = output::Paint("->", output::kCyan, app.color);
+	std::string arrow = output::Paint("->", output::kPurple, app.color);
 	for (const auto& each : fields)
 		Done(app, std::format("{}  {} {} {} {}", name, each.field, each.before, arrow, each.after));
 }

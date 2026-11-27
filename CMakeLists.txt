@@ -14,9 +14,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CATALIST_WARNING_FLAGS -Wall -Wextra -Wpedantic)
 
-set(CATALIST_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
-configure_file(src/core/version.hpp.in "${CATALIST_GENERATED_DIR}/core/version.hpp" @ONLY)
-
 add_library(catalistLib STATIC
   src/core/date.cpp
   src/core/entry.cpp
@@ -36,7 +33,7 @@ add_library(catalistLib STATIC
   src/menu/transfer.cpp
   src/system.cpp
 )
-target_include_directories(catalistLib PUBLIC src "${CATALIST_GENERATED_DIR}")
+target_include_directories(catalistLib PUBLIC src)
 target_compile_options(catalistLib PRIVATE ${CATALIST_WARNING_FLAGS})
 
 add_executable(catalist src/main.cpp)
@@ -63,7 +60,6 @@ add_executable(catalistTests
   tests/core/entry_test.cpp
   tests/core/lists_test.cpp
   tests/core/text_test.cpp
-  tests/core/version_test.cpp
   tests/storage/catalogue_test.cpp
   tests/storage/csv_codec_test.cpp
   tests/storage/mal_xml_test.cpp

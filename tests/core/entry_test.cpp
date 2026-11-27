@@ -22,7 +22,7 @@ void CheckAllMapTo(const std::vector<std::string>& spellings, WatchStatus expect
 }  // namespace
 
 TEST_CASE("parseStatus watching spellings") {
-	CheckAllMapTo({"watching", "Watching", "WATCHING", "watch", "reading", "Reading", "read", "1"},
+	CheckAllMapTo({"watching", "Watching", "WATCHING", "watch", "reading", "Reading", "read"},
 	              WatchStatus::kWatching);
 }
 
@@ -32,25 +32,25 @@ TEST_CASE("parseStatus rewatching spellings") {
 }
 
 TEST_CASE("parseStatus completed spellings") {
-	CheckAllMapTo({"completed", "Completed", "complete", "2"}, WatchStatus::kCompleted);
+	CheckAllMapTo({"completed", "Completed", "complete"}, WatchStatus::kCompleted);
 }
 
 TEST_CASE("parseStatus on hold spellings") {
-	CheckAllMapTo({"on-hold", "On-Hold", "onhold", "on hold", "hold", "3"}, WatchStatus::kOnHold);
+	CheckAllMapTo({"on-hold", "On-Hold", "onhold", "on hold", "hold"}, WatchStatus::kOnHold);
 }
 
 TEST_CASE("parseStatus dropped spellings") {
-	CheckAllMapTo({"dropped", "Dropped", "drop", "4"}, WatchStatus::kDropped);
+	CheckAllMapTo({"dropped", "Dropped", "drop"}, WatchStatus::kDropped);
 }
 
 TEST_CASE("parseStatus plan spellings") {
 	CheckAllMapTo({"plan to watch", "Plan to Watch", "Plan to Read", "planned", "plan",
-	               "plan-to-watch", "plan-to-read", "5"},
+	               "plan-to-watch", "plan-to-read"},
 	              WatchStatus::kPlanToWatch);
 }
 
 TEST_CASE("parseStatus rejects unknown input") {
-	for (const char* spelling : {"", "xyz", "0", "6", "ptw"}) {
+	for (const char* spelling : {"", "xyz", "0", "1", "6", "ptw"}) {
 		CAPTURE(spelling);
 		CHECK_FALSE(ParseStatus(spelling).has_value());
 	}

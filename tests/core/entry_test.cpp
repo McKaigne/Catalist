@@ -56,11 +56,11 @@ TEST_CASE("parseStatus rejects unknown input") {
 	}
 }
 
-TEST_CASE("statusToString round trips through parseStatus") {
+TEST_CASE("statusLabel round trips through parseStatus") {
 	for (auto type : {catalist::MediaType::kAnime, catalist::MediaType::kManga}) {
 		for (auto status : {WatchStatus::kWatching, WatchStatus::kCompleted, WatchStatus::kOnHold,
 		                    WatchStatus::kDropped, WatchStatus::kPlanToWatch}) {
-			CHECK(ParseStatus(catalist::StatusToString(status, type)) == status);
+			CHECK(ParseStatus(catalist::StatusLabel(status, type)) == status);
 		}
 	}
 }

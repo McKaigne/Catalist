@@ -65,7 +65,7 @@ void PrintClashes(App& app, const Entry& mine, const std::vector<Clash>& clashes
 }
 
 // k keeps yours, f takes the file's, r and t do the same for every title left,
-// q stops. K and F still mean r and t.
+// q stops.
 char AskClash(App& app) {
 	std::string keys;
 	for (auto [key, label] : {std::pair{'k', "Keep"},
@@ -79,8 +79,6 @@ char AskClash(App& app) {
 		auto answer = ReadLine(app, keys.substr(0, keys.size() - 2) + ": ");
 		if (not answer)
 			return 'q';
-		if (*answer == "K" or *answer == "F")
-			return *answer == "K" ? 'r' : 't';
 		std::string word = utf8::Lowercase(*answer);
 		if (word.size() == 1 and std::string_view("kfrtq").contains(word[0]))
 			return word[0];

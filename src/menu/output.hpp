@@ -43,13 +43,6 @@ struct Styled {
 [[nodiscard]] std::string Rows(const std::vector<TableColumn>& columns,
                                const std::vector<std::vector<Styled>>& rows, int width, bool color);
 
-struct Section {
-	std::string heading;
-	std::vector<std::vector<Styled>> rows;
-};
-
-[[nodiscard]] std::string Sections(const std::vector<TableColumn>& columns,
-                                   const std::vector<Section>& sections, int width, bool color);
 
 }  // namespace catalist::output
 

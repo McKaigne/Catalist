@@ -1,7 +1,5 @@
 #include "menu/input.hpp"
 
-#include <algorithm>
-#include <cctype>
 #include <format>
 
 #include "core/text.hpp"
@@ -43,13 +41,6 @@ bool AskYes(App& app, const std::string& question) {
 		return false;
 	std::string word = utf8::Lowercase(*answer);
 	return word == "y" or word == "yes";
-}
-
-std::optional<int> ParseNumber(const std::string& text) {
-	bool digits =
-	    not text.empty() and text.size() <= 6 and
-	    std::all_of(text.begin(), text.end(), [](unsigned char c) { return std::isdigit(c); });
-	return digits ? std::optional<int>(std::stoi(text)) : std::nullopt;
 }
 
 int ReadChoice(App& app, int highest) {

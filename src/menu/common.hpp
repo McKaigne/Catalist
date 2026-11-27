@@ -1,7 +1,6 @@
 #ifndef CATALIST_MENU_COMMON_HPP_
 #define CATALIST_MENU_COMMON_HPP_
 
-#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -37,15 +36,14 @@ void CardRow(App& app, const std::string& label, const std::string& value, int w
 // [W] Watching, [C] Completed, [H] On Hold, [D] Dropped, [P] Planned and
 // [R] Rewatching.
 [[nodiscard]] std::string StatusMark(WatchStatus status);
-[[nodiscard]] std::string StatusLabel(WatchStatus status, MediaType type);
 [[nodiscard]] std::string UnitName(MediaType type, int count = 2);
 [[nodiscard]] std::string OutOf(int done, int total);
 
 [[nodiscard]] std::optional<WatchStatus> AskStatus(App& app, const std::string& heading, int count,
                                                    MediaType type);
 
-// Applies the change, saves it and prints what it changed.
-void ChangeTitle(App& app, const Entry& title, const std::function<Entry(const Entry&)>& change);
+// Saves the changed title and prints what changed.
+void ChangeTitle(App& app, const Entry& before, const Entry& after);
 
 void ListScreen(App& app, MediaType type);
 void TitleScreen(App& app, const Entry& title);

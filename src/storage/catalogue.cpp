@@ -18,12 +18,6 @@ const Entry* FindById(const std::vector<Entry>& list, int id) {
 	return found == list.end() ? nullptr : &*found;
 }
 
-// A local id only numbers a title, so two titles are the same only when the
-// MyAnimeList id says so.
-bool SameTitle(const Entry& existing, const Entry& incoming) {
-	return incoming.mal_id > 0 and existing.mal_id == incoming.mal_id;
-}
-
 bool NamedAs(const Entry& existing, const std::string& folded) {
 	return utf8::Folded(existing.title) == folded or
 	       (not existing.english_title.empty() and utf8::Folded(existing.english_title) == folded);
@@ -58,12 +52,6 @@ const std::vector<Entry>& Catalogue::GetList(MediaType type) const {
 
 int Catalogue::AddEntry(Entry added) {
 	auto& list = GetList(added.type);
-	for (auto& existing : list) {
-		if (not SameTitle(existing, added))
-			continue;
-		existing = MergeImported(existing, added);
-		return existing.id;
-	}
 	added.id = NextId(list);
 	list.push_back(std::move(added));
 	return list.back().id;
@@ -107,12 +95,11 @@ std::optional<Entry> Catalogue::GetById(MediaType type, int id) const {
 }
 
 std::optional<Entry> Catalogue::FindByMalId(MediaType type, int mal_id) const {
-	Entry wanted;
-	wanted.mal_id = mal_id;
-	const auto& list = GetList(type);
-	auto found = std::find_if(list.begin(), list.end(),
-	                          [&wanted](const Entry& e) { return SameTitle(e, wanted); });
-	return found == list.end() ? std::nullopt : std::optional<Entry>(*found);
+	if (mal_id > 0)
+		for (const auto& existing : GetList(type))
+			if (existing.mal_id == mal_id)
+				return existing;
+	return std::nullopt;
 }
 
 bool Catalogue::UpdateEntry(const Entry& changed) {
@@ -148,11 +135,10 @@ Result<bool> Catalogue::Load() {
 		return std::unexpected(std::format("cannot read {}", file_.string()));
 
 	auto records = csv_codec::SplitRecords(*text);
-	if (records.empty() or not csv_codec::IsHeader(records[0]))
+	if (records.empty() or records[0] != csv_codec::kHeader)
 		return std::unexpected(std::format("{} is not a Catalist list", file_.string()));
 	for (size_t i = 1; i < records.size(); ++i) {
-		auto row = csv_codec::DecodeEntry(
-		    csv_codec::Upgrade(csv_codec::SplitFields(records[i]), records[0]));
+		auto row = csv_codec::DecodeEntry(csv_codec::SplitFields(records[i]));
 		if (not row or FindById(GetList(row->type), row->id))
 			return std::unexpected(std::format("{}: row {} is damaged; fix it or restore the file",
 			                                   file_.string(), i));

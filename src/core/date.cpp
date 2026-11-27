@@ -1,22 +1,12 @@
 #include "core/date.hpp"
 
-#include <charconv>
 #include <format>
-#include <iomanip>
-#include <sstream>
+
+#include "core/text.hpp"
 
 namespace catalist {
 
 namespace {
-
-std::optional<int> ParseDigits(std::string_view digits) {
-	int number = 0;
-	auto [end, error] = std::from_chars(digits.data(), digits.data() + digits.size(), number);
-	if (error != std::errc() or end != digits.data() + digits.size() or digits.front() == '-' or
-	    digits.front() == '+')
-		return std::nullopt;
-	return number;
-}
 
 bool IsLeapYear(int year) {
 	return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0;
@@ -38,9 +28,9 @@ bool HasDateShape(std::string_view text) {
 std::optional<IsoDate> IsoDate::Parse(std::string_view date_str) {
 	if (not HasDateShape(date_str))
 		return std::nullopt;
-	auto year = ParseDigits(date_str.substr(0, 4));
-	auto month = ParseDigits(date_str.substr(5, 2));
-	auto day = ParseDigits(date_str.substr(8, 2));
+	auto year = ParseNumber(std::string(date_str.substr(0, 4)));
+	auto month = ParseNumber(std::string(date_str.substr(5, 2)));
+	auto day = ParseNumber(std::string(date_str.substr(8, 2)));
 	if (not year or not month or not day)
 		return std::nullopt;
 	return FromParts(*year, *month, *day);
@@ -65,10 +55,7 @@ IsoDate IsoDate::FromLocalTm(const std::tm& local) {
 }
 
 std::string IsoDate::ToString() const {
-	std::ostringstream ss;
-	ss << std::setfill(char(48)) << std::setw(4) << year_ << "-" << std::setw(2) << month_ << "-"
-	   << std::setw(2) << day_;
-	return ss.str();
+	return std::format("{:04}-{:02}-{:02}", year_, month_, day_);
 }
 
 std::string StampOf(const std::tm& local) {

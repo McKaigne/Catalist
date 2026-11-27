@@ -1,6 +1,4 @@
 #include <format>
-#include <functional>
-#include <utility>
 
 #include "menu/common.hpp"
 #include "menu/input.hpp"
@@ -48,8 +46,7 @@ void CountOne(App& app, const Entry& title) {
 		                      UnitName(title.type, title.total_units)));
 		return;
 	}
-	IsoDate today = app.Today();
-	ChangeTitle(app, title, [&](const Entry& e) { return StepProgress(e, 1, today); });
+	ChangeTitle(app, title, StepProgress(title, 1, app.Today()));
 }
 
 void AskCount(App& app, const Entry& title, const std::string& prompt, CountField field) {
@@ -61,8 +58,7 @@ void AskCount(App& app, const Entry& title, const std::string& prompt, CountFiel
 		Warn(app, "Enter a whole number.");
 		return;
 	}
-	IsoDate today = app.Today();
-	ChangeTitle(app, title, [&](const Entry& e) { return SetCount(e, field, *number, today); });
+	ChangeTitle(app, title, SetCount(title, field, *number, app.Today()));
 }
 
 void AskScore(App& app, const Entry& title) {
@@ -74,8 +70,7 @@ void AskScore(App& app, const Entry& title) {
 		Warn(app, "Enter a number from 0 to 10.");
 		return;
 	}
-	IsoDate today = app.Today();
-	ChangeTitle(app, title, [&](const Entry& e) { return SetScore(e, *number, today); });
+	ChangeTitle(app, title, SetScore(title, *number, app.Today()));
 }
 
 void AskNewStatus(App& app, const Entry& title, const std::string& crumb) {
@@ -87,8 +82,7 @@ void AskNewStatus(App& app, const Entry& title, const std::string& crumb) {
 		Fail(app, *reason);
 		return;
 	}
-	IsoDate today = app.Today();
-	ChangeTitle(app, title, [&](const Entry& e) { return SetStatus(e, *status, today); });
+	ChangeTitle(app, title, SetStatus(title, *status, app.Today()));
 }
 
 void AskDate(App& app, const Entry& title, bool start) {
@@ -105,45 +99,54 @@ void AskDate(App& app, const Entry& title, bool start) {
 		Warn(app, "Enter a real date such as 2026-10-20.");
 		return;
 	}
-	ChangeTitle(app, title, [&](const Entry& e) {
-		return start ? SetStartDate(e, day, today) : SetFinishDate(e, day, today);
-	});
+	ChangeTitle(app, title,
+	            start ? SetStartDate(title, day, today) : SetFinishDate(title, day, today));
 }
 
 void AskName(App& app, const Entry& title) {
 	auto name = AskText(app, "New name (Enter to go back): ");
 	if (not name)
 		return;
-	IsoDate today = app.Today();
-	ChangeTitle(app, title, [&](const Entry& e) { return SetTitle(e, *name, today); });
+	ChangeTitle(app, title, SetTitle(title, *name, app.Today()));
 }
 
+// Manga have one more option, Set Volumes Read, as 2.
 void EditDetails(App& app, const Entry& title, const std::string& crumb) {
-	using Action = std::function<void(const Entry&)>;
-	std::vector<std::pair<std::string, Action>> actions = {
-	    {"Set Total",
-		 [&](const Entry& e) { AskCount(app, e, "New total", CountField::kTotalUnits); }}};
-	if (title.type == MediaType::kManga)
-		actions.push_back({"Set Volumes Read", [&](const Entry& e) {
-			                   AskCount(app, e, "Volumes read", CountField::kVolumes);
-		                   }});
-	actions.push_back({"Set Start Date", [&](const Entry& e) { AskDate(app, e, true); }});
-	actions.push_back({"Set Finish Date", [&](const Entry& e) { AskDate(app, e, false); }});
-	actions.push_back({"Rename", [&](const Entry& e) { AskName(app, e); }});
-	std::vector<std::string> labels;
-	for (const auto& each : actions)
-		labels.push_back(each.first);
+	bool manga = title.type == MediaType::kManga;
+	std::vector<std::string> options = {"Set Total"};
+	if (manga)
+		options.push_back("Set Volumes Read");
+	for (const char* each : {"Set Start Date", "Set Finish Date", "Rename"})
+		options.push_back(each);
 
 	while (true) {
 		auto current = app.db.GetById(title.type, title.id);
 		if (not current)
 			return;
 		ClearScreen(app);
-		DrawMenu(app, crumb + " / Edit Details", labels);
-		int choice = ReadChoice(app, static_cast<int>(labels.size()));
-		if (choice == 0)
-			return;
-		actions[static_cast<size_t>(choice - 1)].second(*current);
+		DrawMenu(app, crumb + " / Edit Details", options);
+		int choice = ReadChoice(app, static_cast<int>(options.size()));
+		if (not manga and choice >= 2)
+			++choice;
+		switch (choice) {
+			case 1:
+				AskCount(app, *current, "New total", CountField::kTotalUnits);
+				break;
+			case 2:
+				AskCount(app, *current, "Volumes read", CountField::kVolumes);
+				break;
+			case 3:
+				AskDate(app, *current, true);
+				break;
+			case 4:
+				AskDate(app, *current, false);
+				break;
+			case 5:
+				AskName(app, *current);
+				break;
+			default:
+				return;
+		}
 		Pause(app);
 	}
 }

@@ -7,22 +7,23 @@
 
 namespace catalist {
 
-std::string StatusToString(WatchStatus status, MediaType type) {
+std::string StatusLabel(WatchStatus status, MediaType type) {
+	bool manga = type == MediaType::kManga;
 	switch (status) {
+		case WatchStatus::kPlanToWatch:
+			return manga ? "Plan to Read" : "Plan to Watch";
 		case WatchStatus::kWatching:
-			return (type == MediaType::kManga) ? "Reading" : "Watching";
+			return manga ? "Reading" : "Watching";
 		case WatchStatus::kCompleted:
 			return "Completed";
 		case WatchStatus::kOnHold:
-			return "On-Hold";
+			return "On Hold";
 		case WatchStatus::kDropped:
 			return "Dropped";
-		case WatchStatus::kPlanToWatch:
-			return (type == MediaType::kManga) ? "Plan to Read" : "Plan to Watch";
 		case WatchStatus::kRewatching:
-			return (type == MediaType::kManga) ? "Rereading" : "Rewatching";
+			return manga ? "Rereading" : "Rewatching";
 	}
-	return "Unknown";
+	return "";
 }
 
 std::string StatusKey(WatchStatus status) {
@@ -144,10 +145,6 @@ std::string FormatDate(const std::optional<IsoDate>& date) {
 	return date ? date->ToString() : "";
 }
 
-}  // namespace catalist
-
-namespace catalist {
-
 namespace {
 
 bool HasKnownTotal(const Entry& target) {
@@ -236,12 +233,12 @@ bool AtTotal(const Entry& target) {
 std::optional<std::string> StatusRefusal(const Entry& target, WatchStatus status) {
 	if (status == WatchStatus::kWatching and target.status == WatchStatus::kCompleted)
 		return std::format("{} is completed; choose {} to start it again", DisplayName(target),
-		                   StatusToString(WatchStatus::kRewatching, target.type));
+		                   StatusLabel(WatchStatus::kRewatching, target.type));
 	bool first_time =
 	    target.status != WatchStatus::kCompleted and target.status != WatchStatus::kRewatching;
 	if (status == WatchStatus::kRewatching and first_time)
 		return std::format("{} is not completed; choose {} to carry on", DisplayName(target),
-		                   StatusToString(WatchStatus::kWatching, target.type));
+		                   StatusLabel(WatchStatus::kWatching, target.type));
 	return std::nullopt;
 }
 

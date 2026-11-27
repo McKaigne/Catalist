@@ -1,8 +1,9 @@
 #include "storage/mal_xml.hpp"
 
 #include <algorithm>
-#include <cctype>
 #include <format>
+
+#include "core/text.hpp"
 
 namespace catalist::mal_xml {
 
@@ -59,37 +60,20 @@ std::string TagText(const std::string& block, const std::string& tag) {
 }
 
 int TagNumber(const std::string& block, const std::string& tag) {
-	std::string digits = TagText(block, tag);
-	if (digits.length() > 8)
-		return 0;
-	int number = 0;
-	for (char c : digits) {
-		if (c < '0' or c > '9')
-			return 0;
-		number = number * 10 + (c - '0');
-	}
-	return number;
+	return ParseNumber(TagText(block, tag)).value_or(0);
 }
 
 // my_rewatching holds 1 or 0 for anime, my_rereading YES or NO for manga.
-enum class RepeatFlag { kNo, kYes };
-
-RepeatFlag ParseRepeatFlag(const std::string& text) {
-	std::string word = text;
-	std::transform(word.begin(), word.end(), word.begin(),
-	               [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
-	return word == "1" or word == "YES" or word == "TRUE" ? RepeatFlag::kYes : RepeatFlag::kNo;
+bool IsYes(const std::string& text) {
+	std::string word = utf8::Lowercase(text);
+	return word == "1" or word == "yes" or word == "true";
 }
 
-std::string RepeatFlagText(RepeatFlag flag, MediaType type) {
-	bool yes = flag == RepeatFlag::kYes;
-	if (type == MediaType::kAnime)
-		return yes ? "1" : "0";
-	return yes ? "YES" : "NO";
-}
-
-RepeatFlag FlagOf(const Entry& item) {
-	return item.status == WatchStatus::kRewatching ? RepeatFlag::kYes : RepeatFlag::kNo;
+std::string RepeatText(const Entry& item) {
+	bool again = item.status == WatchStatus::kRewatching;
+	if (item.type == MediaType::kAnime)
+		return again ? "1" : "0";
+	return again ? "YES" : "NO";
 }
 
 // series_type also holds CM, PV and Unknown, which Catalist has no format for.
@@ -158,7 +142,7 @@ void ParseBlocks(const std::string& xml, const BlockTags& tags, std::vector<Entr
 		item.volumes = TagNumber(block, "my_read_volumes");
 		item.score = std::min(TagNumber(block, "my_score"), 10);
 		item.status = ParseStatus(TagText(block, "my_status")).value_or(WatchStatus::kPlanToWatch);
-		if (ParseRepeatFlag(TagText(block, tags.again)) == RepeatFlag::kYes)
+		if (IsYes(TagText(block, tags.again)))
 			item.status = WatchStatus::kRewatching;
 		if (tags.type == MediaType::kAnime)
 			item.format = ParseSeriesType(TagText(block, "series_type"));
@@ -187,10 +171,12 @@ std::string XmlTag(const std::string& name, const std::string& value) {
 }
 
 // MyAnimeList has no status for a rewatch: it is watching, with
-// my_rewatching set.
+// my_rewatching set. It spells On Hold as On-Hold.
 std::string XmlStatus(const Entry& item) {
+	if (item.status == WatchStatus::kOnHold)
+		return "On-Hold";
 	bool again = item.status == WatchStatus::kRewatching;
-	return StatusToString(again ? WatchStatus::kWatching : item.status, item.type);
+	return StatusLabel(again ? WatchStatus::kWatching : item.status, item.type);
 }
 
 std::string AnimeBlock(const Entry& item) {
@@ -201,7 +187,7 @@ std::string AnimeBlock(const Entry& item) {
 	block += XmlTag("series_episodes", std::to_string(item.total_units));
 	block += XmlTag("my_watched_episodes", std::to_string(item.progress));
 	block += XmlTag("my_times_watched", std::to_string(item.rewatched));
-	block += XmlTag("my_rewatching", RepeatFlagText(FlagOf(item), item.type));
+	block += XmlTag("my_rewatching", RepeatText(item));
 	return block;
 }
 
@@ -214,7 +200,7 @@ std::string MangaBlock(const Entry& item) {
 	block += XmlTag("my_read_volumes", std::to_string(item.volumes));
 	block += XmlTag("my_read_chapters", std::to_string(item.progress));
 	block += XmlTag("my_times_read", std::to_string(item.rewatched));
-	block += XmlTag("my_rereading", RepeatFlagText(FlagOf(item), item.type));
+	block += XmlTag("my_rereading", RepeatText(item));
 	return block;
 }
 
@@ -255,7 +241,6 @@ Exported Write(const std::vector<Entry>& entries, MediaType type) {
 			continue;
 		}
 		result.xml += EntryBlock(item);
-		++result.written;
 	}
 	result.xml += "</myanimelist>\n";
 	return result;

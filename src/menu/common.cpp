@@ -165,25 +165,6 @@ std::string StatusMark(WatchStatus status) {
 	return "[?]";
 }
 
-std::string StatusLabel(WatchStatus status, MediaType type) {
-	bool manga = type == MediaType::kManga;
-	switch (status) {
-		case WatchStatus::kPlanToWatch:
-			return manga ? "Plan to Read" : "Plan to Watch";
-		case WatchStatus::kWatching:
-			return manga ? "Reading" : "Watching";
-		case WatchStatus::kCompleted:
-			return "Completed";
-		case WatchStatus::kOnHold:
-			return "On Hold";
-		case WatchStatus::kDropped:
-			return "Dropped";
-		case WatchStatus::kRewatching:
-			return manga ? "Rereading" : "Rewatching";
-	}
-	return "";
-}
-
 std::string UnitName(MediaType type, int count) {
 	if (type == MediaType::kAnime)
 		return count == 1 ? "episode" : "episodes";
@@ -207,14 +188,8 @@ std::optional<WatchStatus> AskStatus(App& app, const std::string& heading, int c
 	return kStatusOrder[choice - 1];
 }
 
-void ChangeTitle(App& app, const Entry& title, const std::function<Entry(const Entry&)>& change) {
-	auto current = app.db.GetById(title.type, title.id);
-	if (not current) {
-		Fail(app, "that title is no longer in your lists");
-		return;
-	}
-	Entry after = change(*current);
-	auto fields = ChangedFields(*current, after);
+void ChangeTitle(App& app, const Entry& before, const Entry& after) {
+	auto fields = ChangedFields(before, after);
 	if (fields.empty()) {
 		Note(app, "Nothing changed.");
 		return;

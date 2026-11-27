@@ -70,26 +70,6 @@ TEST_CASE_FIXTURE(TempDirFixture, "catalogue refuses a damaged file and leaves i
 	}
 }
 
-TEST_CASE_FIXTURE(TempDirFixture, "catalogue reads lists saved with an AniList id or no format") {
-	auto file = TempDir() / "catalist.csv";
-	for (const std::string& text : {std::string(catalist::csv_codec::kOldHeader) +
-	                                    "\n1,anime,T,,planned,0,0,0,0,0,0,,,,,7,70\n",
-	                                std::string(catalist::csv_codec::kAniListHeader) +
-	                                    "\n1,anime,T,,planned,0,0,0,0,0,0,,,,,7,70,tv\n"}) {
-		WriteText(file, text);
-		Catalogue db(file);
-		REQUIRE(db.Load().value());
-		auto title = *db.GetById(MediaType::kAnime, 1);
-		CHECK(title.mal_id == 7);
-		title.format = catalist::MediaFormat::kMovie;
-		db.UpdateEntry(title);
-		REQUIRE(db.Save(kStamp));
-		auto saved = ReadText(file);
-		CHECK(saved.starts_with(std::string(catalist::csv_codec::kHeader) + "\n"));
-		CHECK(Has(saved, ",7,movie\n"));
-	}
-}
-
 TEST_CASE_FIXTURE(TempDirFixture, "catalogue goes back to what the file holds when a save fails") {
 	Catalogue db(TempDir() / "no-such-dir" / "catalist.csv");
 	db.AddEntry(MakeEntry().Title("Nowhere to go"));
@@ -100,7 +80,7 @@ TEST_CASE_FIXTURE(TempDirFixture, "catalogue goes back to what the file holds wh
 TEST_CASE_FIXTURE(TempDirFixture, "catalogue merges a title known by its MyAnimeList id") {
 	Catalogue db(TempDir() / "catalist.csv");
 	int id = db.AddEntry(MakeEntry().MalId(100).Title("Blank").Status(WatchStatus::kCompleted));
-	CHECK(db.AddEntry(MakeEntry().MalId(100).Title("Other").Score(7).FinishDate("2024-01-01")) ==
+	CHECK(db.ImportEntry(MakeEntry().MalId(100).Title("Other").Score(7).FinishDate("2024-01-01")) ==
 	      id);
 	REQUIRE(db.GetEntries(MediaType::kAnime).size() == 1);
 	auto merged = *db.GetById(MediaType::kAnime, id);

@@ -1,24 +1,15 @@
 #include "storage/csv_codec.hpp"
 
-#include <charconv>
 #include <format>
 #include <utility>
+
+#include "core/text.hpp"
 
 namespace catalist::csv_codec {
 
 namespace {
 
 constexpr size_t kFields = 17;
-constexpr size_t kAniListColumn = 16;
-
-std::optional<int> ParseCount(const std::string& field) {
-	int value = 0;
-	const char* last = field.data() + field.size();
-	auto [end, error] = std::from_chars(field.data(), last, value);
-	if (field.empty() or error != std::errc() or end != last or value < 0)
-		return std::nullopt;
-	return value;
-}
 
 bool ReadDate(const std::string& field, std::optional<IsoDate>& date) {
 	date = IsoDate::Parse(field);
@@ -26,19 +17,6 @@ bool ReadDate(const std::string& field, std::optional<IsoDate>& date) {
 }
 
 }  // namespace
-
-bool IsHeader(const std::string& line) {
-	return line == kHeader or line == kAniListHeader or line == kOldHeader;
-}
-
-std::vector<std::string> Upgrade(std::vector<std::string> fields, const std::string& header) {
-	if (header == kHeader or fields.size() <= kAniListColumn)
-		return fields;
-	fields.erase(fields.begin() + kAniListColumn);
-	if (header == kOldHeader)
-		fields.push_back(MediaFormatKey(MediaFormat::kUnknown));
-	return fields;
-}
 
 std::string EscapeField(const std::string& field) {
 	if (field.find_first_of(",\"\n\r") == std::string::npos)
@@ -120,7 +98,7 @@ std::optional<Entry> DecodeEntry(const std::vector<std::string>& fields) {
 	    {0, &row.id},      {5, &row.score},         {6, &row.progress},   {7, &row.total_units},
 	    {8, &row.volumes}, {9, &row.total_volumes}, {10, &row.rewatched}, {15, &row.mal_id}};
 	for (const auto& [column, value] : counts) {
-		auto number = ParseCount(fields[column]);
+		auto number = ParseNumber(fields[column]);
 		if (not number)
 			return std::nullopt;
 		*value = *number;

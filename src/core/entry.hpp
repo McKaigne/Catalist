@@ -47,7 +47,7 @@ struct Entry {
 	bool operator==(const Entry&) const = default;
 };
 
-std::string StatusToString(WatchStatus status, MediaType type = MediaType::kAnime);
+[[nodiscard]] std::string StatusLabel(WatchStatus status, MediaType type);
 [[nodiscard]] std::string StatusKey(WatchStatus status);
 [[nodiscard]] std::optional<WatchStatus> ParseStatus(const std::string& str);
 

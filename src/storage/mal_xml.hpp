@@ -13,7 +13,6 @@ namespace catalist::mal_xml {
 
 struct Exported {
 	std::string xml;
-	size_t written = 0;
 	size_t skipped = 0;
 };
 

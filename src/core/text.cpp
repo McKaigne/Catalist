@@ -160,3 +160,14 @@ std::vector<std::string> Words(const std::string& text) {
 }
 
 }  // namespace catalist::utf8
+
+namespace catalist {
+
+std::optional<int> ParseNumber(const std::string& text) {
+	bool digits =
+	    not text.empty() and text.size() <= 9 and
+	    std::all_of(text.begin(), text.end(), [](char c) { return c >= '0' and c <= '9'; });
+	return digits ? std::optional<int>(std::stoi(text)) : std::nullopt;
+}
+
+}  // namespace catalist

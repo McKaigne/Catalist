@@ -41,15 +41,6 @@ TEST_CASE("output cuts the flexible column to fit the terminal") {
 	CHECK(output::Rows(columns, rows, 24, false) == "1  Sousou no Frie...  10\n");
 }
 
-TEST_CASE("output groups rows under headings, leaving out empty sections") {
-	std::vector<output::TableColumn> columns = {{.flexible = true}, {}};
-	CHECK(output::Sections(columns,
-	                       {{"ANIME", {{{"Odd Taxi"}, {"5/13"}}}},
-	                        {"MANGA", {}},
-	                        {"OTHER", {{{"Berserk"}, {"1/?"}}}}},
-	                       80, false) == "ANIME\nOdd Taxi  5/13\n\nOTHER\nBerserk   1/?\n");
-}
-
 TEST_CASE("a score is five stars: full, half and empty") {
 	CHECK(output::Stars(10) == "*****");
 	CHECK(output::Stars(7) == "***+-");

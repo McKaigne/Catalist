@@ -170,7 +170,6 @@ TEST_CASE("malXml writes one media type and leaves out titles without an id") {
 	};
 
 	auto anime = mal_xml::Write(entries, MediaType::kAnime);
-	CHECK(anime.written == 1);
 	CHECK(anime.skipped == 1);
 	CHECK(anime.xml ==
 	      "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n"
@@ -195,7 +194,6 @@ TEST_CASE("malXml writes one media type and leaves out titles without an id") {
 	      "</myanimelist>\n");
 
 	auto manga = mal_xml::Write(entries, MediaType::kManga);
-	CHECK(manga.written == 1);
 	CHECK(manga.skipped == 0);
 	CHECK(manga.xml.find("<user_export_type>2</user_export_type>") != std::string::npos);
 	CHECK(manga.xml.find("<manga_mangadb_id>2</manga_mangadb_id>") != std::string::npos);

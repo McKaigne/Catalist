@@ -4,6 +4,7 @@
 #include <optional>
 #include <string>
 
+#include "core/text.hpp"
 #include "menu/app.hpp"
 
 namespace catalist {
@@ -13,7 +14,6 @@ namespace catalist {
 // Nothing on an empty answer too, which is how a prompt is left.
 [[nodiscard]] std::optional<std::string> AskText(App& app, const std::string& prompt);
 [[nodiscard]] bool AskYes(App& app, const std::string& question);
-[[nodiscard]] std::optional<int> ParseNumber(const std::string& text);
 // Asks until the answer is a number from 0 to `highest`. The end of the input
 // counts as 0, so every menu can be left.
 [[nodiscard]] int ReadChoice(App& app, int highest);

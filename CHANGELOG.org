@@ -36,8 +36,8 @@ Entries below that describe them no longer apply.
   offline. A list saved with the =anilist_id= column no longer loads.
 - The "Did you mean ...?" note for a search that finds nothing, and the
   edit distance behind it. The note now only says that nothing matches.
-- Capital K and F at an import clash, which meant r and t but were not shown
-  on the prompt.
+- Capital K and F at an import clash meaning r and t, which the prompt did
+  not show. Capitals now mean the same as small letters.
 - The CI workflow, =.clangd=, and macOS from the flake. GCC builds Catalist;
   clangd and clang-format stay as editor tools.
 

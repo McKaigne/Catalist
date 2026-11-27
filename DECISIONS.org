@@ -1545,7 +1545,7 @@ These were decided during development, then replaced when the course requirement
 - SQLite storage and automatic database backups: replaced by one CSV file.
 - Undo, redo and the change history: removed because they made the program too complex.
 - The Continue section on the main screen: removed to keep the screen simple.
-- Plain-text menus (=1. Add Title=, a bold "Catalist" heading, =[y/N]=, =[k]eep=): replaced for a time by logos, Nerd Font icons and circled hints. The import keys K and F became r and t then; K and F were later dropped, because the prompt does not show them.
+- Plain-text menus (=1. Add Title=, a bold "Catalist" heading, =[y/N]=, =[k]eep=): replaced for a time by logos, Nerd Font icons and circled hints. The import keys K and F became r and t then; later K and F went back to meaning k and f, as capitals do for every key, because the prompt does not show the old meaning.
 - Nerd Font icons and circled numbers, letters and statuses: replaced by plain ASCII (2.3), so the program looks the same in any terminal and font, and in the PDF.
 - The seven-item main menu (Add Title, View Lists, Log Progress, Edit Title, Remove Title, Stats, Import & Export): replaced by Anime, Manga and Import & Export (1.1). Viewing and editing were on separate screens, so a title was looked up twice; now a title opens on one page with every action (4.2).
 - View Lists' In Progress, All Titles, By Status and Search Lists: replaced by search, filters and six sorts on each list (3.2 to 3.5).

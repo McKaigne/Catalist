@@ -23,13 +23,3 @@ TEST_CASE("find matches the English name too, but each name on its own") {
 	CHECK(catalist::TitleHolds(shown, "END, journey's"));
 	CHECK_FALSE(catalist::TitleHolds(shown, "sousou beyond"));
 }
-
-TEST_CASE("find offers the closest title to a typo") {
-	std::vector<catalist::Entry> titles = {MakeEntry().Title("Sousou no Frieren"),
-	                                       MakeEntry().Title("Odd Taxi"),
-	                                       MakeEntry().Title("Berserk")};
-	CHECK(catalist::DisplayName(*catalist::ClosestTitle(titles, "bersrek")) == "Berserk");
-	CHECK(catalist::DisplayName(*catalist::ClosestTitle(titles, "freiren")) == "Sousou no Frieren");
-	CHECK_FALSE(catalist::ClosestTitle(titles, "naruto").has_value());
-	CHECK_FALSE(catalist::ClosestTitle(titles, "").has_value());
-}

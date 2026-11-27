@@ -111,14 +111,14 @@ TEST_CASE_FIXTURE(MenuFixture, "menu lists one kind, numbered, with its menu und
 	CHECK_FALSE(Has(out, "Odd Taxi"));
 }
 
-TEST_CASE_FIXTURE(MenuFixture, "menu searches the list, and offers the closest title") {
+TEST_CASE_FIXTURE(MenuFixture, "menu searches the list, and says when nothing matches") {
 	Seed();
 	CHECK(Run("1\n2\ntaxi odd\n0\n0\n") == 0);
 	CHECK(Has(LastList(out),
 	          "titles: 'taxi odd'   Sorted by Last Updated\n\n"
 	          "  1  [W]  Odd Taxi  TV  ****-  5/13\n"));
 	CHECK(Run("1\n2\ntaxo\n0\n0\n") == 0);
-	CHECK(Has(out, "! Nothing matches 'taxo'. Did you mean Odd Taxi?\n"));
+	CHECK(Has(out, "! Nothing matches 'taxo'.\n"));
 	CHECK(Run("1\n2\nnaruto\n0\n0\n") == 0);
 	CHECK(Has(out, "! Nothing matches 'naruto'.\n"));
 }

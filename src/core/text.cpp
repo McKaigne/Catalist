@@ -159,24 +159,4 @@ std::vector<std::string> Words(const std::string& text) {
 	return words;
 }
 
-int EditDistance(const std::string& a, const std::string& b) {
-	auto from = SplitGlyphs(a);
-	auto to = SplitGlyphs(b);
-	std::vector<std::vector<int>> cost(from.size() + 1, std::vector<int>(to.size() + 1));
-	for (size_t i = 0; i <= from.size(); ++i)
-		cost[i][0] = static_cast<int>(i);
-	for (size_t j = 0; j <= to.size(); ++j)
-		cost[0][j] = static_cast<int>(j);
-	for (size_t i = 1; i <= from.size(); ++i) {
-		for (size_t j = 1; j <= to.size(); ++j) {
-			int swap = from[i - 1] == to[j - 1] ? 0 : 1;
-			cost[i][j] =
-			    std::min({cost[i - 1][j] + 1, cost[i][j - 1] + 1, cost[i - 1][j - 1] + swap});
-			if (i > 1 and j > 1 and from[i - 1] == to[j - 2] and from[i - 2] == to[j - 1])
-				cost[i][j] = std::min(cost[i][j], cost[i - 2][j - 2] + 1);
-		}
-	}
-	return cost[from.size()][to.size()];
-}
-
 }  // namespace catalist::utf8

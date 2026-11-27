@@ -37,11 +37,3 @@ TEST_CASE("utf8 folded ignores case and punctuation") {
 	CHECK(utf8::Words("Odd, Taxi") == std::vector<std::string>{"odd", "taxi"});
 	CHECK(utf8::Words("--").empty());
 }
-
-TEST_CASE("utf8 edit distance counts a swap as one edit") {
-	CHECK(utf8::EditDistance("taxi", "taxi") == 0);
-	CHECK(utf8::EditDistance("tiax", "taxi") == 2);
-	CHECK(utf8::EditDistance("freiren", "frieren") == 1);
-	CHECK(utf8::EditDistance("", "abc") == 3);
-	CHECK(utf8::EditDistance("フリーレン", "フリレン") == 1);
-}

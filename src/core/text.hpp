@@ -19,9 +19,6 @@ namespace catalist::utf8 {
 [[nodiscard]] std::string Folded(const std::string& text);
 [[nodiscard]] std::vector<std::string> Words(const std::string& text);
 
-// Edits between two texts, in glyphs; swapping two neighbours is one edit.
-[[nodiscard]] int EditDistance(const std::string& a, const std::string& b);
-
 }  // namespace catalist::utf8
 
 #endif  // CATALIST_CORE_TEXT_HPP_

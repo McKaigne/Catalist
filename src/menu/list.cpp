@@ -317,14 +317,10 @@ void ListScreen(App& app, MediaType type) {
 				ListView searched = view;
 				searched.search = *text;
 				searched.page = 0;
-				if (Shown(app, searched).empty()) {
-					auto closest = ClosestTitle(app.db.GetEntries(type), *text);
-					notice = closest ? std::format("Nothing matches '{}'. Did you mean {}?", *text,
-					                               DisplayName(*closest))
-					                 : std::format("Nothing matches '{}'.", *text);
-				} else {
+				if (Shown(app, searched).empty())
+					notice = std::format("Nothing matches '{}'.", *text);
+				else
 					view = searched;
-				}
 				break;
 			}
 			case 3:

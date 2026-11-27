@@ -26,7 +26,7 @@ Every screen is plain ASCII, so the sample runs below can be pasted into the PDF
 | Input validation and errors | Met   | =ReadChoice=, =AskCount=, =AskScore=, =AskDate=, =AskScoreFilter= |
 | User-friendly menu          | Met   | Numbered main menu and submenus, keys listed under each list |
 | Exit option                 | Met   | =0= on the main menu                                  |
-| Clean, readable code        | Met   | Google naming, 119 passing tests                      |
+| Clean, readable code        | Met   | Google naming, 117 passing tests                      |
 
 * Title Page
 *APP NAME:* Catalist
@@ -509,7 +509,7 @@ void PrintRows(App& app, const ListView& view, const std::vector<Entry>& shown, 
 *** 3.2 Searching the list
 2 Search asks for any part of the English or romaji name. Words can be in any order, and capitals and punctuation are ignored, so =frieren beyond journeys end= finds "Frieren: Beyond Journey's End". A search stays until it is cleared or replaced.
 
-Source: =src/menu/find.cpp:30-38=
+Source: =src/menu/find.cpp:9-17=
 #+begin_src cpp
 bool TitleHolds(const Entry& shown, const std::string& text) {
 	auto words = utf8::Words(text);
@@ -551,40 +551,18 @@ std::string Folded(const std::string& text) {
 }
 #+end_src
 
-*** 3.3 A typo gets a suggestion
-A search that finds nothing leaves the list as it was and names the closest title, such as "Nothing matches 'freiren'. Did you mean Sousou no Frieren?".
+*** 3.3 A search that finds nothing says so
+A search that finds nothing leaves the list as it was and says so, such as "Nothing matches 'freiren'.". Catalist does not guess what was meant; the user searches again.
 
-Source: =src/menu/list.cpp:317-327=
+Source: =src/menu/list.cpp:317-323=
 #+begin_src cpp
 ListView searched = view;
 searched.search = *text;
 searched.page = 0;
-if (Shown(app, searched).empty()) {
-	auto closest = ClosestTitle(app.db.GetEntries(type), *text);
-	notice = closest ? std::format("Nothing matches '{}'. Did you mean {}?", *text,
-	                               DisplayName(*closest))
-	                 : std::format("Nothing matches '{}'.", *text);
-} else {
+if (Shown(app, searched).empty())
+	notice = std::format("Nothing matches '{}'.", *text);
+else
 	view = searched;
-}
-#+end_src
-
-Source: =src/menu/find.cpp:13-26=
-#+begin_src cpp
-std::optional<int> TypoCost(const std::vector<std::string>& words, const std::string& name) {
-	auto parts = utf8::Words(name);
-	int total = 0;
-	for (const auto& word : words) {
-		int allowed = static_cast<int>(utf8::SplitGlyphs(word).size()) / 3;
-		int best = allowed + 1;
-		for (const auto& part : parts)
-			best = std::min(best, part.contains(word) ? 0 : utf8::EditDistance(word, part));
-		if (best > allowed)
-			return std::nullopt;
-		total += best;
-	}
-	return total;
-}
 #+end_src
 
 *** 3.4 Filters by status, score and format
@@ -724,7 +702,7 @@ else
 break;
 #+end_src
 
-Source: =src/menu/list.cpp:347-358=
+Source: =src/menu/list.cpp:343-354=
 #+begin_src cpp
 case 8:
 	if (view.page + 1 < pages)
@@ -1598,7 +1576,7 @@ These were decided during development, then replaced when the course requirement
 - View Lists' In Progress, All Titles, By Status and Search Lists: replaced by search, filters and six sorts on each list (3.2 to 3.5).
 - One prompt under a list that took a title number, a letter key (=f=, =s=, =c=, =a=, =t=, =n=, =p=) or any other text as a search: replaced by the numbered list menu (2.5), because a search and a choice in one answer was confusing and did not look like the other menus.
 - Log Progress: replaced by +1 Episode on the title page (2.6).
-- Asking "Did you mean ...?" with yes or no: replaced by a note under the list that names the closest title (3.3).
+- Asking "Did you mean ...?" with yes or no: replaced by a note under the list that named the closest title, and later removed, so a search that finds nothing now just says so (3.3).
 - Adding anime and manga in one search: replaced by a search of the list's own kind, and later removed with the rest of the AniList search.
 - A live search that filters as each key is typed, moved with Tab: considered, and turned down because a numbered menu is what the course asks for and it would need raw terminal input.
 - The rewatch value (MyAnimeList's 1 to 5 scale) as a column, a card row and an Edit Title option: removed, because AniList had no such field (7.6).
@@ -1672,7 +1650,7 @@ OPEN a list:
         SWITCH choice
             CASE 1: READ a title number; IF it is on the page THEN OPEN that title
             CASE 2: READ text and search the list
-                    IF nothing matches THEN keep the list and name the closest title
+                    IF nothing matches THEN keep the list and say so
             CASE 3: filter by status, score or format
             CASE 4: sort, or reverse the order
             CASE 5: clear the search and filters
@@ -1735,7 +1713,7 @@ EXPORT a list:
 Capture these at a terminal, then caption them Figure 1, Figure 2 and so on. The sample runs below hold the same screens as text.
 1. The main menu with the logo.
 2. The Anime list.
-3. A search, and the note for a typo.
+3. A search, and one that finds nothing.
 4. The filter menu, and a filtered list.
 5. The sort menu.
 6. Add: the name, the total, then the status.
@@ -1747,7 +1725,7 @@ Capture these at a terminal, then caption them Figure 1, Figure 2 and so on. The
 12. Exit.
 
 * Testing and Sample Runs
-The project has 119 automated tests, including a smoke test that runs the real program, and all of them pass at this commit. They use temporary data.
+The project has 117 automated tests, including a smoke test that runs the real program, and all of them pass at this commit. They use temporary data.
 
 These runs are real output from a small sample list, captured at an 80-column terminal (the first at 120 columns, so the big logo shows). =[main menu]= marks where the home screen was drawn again.
 
@@ -1846,7 +1824,7 @@ Catalist / Anime
   4  Sort                 9  Previous Page
   5  Clear Search/Filter  0  Back
 
-! Nothing matches 'freiren'. Did you mean Sousou no Frieren?
+! Nothing matches 'freiren'.
 > Enter choice [0-9]: 2
 > Search anime (Enter to go back): frieren
 Catalist / Anime

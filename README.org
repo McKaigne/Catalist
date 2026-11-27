@@ -44,22 +44,25 @@ numbered menu: 1 Open a Title (then type its number), 2 Search, 3 Filter,
 
 [[file:docs/screenshots/search.png]]
 
-3 Filter narrows by status, score or (for anime) format; filters of
-different kinds and the search apply together. Its Clear Filters keeps the
-search, and 5 on the list clears both. 4 Sort orders by last updated, title,
-status, score, progress or start date, or reverses.
+Filter opens its own menu: 1 By Status, 2 By Score, 3 By Format (anime only)
+and 4 Clear Filters, which keeps the search. Filters of different kinds and a
+search apply together; Clear Search/Filter on the list removes them all.
 
 [[file:docs/screenshots/filter.png]]
 
+Sort opens its own menu: 1 Last Updated, 2 Title, 3 Status, 4 Score,
+5 Progress, 6 Start Date and 7 Reverse Order.
+
 [[file:docs/screenshots/sort.png]]
 
-7 Stats counts the list.
+Stats counts the list: titles by status, the mean score, episodes,
+rewatches and days spent.
 
 [[file:docs/screenshots/stats.png]]
 
-6 Add asks for the title's name, its episodes or chapters in all (Enter if
-not known yet) and its status. Watching, On Hold and Dropped also ask how
-far you are. Everything else is in Edit Details.
+Add asks for the title's name, then its episodes or chapters in
+all (Enter if not known yet), then its status. Watching, On Hold and Dropped
+also ask how far you are. Everything else is in Edit Details.
 
 [[file:docs/screenshots/add.png]]
 
@@ -73,8 +76,8 @@ Edit Details and Remove, which asks first.
 
 [[file:docs/screenshots/title.png]]
 
-Edit Details holds the changes made less often: the total, volumes read for
-manga, the start and finish dates, and the name.
+Edit Details holds the changes made less often: 1 Set Total, 2 Set Start
+Date, 3 Set Finish Date and 4 Rename. A manga's also has Set Volumes Read.
 
 [[file:docs/screenshots/edit-details.png]]
 

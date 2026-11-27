@@ -26,7 +26,7 @@ Every screen is plain ASCII, so the sample runs below can be pasted into the PDF
 | Input validation and errors | Met   | =ReadChoice=, =AskCount=, =AskScore=, =AskDate=, =AskScoreFilter= |
 | User-friendly menu          | Met   | Numbered main menu and submenus, keys listed under each list |
 | Exit option                 | Met   | =0= on the main menu                                  |
-| Clean, readable code        | Met   | Google naming, 118 passing tests                      |
+| Clean, readable code        | Met   | Google naming, 119 passing tests                      |
 
 * Title Page
 *APP NAME:* Catalist
@@ -1707,7 +1707,7 @@ Capture these at a terminal, then caption them Figure 1, Figure 2 and so on. The
 12. Exit.
 
 * Testing and Sample Runs
-The project has 118 automated tests, including a smoke test that runs the real program, and all of them pass at this commit. They use temporary data.
+The project has 119 automated tests, including a smoke test that runs the real program, and all of them pass at this commit. They use temporary data.
 
 These runs are real output from a small sample list, captured at an 80-column terminal (the first at 120 columns, so the big logo shows). =[main menu]= marks where the home screen was drawn again.
 

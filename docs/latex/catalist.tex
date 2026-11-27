@@ -19,7 +19,6 @@
 \usepackage[table]{xcolor}
 \usepackage{fancyhdr,titlesec,enumitem,booktabs,tabularx,array,float,caption,needspace}
 \usepackage{fancyvrb}
-\usepackage[most]{tcolorbox}
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric,shapes.misc,positioning,arrows.meta,calc}
 \usepackage[hidelinks]{hyperref}
@@ -30,9 +29,6 @@
 \definecolor{ink}{HTML}{16181C}
 \definecolor{muted}{HTML}{555C66}
 \definecolor{soft}{HTML}{EEF0F3}
-\definecolor{rule}{HTML}{D5D9DF}
-\definecolor{termbg}{HTML}{FAFAFA}
-\definecolor{termbar}{HTML}{EAEBEE}
 \definecolor{termfg}{HTML}{383A42}
 \definecolor{tP}{HTML}{7A4FE6}
 \definecolor{tG}{HTML}{12966F}
@@ -78,30 +74,21 @@
 % the type size so the line fits the page; #2 is the window title.
 \ExplSyntaxOn
 \NewDocumentCommand{\termsize}{m}{
-  \dim_set:Nn \l_tmpa_dim { \fp_eval:n { min(9, 440 / (#1 * 0.6)) } pt }
+  \dim_set:Nn \l_tmpa_dim { \fp_eval:n { min(9, 466 / (#1 * 0.6)) } pt }
   \dim_set:Nn \l_tmpb_dim { 1.3 \l_tmpa_dim }
   \fontsize{\l_tmpa_dim}{\l_tmpb_dim}\selectfont
 }
 \ExplSyntaxOff
 
-\newcommand{\termdots}{%
-  \tikz[baseline=-0.6ex]{
-    \fill[red!70!orange] (0,0) circle (2.6pt);
-    \fill[orange!80!yellow] (9pt,0) circle (2.6pt);
-    \fill[green!60!black!80] (18pt,0) circle (2.6pt);}}
-
-\tcbset{termbox/.style={enhanced, colback=termbg, colframe=rule, boxrule=0.6pt,
-  arc=5pt, left=9pt, right=9pt, top=5pt, bottom=5pt,
-  colbacktitle=termbar, coltitle=tY, toptitle=3pt, bottomtitle=3pt,
-  fonttitle=\termfont\scriptsize, titlerule=0pt,
-  drop fuzzy shadow=black!35, before skip=4pt, after skip=4pt}}
-
+% A captured screen, set like any code listing: rules above and below and
+% the program's own colours. #1 is the widest line, which sets the type size
+% so the line fits; #2 names what ran.
 \newenvironment{terminal}[2]
   {\VerbatimEnvironment
-   \begin{tcolorbox}[termbox, title={\termdots\hspace{8pt}#2}]
-   \begin{Verbatim}[commandchars=\|\{\},
+   \begin{Verbatim}[commandchars=\|\{\}, frame=lines, framerule=0.4pt, framesep=7pt,
+                    rulecolor=\color{muted}, xleftmargin=0pt,
                     formatcom={\color{termfg}\termfont\termsize{#1}}]}
-  {\end{Verbatim}\end{tcolorbox}}
+  {\end{Verbatim}}
 
 \newcommand{\screen}[1]{\input{screens/#1}}
 \newenvironment{shot}{\begin{figure}[H]\centering}{\end{figure}}
@@ -124,8 +111,7 @@
      minimum size=1.5em,inner sep=0pt,font=\small\bfseries]{#1};\enspace #2}}
 
 % ------------------------------------------------------------------ boxes
-\newtcolorbox{pseudo}{enhanced, colback=soft, colframe=rule, boxrule=0.6pt, arc=4pt,
-  left=10pt, right=10pt, top=8pt, bottom=8pt, breakable}
+
 
 \newcommand{\key}[2]{\textcolor{#1}{\texttt{\textbf{#2}}}}
 
@@ -135,11 +121,8 @@
 \thispagestyle{cover}
 \begin{center}
 \vspace*{0.35in}
-\begin{tcolorbox}[enhanced, colback=termbg, colframe=rule, boxrule=0.6pt, arc=8pt,
-  left=14pt, right=14pt, top=12pt, bottom=12pt, width=\linewidth]
-\centering\color{tP}\termfont\bfseries\fontsize{6.5pt}{7.6pt}\selectfont
-\BVerbatimInput{logo.txt}
-\end{tcolorbox}
+{\centering\color{tP}\termfont\bfseries\fontsize{6.5pt}{7.6pt}\selectfont
+\BVerbatimInput{logo.txt}\par}
 
 \vspace{0.9in}
 {\fontsize{30pt}{34pt}\selectfont\bfseries CATALIST\par}
@@ -610,8 +593,7 @@ answer is one of its numbers.
 
 % ================================================================== pseudocode
 \newsection{Pseudocode}
-\begin{pseudo}
-\begin{Verbatim}[fontsize=\footnotesize, baselinestretch=1.18, formatcom=\termfont]
+\begin{Verbatim}[fontsize=\footnotesize, baselinestretch=1.18, frame=lines, framerule=0.4pt, framesep=7pt, rulecolor=\color{muted}, formatcom=\termfont]
 LOAD the lists from catalist.csv
 IF the file is damaged THEN show the error and stop
 
@@ -654,11 +636,9 @@ OPEN a title:
             CASE 0: return to the list
         SAVE catalist.csv after every change
 \end{Verbatim}
-\end{pseudo}
 
 \newsection{Pseudocode (continued)}
-\begin{pseudo}
-\begin{Verbatim}[fontsize=\footnotesize, baselinestretch=1.18, formatcom=\termfont]
+\begin{Verbatim}[fontsize=\footnotesize, baselinestretch=1.18, frame=lines, framerule=0.4pt, framesep=7pt, rulecolor=\color{muted}, formatcom=\termfont]
 ADD a title:
     READ the name; IF it is blank THEN return to the list
     IF the name is in the list already THEN say so and return to the list
@@ -694,7 +674,6 @@ EXPORT a list:
     IF the file exists and the answer to "Replace it?" is no THEN return
     WRITE the list as MyAnimeList XML
 \end{Verbatim}
-\end{pseudo}
 
 % ================================================================== testing
 \newsection{Testing and Sample Runs}

@@ -144,6 +144,18 @@ TEST_CASE("malXml keeps bad numbers and dates out of the catalogue") {
 	CHECK_FALSE(titles[0].finish_date.has_value());
 }
 
+TEST_CASE("malXml reads counts up to six digits and ids up to nine") {
+	auto titles = mal_xml::Parse(
+	    "<anime><series_title>Long</series_title>"
+	    "<series_animedb_id>123456789</series_animedb_id>"
+	    "<series_episodes>999999</series_episodes>"
+	    "<my_watched_episodes>1000000</my_watched_episodes></anime>");
+	REQUIRE(titles.size() == 1);
+	CHECK(titles[0].mal_id == 123456789);
+	CHECK(titles[0].total_units == 999999);
+	CHECK(titles[0].progress == 0);
+}
+
 TEST_CASE("malXml skips untitled and unterminated blocks") {
 	CHECK(mal_xml::Parse("").empty());
 	CHECK(mal_xml::Parse("not xml at all").empty());

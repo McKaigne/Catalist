@@ -26,7 +26,7 @@ Every screen is plain ASCII, so the sample runs below can be pasted into the PDF
 | Input validation and errors | Met   | =ReadChoice=, =AskCount=, =AskScore=, =AskDate=, =AskScoreFilter= |
 | User-friendly menu          | Met   | Numbered main menu and submenus, a numbered menu under each list |
 | Exit option                 | Met   | =0= on the main menu                                  |
-| Clean, readable code        | Met   | Google naming, 114 passing tests                      |
+| Clean, readable code        | Met   | Google naming, 115 passing tests                      |
 
 * Title Page
 *APP NAME:* Catalist
@@ -76,6 +76,7 @@ Specifically:
 - It runs on Linux and is built with GCC.
 - Titles are typed in by hand, so a name or total is only as right as what was typed.
 - A title added by hand has no MyAnimeList id, so an export leaves it out until an import gives it one (6.6).
+- An import matches a title added by hand only by name, so one typed under its English name is added again when the file uses the romaji name.
 - It does not sync with accounts on any site.
 - The total of a show still airing is kept up to date by hand.
 - A saved change cannot be undone from the program.
@@ -1110,7 +1111,7 @@ std::optional<int> AskCount(App& app, const std::string& text, int highest = 0) 
 #+end_src
 
 *** 6.3 Progress is asked only while a title can be partway
-Watching, On Hold and Dropped ask how far you are, up to the total. Plan to Watch starts at 0, and Completed fills in the total (5.7). Watching that reaches the total is added as Completed.
+Watching, On Hold and Dropped ask how far you are, up to the total. Plan to Watch starts at 0, and Completed fills in the total (5.7). A title whose progress reaches the total is added as Completed, whether Watching, On Hold or Dropped was chosen.
 
 Source: =src/menu/add.cpp:28-31=
 #+begin_src cpp
@@ -1128,7 +1129,7 @@ if (AsksProgress(*status))
 	                                      anime ? "Episodes watched" : "Chapters read"),
 	                          added.total_units)
 	                     .value_or(0);
-if (*status == WatchStatus::kWatching and AtTotal(added))
+if (AsksProgress(*status) and AtTotal(added))
 	status = WatchStatus::kCompleted;
 #+end_src
 
@@ -1358,7 +1359,7 @@ enum class MediaFormat {
 };
 #+end_src
 
-Source: =src/storage/mal_xml.cpp:66-70=
+Source: =src/storage/mal_xml.cpp:68-72=
 #+begin_src cpp
 // my_rewatching holds 1 or 0 for anime, my_rereading YES or NO for manga.
 bool IsYes(const std::string& text) {
@@ -1367,7 +1368,7 @@ bool IsYes(const std::string& text) {
 }
 #+end_src
 
-Source: =src/storage/mal_xml.cpp:79-90=
+Source: =src/storage/mal_xml.cpp:81-92=
 #+begin_src cpp
 // series_type also holds CM, PV and Unknown, which Catalist has no format for.
 MediaFormat ParseSeriesType(const std::string& text) {
@@ -1383,7 +1384,7 @@ MediaFormat ParseSeriesType(const std::string& text) {
 }
 #+end_src
 
-Source: =src/storage/mal_xml.cpp:145-148=
+Source: =src/storage/mal_xml.cpp:147-150=
 #+begin_src cpp
 if (IsYes(TagText(block, tags.again)))
 	item.status = WatchStatus::kRewatching;
@@ -1688,7 +1689,7 @@ ADD a title:
     READ the status
     IF the status is Watching, On Hold or Dropped THEN
         READ the progress, asking again until it is a whole number up to the total
-    IF Watching and the progress is at the total THEN make it Completed
+    IF the progress is at the total THEN make it Completed
     SAVE catalist.csv and return to the list
 
 IMPORT & EXPORT:
@@ -1733,7 +1734,7 @@ Capture these at a terminal, then caption them Figure 1, Figure 2 and so on. The
 12. Exit.
 
 * Testing and Sample Runs
-The project has 114 automated tests, including a smoke test that runs the real program, and all of them pass at this commit. They use temporary data.
+The project has 115 automated tests, including a smoke test that runs the real program, and all of them pass at this commit. They use temporary data.
 
 These runs are real output from a small sample list, captured at an 80-column terminal (the first at 120 columns, so the big logo shows). =[main menu]= marks where the home screen was drawn again.
 

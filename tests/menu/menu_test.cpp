@@ -341,6 +341,11 @@ TEST_CASE_FIXTURE(MenuFixture, "menu add asks for progress only while it can be 
 
 	CHECK(Run("1\n6\nMob Psycho 100\n12\n3\n\n0\n0\n") == 0);
 	CHECK(SavedTitle(MediaType::kAnime, "Mob Psycho 100").progress == 12);
+
+	CHECK(Run("1\n6\nMushoku Tensei\n12\n4\n12\n\n0\n0\n") == 0);
+	auto held = SavedTitle(MediaType::kAnime, "Mushoku Tensei");
+	CHECK(held.status == WatchStatus::kCompleted);
+	CHECK(held.progress == 12);
 }
 
 TEST_CASE_FIXTURE(MenuFixture, "menu add asks again for a number it cannot use") {

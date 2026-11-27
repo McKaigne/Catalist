@@ -59,8 +59,10 @@ std::string TagText(const std::string& block, const std::string& tag) {
 	return DecodeXmlEntities(text.substr(first, last - first + 1));
 }
 
-int TagNumber(const std::string& block, const std::string& tag) {
-	return ParseNumber(TagText(block, tag)).value_or(0);
+// Counts stop at six digits, like typed ones, so a count that grows by one
+// can always be saved and read back.
+int TagNumber(const std::string& block, const std::string& tag, size_t most = 6) {
+	return ParseNumber(TagText(block, tag), most).value_or(0);
 }
 
 // my_rewatching holds 1 or 0 for anime, my_rereading YES or NO for manga.
@@ -134,7 +136,7 @@ void ParseBlocks(const std::string& xml, const BlockTags& tags, std::vector<Entr
 		item.title = TagText(block, tags.title);
 		if (item.title.empty())
 			continue;
-		item.mal_id = TagNumber(block, tags.id);
+		item.mal_id = TagNumber(block, tags.id, 9);
 		item.total_units = TagNumber(block, tags.total);
 		item.progress = TagNumber(block, tags.progress);
 		item.rewatched = TagNumber(block, tags.repeats);

@@ -199,6 +199,10 @@ Entries below that describe them no longer apply.
   docs/ARCHITECTURE.md.
 
 *** Fixed
+- Counts read from MyAnimeList XML stop at six digits, like typed ones, so an
+  imported list can always be saved and read back. Ids still allow nine.
+- Add completes a title whose progress reaches the total for On Hold and
+  Dropped too, not only Watching, so +1 Episode is never stuck.
 - Typed numbers stop at six digits, so a count raised by one episode at a
   time can always be saved and read back, and Stats totals cannot overflow.
 - =+= on a finished title and =-= at zero no longer stamp today's date on

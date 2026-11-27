@@ -64,7 +64,7 @@ void AddScreen(App& app, MediaType type) {
 		                                      anime ? "Episodes watched" : "Chapters read"),
 		                          added.total_units)
 		                     .value_or(0);
-	if (*status == WatchStatus::kWatching and AtTotal(added))
+	if (AsksProgress(*status) and AtTotal(added))
 		status = WatchStatus::kCompleted;
 
 	IsoDate today = app.Today();

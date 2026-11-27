@@ -71,8 +71,8 @@
 \captionsetup[table]{font=bf,labelsep=period,skip=6pt}
 
 % ------------------------------------------------------------------ terminal
-% A captured screen in a terminal window. #1 is its widest line, which sets
-% the type size so the line fits the page; #2 is the window title.
+% The type size for a captured screen: #1 is its widest line, and 444pt is
+% the text width less the screen box's padding and border.
 \ExplSyntaxOn
 \NewDocumentCommand{\termsize}{m}{
   \dim_set:Nn \l_tmpa_dim { \fp_eval:n { min(9, 444 / (#1 * 0.6)) } pt }
@@ -83,8 +83,8 @@
 
 % A captured screen, drawn as a picture of the terminal: its own background
 % and a thin border, so it does not read as text typed into the page. #1 is
-% the widest line, which sets the type size so the line fits; #2 names what
-% ran.
+% the widest line, which sets the type size; #2, the command that ran, is not
+% shown.
 \definecolor{screenbg}{HTML}{F5F5F7}
 \definecolor{screenrule}{HTML}{B4B7C0}
 \tcbset{screenbox/.style={enhanced, colback=screenbg, colframe=screenrule, boxrule=0.8pt,
@@ -160,7 +160,7 @@ It works fully offline and needs no account. New titles are typed in by hand, an
 in and out as MyAnimeList XML, the format both major tracking sites read. Everything is saved in
 one CSV file on the user's own computer, written so that a crash cannot leave half a file. The
 program validates every input, applies consistent rules to statuses and dates, and is checked by
-114 automated tests.
+115 automated tests.
 
 % ================================================================== introduction
 \newsection{Introduction}
@@ -286,6 +286,8 @@ Specifically:
 \item Only one copy of the program should have the list open at a time.
 \item Exports leave out titles that have no MyAnimeList id, such as those added by hand, until an
   import gives them one.
+\item An import matches a title added by hand only by name, so one typed under its English name is
+  added again when the file uses the romaji name.
 \end{itemize}
 
 % ================================================================== system features
@@ -312,7 +314,7 @@ Input validation and error handling & Choices, numbers, scores and dates are che
 User-friendly menu interface & Numbered menus, breadcrumb headings, and a numbered menu under
         every list \\
 Exit option & \textbf{0} Exit on the main menu \\
-Clean and readable code & Google C++ naming, small functions, 114 passing automated tests \\
+Clean and readable code & Google C++ naming, small functions, 115 passing automated tests \\
 \bottomrule
 \end{tabularx}
 \caption{The CC 202 requirements}
@@ -652,7 +654,7 @@ ADD a title:
     READ the status
     IF the status is Watching, On Hold or Dropped THEN
         READ the progress, asking again until it is a whole number up to the total
-    IF Watching and the progress is at the total THEN make it Completed
+    IF the progress is at the total THEN make it Completed
     SAVE catalist.csv and return to the list
 
 IMPORT & EXPORT:
@@ -683,11 +685,11 @@ EXPORT a list:
 
 % ================================================================== testing
 \newsection{Testing and Sample Runs}
-Catalist has 114 automated tests: 113 unit tests written with doctest and one smoke test that runs
+Catalist has 115 automated tests: 114 unit tests written with doctest and one smoke test that runs
 the real program from a shell. They use temporary files, so they never touch the real list. Every
 screen in System Features is a sample run of the real program.
 
-\begin{shot}\screen{ctest}\caption{All 114 tests passing}\end{shot}
+\begin{shot}\screen{ctest}\caption{All 115 tests passing}\end{shot}
 
 \subsection{Test cases}
 {\small\linespread{1.12}\selectfont\renewcommand{\arraystretch}{1.18}

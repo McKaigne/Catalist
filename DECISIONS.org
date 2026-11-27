@@ -16,8 +16,8 @@ Every screen is plain ASCII, so the sample runs below can be pasted into the PDF
 ** Requirements check
 | Requirement                 | State | Where                                                 |
 |-----------------------------+-------+-------------------------------------------------------|
-| C++ language only           | Met   | All code is C++23. It runs the =curl= program to go online |
-| Create                      | Met   | Add from AniList on a list, Import Anime or Manga XML |
+| C++ language only           | Met   | All code is C++23, and it runs no other program         |
+| Create                      | Met   | Add on a list, Import Anime or Manga XML              |
 | Read                        | Met   | Anime and Manga lists, search, filters, title page, Stats |
 | Update                      | Met   | Title page: +1, Set Progress, Status, Score, Edit Details |
 | Delete                      | Met   | Remove on the title page                              |
@@ -26,7 +26,7 @@ Every screen is plain ASCII, so the sample runs below can be pasted into the PDF
 | Input validation and errors | Met   | =ReadChoice=, =AskCount=, =AskScore=, =AskDate=, =AskScoreFilter= |
 | User-friendly menu          | Met   | Numbered main menu and submenus, keys listed under each list |
 | Exit option                 | Met   | =0= on the main menu                                  |
-| Clean, readable code        | Met   | Google naming, 130 passing tests                      |
+| Clean, readable code        | Met   | Google naming, 118 passing tests                      |
 
 * Title Page
 *APP NAME:* Catalist
@@ -37,7 +37,7 @@ Every screen is plain ASCII, so the sample runs below can be pasted into the PDF
 Catalist: A Menu-Driven Anime and Manga Tracker
 
 * Abstract
-Catalist is a menu-driven C++23 console application for keeping track of anime and manga. Through numbered menus, a person opens their anime or manga list, searches, filters and sorts it, opens a title to update or remove it, adds new titles, and sees statistics. The lists are saved in one CSV file in the project folder. New titles are found through AniList's public API without an account, and lists can be moved in and out as MyAnimeList XML.
+Catalist is a menu-driven C++23 console application for keeping track of anime and manga. Through numbered menus, a person opens their anime or manga list, searches, filters and sorts it, opens a title to update or remove it, adds new titles, and sees statistics. The lists are saved in one CSV file in the project folder. It works fully offline: new titles are typed in by hand, and lists can be moved in and out as MyAnimeList XML.
 
 * Introduction
 People who follow anime and manga often track dozens or hundreds of titles at once. Catalist keeps those lists in a simple console program, where the most common action, recording one more episode or chapter, takes a few number keys.
@@ -46,17 +46,18 @@ People who follow anime and manga often track dozens or hundreds of titles at on
 Catalist is the final project for CC 202 Computer Programming 1, which calls for a complete C++ console application with CRUD operations, decision statements, loops, input validation and a user-friendly menu with an Exit option.
 
 * Problem
-Tracking sites need a browser, an account and a connection for every small update. A list kept in a text file or spreadsheet has none of those costs, but it does not know episode totals and makes statistics manual work.
+Tracking sites need a browser, an account and a connection for every small update. A text file or spreadsheet is the person's own and works offline, but it applies no rules by itself: a spreadsheet completes a show at its last episode, counts statuses or averages scores only once the person has written the formulas.
 
 * Current Solution
 AniList and MyAnimeList are the main tracking websites. Both keep a person's list on their servers and require an account to track titles.
 
 * Proposed Solution
-Catalist keeps the list in a readable CSV file on the person's computer and goes online only to add a title.
+Catalist keeps the list in a readable CSV file on the person's computer and works fully offline, with the tracking rules built in.
 - Every action is a numbered menu choice.
 - Titles are found by any part of their name, and lists can be filtered and sorted.
 - Viewing and editing a title happen on one page.
-- No account is needed.
+- Adding a title asks for its name, its total if known, and a status.
+- No account or connection is needed.
 - Lists can move to and from AniList and MyAnimeList through XML.
 
 * Objectives
@@ -66,16 +67,17 @@ Specifically:
 1. To develop a menu-driven C++ console application that performs create, read, update and delete operations on anime and manga lists.
 2. To implement status and date rules that keep each title's record consistent.
 3. To validate all input and handle errors without losing data.
-4. To be able to find titles through AniList and exchange lists through MyAnimeList XML.
+4. To exchange lists with AniList and MyAnimeList through MyAnimeList XML files.
 
 * Scope and Limitations
-*Scope:* anime and manga lists, progress, scores, statuses, dates, searching, filtering and sorting, statistics, AniList search and MyAnimeList XML import and export.
+*Scope:* anime and manga lists, progress, scores, statuses, dates, searching, filtering and sorting, statistics, adding titles by hand, and MyAnimeList XML import and export.
 
 *Limitations:*
 - It runs on Linux and is built with GCC.
-- Adding a title needs an internet connection and the =curl= program.
+- Titles are typed in by hand, so a name or total is only as right as what was typed.
+- A title added by hand has no MyAnimeList id, so an export leaves it out until an import gives it one (6.6).
 - It does not sync with accounts on any site.
-- Episode totals are not refreshed after a title is added.
+- The total of a show still airing is kept up to date by hand.
 - A saved change cannot be undone from the program.
 - Only one copy of the program should have the list open at a time.
 - Exports leave out titles without a MyAnimeList id.
@@ -267,7 +269,7 @@ Source: =src/menu/list.cpp:253=
 std::string crumb = std::format("Catalist / {}", TypeToString(type));
 #+end_src
 
-Source: =src/menu/title.cpp:178-179=
+Source: =src/menu/title.cpp:174-175=
 #+begin_src cpp
 std::string crumb =
     std::format("Catalist / {} / {}", TypeToString(title.type), DisplayName(*current));
@@ -315,13 +317,13 @@ auto answer =
 #+end_src
 
 *** 2.5 The list menu
-Under a list is a numbered menu like every other: 1 Open a Title, 2 Search, 3 Filter, 4 Sort, 5 Clear Search/Filter, 6 Add from AniList, 7 Stats, 8 Next Page, 9 Previous Page and 0 Back. Open a Title and Search each ask their own question next, so a search is never mistaken for a choice. The numbers stay the same on every list, even with one page, and Next or Previous past the end says so. The choices sit in two columns of five, 1 to 5 and then 6 to 9 and 0 Back, so the titles keep the room.
+Under a list is a numbered menu like every other: 1 Open a Title, 2 Search, 3 Filter, 4 Sort, 5 Clear Search/Filter, 6 Add, 7 Stats, 8 Next Page, 9 Previous Page and 0 Back. Open a Title and Search each ask their own question next, so a search is never mistaken for a choice. The numbers stay the same on every list, even with one page, and Next or Previous past the end says so. The choices sit in two columns of five, 1 to 5 and then 6 to 9 and 0 Back, so the titles keep the room.
 
 Source: =src/menu/list.cpp:107-127=
 #+begin_src cpp
 constexpr const char* kListOptions[] = {
-    "Open a Title",     "Search", "Filter",    "Sort",          "Clear Search/Filter",
-    "Add from AniList", "Stats",  "Next Page", "Previous Page",
+    "Open a Title", "Search", "Filter",    "Sort",          "Clear Search/Filter",
+    "Add",          "Stats",  "Next Page", "Previous Page",
 };
 
 // Two columns: 1 to 5, and 6 to 9 then 0 Back.
@@ -345,7 +347,7 @@ void PrintListMenu(App& app) {
 *** 2.6 Title page options
 +1 Episode (or +1 Chapter), Set Progress, Set Status, Set Score, Edit Details and Remove.
 
-Source: =src/menu/title.cpp:184-185=
+Source: =src/menu/title.cpp:180-181=
 #+begin_src cpp
 DrawOptions(app,
             {one, "Set Progress", "Set Status", "Set Score", "Edit Details", "Remove"});
@@ -354,7 +356,7 @@ DrawOptions(app,
 *** 2.7 Edit Details options
 Set Total, Set Volumes Read for manga only, Set Start Date, Set Finish Date and Rename. They change less often, so they sit one menu deeper.
 
-Source: =src/menu/title.cpp:127-136=
+Source: =src/menu/title.cpp:123-132=
 #+begin_src cpp
 std::vector<std::pair<std::string, Action>> actions = {
     {"Set Total",
@@ -532,7 +534,7 @@ std::string Folded(const std::string& text) {
 		std::uint32_t point = CodePoint(glyph);
 		if (point == '\'' or point == '`' or point == 0x2018 or point == 0x2019)
 			continue;
-		// AniList writes the x of HUNTER x HUNTER as a multiplication sign.
+		// Some sites write the x of HUNTER x HUNTER as a multiplication sign.
 		if (point == 0xD7) {
 			gap();
 			folded += "x ";
@@ -743,14 +745,14 @@ case 9:
 *** 4.1 English is the main name
 Screens show the English name, or romaji when there is none. Romaji appears only on the title's page.
 
-Source: =src/core/entry.cpp:126-128=
+Source: =src/core/entry.cpp:125-127=
 #+begin_src cpp
 const std::string& DisplayName(const Entry& shown) {
 	return shown.english_title.empty() ? shown.title : shown.english_title;
 }
 #+end_src
 
-Source: =src/menu/title.cpp:18-19=
+Source: =src/menu/title.cpp:17-18=
 #+begin_src cpp
 if (not e.english_title.empty())
 	CardRow(app, "Romaji", e.title);
@@ -759,7 +761,7 @@ if (not e.english_title.empty())
 *** 4.2 A title opens on its own page
 The page shows the title's card and every action on it, so viewing and editing happen in one place. It stays on the title after each change, and goes back to the list after Remove.
 
-Source: =src/menu/title.cpp:172-213=
+Source: =src/menu/title.cpp:168-209=
 #+begin_src cpp
 void TitleScreen(App& app, const Entry& title) {
 	std::string one = title.type == MediaType::kAnime ? "+1 Episode" : "+1 Chapter";
@@ -808,7 +810,7 @@ void TitleScreen(App& app, const Entry& title) {
 *** 4.3 Recent order uses the exact time
 Each change stores its date and time, so the title you just updated comes first under Last Updated. Titles not changed yet fall back to their day.
 
-Source: =src/storage/catalogue.cpp:34-41=
+Source: =src/storage/catalogue.cpp:38-45=
 #+begin_src cpp
 void StampChanged(std::vector<Entry>& list, const std::vector<Entry>& saved,
                   const std::string& stamp) {
@@ -888,7 +890,7 @@ double DaysSpent(const std::vector<Entry>& list) {
 *** 4.7 Scores are whole numbers from 0 to 10
 They match MyAnimeList exports.
 
-Source: =src/menu/title.cpp:72-83=
+Source: =src/menu/title.cpp:68-79=
 #+begin_src cpp
 void AskScore(App& app, const Entry& title) {
 	auto text = AskText(app, "Score from 0 to 10 (Enter to go back): ");
@@ -909,7 +911,7 @@ void AskScore(App& app, const Entry& title) {
 *** 5.1 Only completed titles have a finish date
 On hold and dropped set no finish date, and resuming leaves none behind. A title being rewatched keeps its first one.
 
-Source: =src/core/entry.cpp:169-199=
+Source: =src/core/entry.cpp:162-192=
 #+begin_src cpp
 Entry ApplyStatusDates(Entry target, WatchStatus previous, const IsoDate& today) {
 	switch (target.status) {
@@ -947,7 +949,7 @@ Entry ApplyStatusDates(Entry target, WatchStatus previous, const IsoDate& today)
 *** 5.2 A finished rewatch keeps the first date
 The rewatch count goes up by one, and the original finish date stays.
 
-Source: =src/core/entry.cpp:179-180=
+Source: =src/core/entry.cpp:172-173=
 #+begin_src cpp
 if (previous != WatchStatus::kRewatching or not target.finish_date)
 	target.finish_date = today;
@@ -956,7 +958,7 @@ if (previous != WatchStatus::kRewatching or not target.finish_date)
 *** 5.3 Stopping a rewatch returns to completed
 On hold, dropped or planned during a rewatch puts the title back at completed with full progress, and the count does not go up. Watching changes nothing. With an unknown total the rewatch's count stays.
 
-Source: =src/core/entry.cpp:263-282=
+Source: =src/core/entry.cpp:256-275=
 #+begin_src cpp
 Entry SetStatus(Entry target, WatchStatus status, const IsoDate& today) {
 	if (status == target.status)
@@ -983,7 +985,7 @@ Entry SetStatus(Entry target, WatchStatus status, const IsoDate& today) {
 *** 5.4 A status that makes no sense is refused
 A completed title cannot go back to watching, and an unfinished title cannot be rewatched. Nothing changes.
 
-Source: =src/core/entry.cpp:243-253=
+Source: =src/core/entry.cpp:236-246=
 #+begin_src cpp
 std::optional<std::string> StatusRefusal(const Entry& target, WatchStatus status) {
 	if (status == WatchStatus::kWatching and target.status == WatchStatus::kCompleted)
@@ -998,7 +1000,7 @@ std::optional<std::string> StatusRefusal(const Entry& target, WatchStatus status
 }
 #+end_src
 
-Source: =src/menu/title.cpp:85-96=
+Source: =src/menu/title.cpp:81-92=
 #+begin_src cpp
 void AskNewStatus(App& app, const Entry& title, const std::string& crumb) {
 	ClearScreen(app);
@@ -1017,7 +1019,7 @@ void AskNewStatus(App& app, const Entry& title, const std::string& crumb) {
 *** 5.5 Counting stops at a known total and explains
 It says the title is at its total and points to Edit Details, where the total is set.
 
-Source: =src/menu/title.cpp:47-57=
+Source: =src/menu/title.cpp:43-53=
 #+begin_src cpp
 void CountOne(App& app, const Entry& title) {
 	if (AtTotal(title)) {
@@ -1035,7 +1037,7 @@ void CountOne(App& app, const Entry& title) {
 *** 5.6 Counting resumes a paused title
 Counting an episode moves a planned, on-hold or dropped title to watching.
 
-Source: =src/core/entry.cpp:217-220=
+Source: =src/core/entry.cpp:210-213=
 #+begin_src cpp
 if (IsPaused(target.status)) {
 	target.status = WatchStatus::kWatching;
@@ -1046,7 +1048,7 @@ if (IsPaused(target.status)) {
 *** 5.7 The last episode completes the title
 The status becomes completed and the finish date is today.
 
-Source: =src/core/entry.cpp:201-211=
+Source: =src/core/entry.cpp:194-204=
 #+begin_src cpp
 Entry WithProgress(Entry target, int progress, const IsoDate& today) {
 	target.progress = progress;
@@ -1064,7 +1066,7 @@ Entry WithProgress(Entry target, int progress, const IsoDate& today) {
 *** 5.8 Counting back reopens a completed title
 It goes back to watching or reading and its finish date is cleared.
 
-Source: =src/core/entry.cpp:227-235=
+Source: =src/core/entry.cpp:220-228=
 #+begin_src cpp
 Entry StepBackward(Entry target, int new_progress, const IsoDate& today) {
 	if (target.status == WatchStatus::kCompleted) {
@@ -1080,22 +1082,22 @@ Entry StepBackward(Entry target, int new_progress, const IsoDate& today) {
 *** 5.9 Planned keeps progress
 Only the status changes and the finish date clears, so your place is not lost.
 
-Source: =src/core/entry.cpp:188-189=
+Source: =src/core/entry.cpp:181-182=
 #+begin_src cpp
 case WatchStatus::kPlanToWatch:
 	target.finish_date.reset();
 #+end_src
 
 *** 5.10 Totals and volumes are edited by hand
-Catalist does not re-check AniList after adding, so an airing show's total is fixed from Edit Details.
+Catalist has no online source for totals, so an airing show's total is kept up to date from Edit Details.
 
-Source: =src/menu/title.cpp:128-129=
+Source: =src/menu/title.cpp:124-125=
 #+begin_src cpp
     {"Set Total",
 	 [&](const Entry& e) { AskCount(app, e, "New total", CountField::kTotalUnits); }}};
 #+end_src
 
-Source: =src/menu/title.cpp:131-133=
+Source: =src/menu/title.cpp:127-129=
 #+begin_src cpp
 actions.push_back({"Set Volumes Read", [&](const Entry& e) {
 	                   AskCount(app, e, "Volumes read", CountField::kVolumes);
@@ -1104,108 +1106,115 @@ actions.push_back({"Set Volumes Read", [&](const Entry& e) {
 
 ** 6. Adding a title
 
-*** 6.1 Add searches the list's kind, ten results
-6 Add from AniList on the Anime list searches AniList for anime only, and on the Manga list for manga only, showing up to 10 matches.
+*** 6.1 Add asks for the name, the total and a status
+6 Add on the Anime list adds an anime, and on the Manga list a manga. It asks three things in turn: the name, the number of episodes or chapters in all, and the status. Everything else is set from Edit Details later. Nothing goes online.
 
-Source: =src/web/anilist.cpp:57-72=
+Source: =src/menu/add.cpp:40-42=
 #+begin_src cpp
-std::string SearchRequest(std::optional<MediaType> only, const std::string& query) {
-	constexpr int kEachOfBoth = 5;
-	constexpr int kOfOne = 10;
-	std::string pages;
-	for (MediaType type : {MediaType::kAnime, MediaType::kManga}) {
-		if (only and *only != type)
-			continue;
-		pages += std::format(
-		    "{}:Page(perPage:{}){{media(search:$search,type:{},isAdult:false,sort:SEARCH_MATCH){{"
-		    "id idMal title{{romaji english}} episodes chapters volumes format averageScore "
-		    "startDate{{year}}}}}} ",
-		    TypeKey(type), only ? kOfOne : kEachOfBoth, TypeName(type));
-	}
-	return std::format(R"({{"query":"query($search:String){{{}}}","variables":{{"search":{}}}}})",
-	                   pages, JsonString(query));
-}
-#+end_src
-
-Source: =src/menu/add.cpp:115=
-#+begin_src cpp
-auto found = anilist::Search(app.net, type, *name);
-#+end_src
-
-*** 6.2 Adult titles are hidden
-The request asks AniList for =isAdult:false=.
-
-Source: =src/web/anilist.cpp:65=
-#+begin_src cpp
-    "{}:Page(perPage:{}){{media(search:$search,type:{},isAdult:false,sort:SEARCH_MATCH){{"
-#+end_src
-
-*** 6.3 One exact name is taken without asking
-If exactly one match has the name you typed, ignoring capitals and punctuation, it is used. Otherwise you choose.
-
-Source: =src/menu/add.cpp:36-44=
-#+begin_src cpp
-std::optional<anilist::Match> OnlyExact(const std::vector<anilist::Match>& matches,
-                                        const std::string& query) {
-	std::string wanted = utf8::Folded(query);
-	std::vector<anilist::Match> exact;
-	for (const auto& match : matches)
-		if (utf8::Folded(match.name) == wanted or utf8::Folded(match.english) == wanted)
-			exact.push_back(match);
-	return exact.size() == 1 ? std::optional(exact[0]) : std::nullopt;
-}
-#+end_src
-
-Source: =src/menu/add.cpp:73-75=
-#+begin_src cpp
-std::optional<anilist::Match> ChooseMatch(App& app, MediaType type,
-                                          const std::vector<anilist::Match>& matches,
-                                          const std::string& query) {
-#+end_src
-
-*** 6.4 Adding needs AniList
-There is no offline add. Without a connection the screen shows the error and changes nothing.
-
-Source: =src/menu/add.cpp:115-120=
-#+begin_src cpp
-auto found = anilist::Search(app.net, type, *name);
-if (not found.has_value()) {
-	Fail(app, found.error());
-	Pause(app);
+auto name = AskText(app, Prompt(app, "Title (Enter to go back)"));
+if (not name)
 	return;
-}
 #+end_src
 
-*** 6.5 You choose the new title's status
-Plan to Watch or Plan to Read is the first option.
-
-Source: =src/menu/add.cpp:90-102=
+Source: =src/menu/add.cpp:49-55=
 #+begin_src cpp
-void SaveNewTitle(App& app, const anilist::Match& match, WatchStatus status) {
-	IsoDate today = app.Today();
-	Entry added = FromMatch(match);
-	added.updated_at = today;
-	added = SetStatus(added, status, today);
-	app.db.AddEntry(added);
-	if (not app.db.Save(app.Stamp())) {
-		Fail(app, std::format("could not save {}", app.db.file().string()));
-		return;
+Entry added;
+added.type = type;
+added.title = *name;
+added.status = WatchStatus::kPlanToWatch;
+added.total_units =
+    AskCount(app, std::format("{} in all (Enter if unknown)", anime ? "Episodes" : "Chapters"))
+        .value_or(0);
+#+end_src
+
+*** 6.2 An unknown total is left blank
+Enter skips the total, as for a show still airing. Anything that is not a whole number is asked again, so a typo cannot add a wrong total.
+
+Source: =src/menu/add.cpp:15-26=
+#+begin_src cpp
+// Nothing on an empty answer; asks again until the answer is a whole number.
+std::optional<int> AskCount(App& app, const std::string& text, int highest = 0) {
+	while (auto answer = AskText(app, Prompt(app, text))) {
+		auto number = ParseNumber(*answer);
+		if (number and (highest == 0 or *number <= highest))
+			return number;
+		Warn(app, highest == 0
+		              ? "Enter a whole number, or press Enter to skip."
+					  : std::format("Enter a number up to {}, or press Enter to skip.", highest));
 	}
-	Done(app,
-	     std::format("{} added as {}.", DisplayName(added), StatusLabel(added.status, added.type)));
+	return std::nullopt;
 }
 #+end_src
 
-*** 6.6 A tracked title is left alone
-The screen reports it by name and changes nothing.
+*** 6.3 Progress is asked only while a title can be partway
+Watching, On Hold and Dropped ask how far you are, up to the total. Plan to Watch starts at 0, and Completed fills in the total (5.7). Watching that reaches the total is added as Completed.
 
-Source: =src/menu/add.cpp:129-134=
+Source: =src/menu/add.cpp:28-31=
 #+begin_src cpp
-if (auto mine = app.db.FindByIds(match->type, match->anilist_id, match->mal_id)) {
+bool AsksProgress(WatchStatus status) {
+	return status == WatchStatus::kWatching or status == WatchStatus::kOnHold or
+	       status == WatchStatus::kDropped;
+}
+#+end_src
+
+Source: =src/menu/add.cpp:61-68=
+#+begin_src cpp
+if (AsksProgress(*status))
+	added.progress = AskCount(app,
+	                          std::format("{} so far (Enter for none)",
+	                                      anime ? "Episodes watched" : "Chapters read"),
+	                          added.total_units)
+	                     .value_or(0);
+if (*status == WatchStatus::kWatching and AtTotal(added))
+	status = WatchStatus::kCompleted;
+#+end_src
+
+*** 6.4 You choose the new title's status
+Plan to Watch or Plan to Read is the first option, and the status rules of section 5 set the dates.
+
+Source: =src/menu/add.cpp:70-73=
+#+begin_src cpp
+IsoDate today = app.Today();
+added.updated_at = today;
+added = SetStatus(added, *status, today);
+app.db.AddEntry(added);
+#+end_src
+
+*** 6.5 A tracked title is left alone
+A name already in the list, ignoring capitals and punctuation, is reported with its status, and nothing is added.
+
+Source: =src/menu/add.cpp:43-47=
+#+begin_src cpp
+if (auto mine = app.db.FindByName(type, *name)) {
 	Note(app, std::format("{} is in your {} list already ({}).", DisplayName(*mine),
-	                      TypeKey(mine->type), StatusLabel(mine->status, mine->type)));
+	                      TypeKey(type), StatusLabel(mine->status, type)));
 	Pause(app);
 	return;
+#+end_src
+
+Source: =src/storage/catalogue.cpp:27-30=
+#+begin_src cpp
+bool NamedAs(const Entry& existing, const std::string& folded) {
+	return utf8::Folded(existing.title) == folded or
+	       (not existing.english_title.empty() and utf8::Folded(existing.english_title) == folded);
+}
+#+end_src
+
+*** 6.6 An import gives a title added by hand its id
+An imported title is matched by its MyAnimeList id first, and then by name among the titles that have no id. A title added by hand is then filled in from the file and gains the id, so it is not added twice and later exports include it.
+
+Source: =src/storage/catalogue.cpp:80-90=
+#+begin_src cpp
+// By the MyAnimeList id, or else by name among the titles that have no id,
+// such as those added by hand.
+std::optional<Entry> Catalogue::FindImported(const Entry& incoming) const {
+	if (auto found = FindByMalId(incoming.type, incoming.mal_id))
+		return found;
+	std::string name = utf8::Folded(incoming.title);
+	for (const auto& existing : GetList(incoming.type))
+		if (existing.mal_id == 0 and NamedAs(existing, name))
+			return existing;
+	return std::nullopt;
 }
 #+end_src
 
@@ -1295,13 +1304,12 @@ std::optional<std::set<const Entry*>> AskClashes(App& app, const std::vector<Ent
 *** 7.2 Choosing the file replaces your values
 Its status and every count or date it holds replace yours.
 
-Source: =src/core/entry.cpp:373-387=
+Source: =src/core/entry.cpp:364-377=
 #+begin_src cpp
 Entry TakeImported(Entry existing, const Entry& incoming) {
 	existing = MergeImported(existing, incoming);
 	existing.status = incoming.status;
-	for (int Entry::* count :
-	     {&Entry::score, &Entry::progress, &Entry::volumes, &Entry::rewatched})
+	for (int Entry::* count : {&Entry::score, &Entry::progress, &Entry::volumes, &Entry::rewatched})
 		if (incoming.*count > 0)
 			existing.*count = incoming.*count;
 	if (incoming.start_date)
@@ -1352,7 +1360,7 @@ bool ExportList(App& app, MediaType type, const std::string& heading) {
 *** 7.4 Remove always asks
 Remove is on the title's page, and the title is removed only after a yes.
 
-Source: =src/menu/title.cpp:155-168=
+Source: =src/menu/title.cpp:151-164=
 #+begin_src cpp
 bool Remove(App& app, const Entry& title) {
 	if (not AskYes(app, std::format("Remove {} from your {} list?", DisplayName(title),
@@ -1373,10 +1381,9 @@ bool Remove(App& app, const Entry& title) {
 *** 7.5 The rewatch flag and the format are read as enums
 MyAnimeList XML marks a rewatch with =my_rewatching= (1 or 0) for anime and =my_rereading= (YES or NO) for manga. That flag is read into a =RepeatFlag= enum, and a yes makes the title's status Rewatching. The anime's =series_type= is read into a =MediaFormat= enum: TV, TV Special, Movie, Special, OVA, ONA or Music. CM, PV and anything else mean no format. Export writes both back.
 
-Source: =src/core/entry.hpp:15-27=
+Source: =src/core/entry.hpp:15-26=
 #+begin_src cpp
-// How an anime was released. Both MyAnimeList XML and AniList give it; neither
-// gives one for manga.
+// How an anime was released. MyAnimeList XML gives it; it gives none for manga.
 enum class MediaFormat {
 	kUnknown,
 	kTv,
@@ -1424,26 +1431,10 @@ if (tags.type == MediaType::kAnime)
 	item.format = ParseSeriesType(TagText(block, "series_type"));
 #+end_src
 
-*** 7.6 Only what both sources give is kept
-A title's details are kept only when both MyAnimeList XML and AniList can give them: the MyAnimeList id, the name, the episode, chapter and volume totals, and an anime's format. AniList's =format= is read into the same enum, and its TV Short is written to MyAnimeList as TV. Manga keep no format, because the XML has none for them. The rewatch value was dropped, because AniList has no such field. The AniList id and English name stay, because adding and finding titles need them. The title card shows an anime's format, and an import or a new AniList match fills it in.
+*** 7.6 Only what MyAnimeList XML gives is kept
+A title's details are those MyAnimeList XML can carry: the MyAnimeList id, the name, the episode, chapter and volume totals, and an anime's format. Manga keep no format, because the XML has none for them. The rewatch value was dropped earlier, and the AniList id went with the online search (8.2). The English name stays for lists that already have one. The title card shows an anime's format, and an import fills it in.
 
-Source: =src/web/anilist.cpp:42-53=
-#+begin_src cpp
-// AniList's manga formats, MANGA, NOVEL and ONE_SHOT, are not kept.
-MediaFormat FormatOf(const std::string& name) {
-	const std::pair<const char*, MediaFormat> formats[] = {
-	    {"TV", MediaFormat::kTv},       {"TV_SHORT", MediaFormat::kTvShort},
-	    {"MOVIE", MediaFormat::kMovie}, {"SPECIAL", MediaFormat::kSpecial},
-	    {"OVA", MediaFormat::kOva},     {"ONA", MediaFormat::kOna},
-	    {"MUSIC", MediaFormat::kMusic}};
-	for (const auto& [key, format] : formats)
-		if (name == key)
-			return format;
-	return MediaFormat::kUnknown;
-}
-#+end_src
-
-Source: =src/core/entry.cpp:358-359=
+Source: =src/core/entry.cpp:349-350=
 #+begin_src cpp
 if (incoming.format != MediaFormat::kUnknown)
 	existing.format = incoming.format;
@@ -1470,31 +1461,42 @@ std::filesystem::path ListFile() {
 #+end_src
 
 *** 8.2 The file format
-One header row, then one row per title. Commas and quotes in names are escaped as in standard CSV. The last column, =format=, is an anime's format as a word such as =tv= or =ova=, or blank for none and for every manga. A list saved before that column existed still loads, and gains the column on its next save.
+One header row, then one row per title. Commas and quotes in names are escaped as in standard CSV. The last column, =format=, is an anime's format as a word such as =tv= or =ova=, or blank for none and for every manga. Lists saved with an =anilist_id= column, or before =format= existed, still load: their rows are laid out as today's before they are read, and the file takes today's header on its next save.
 
 Source: =src/storage/csv_codec.hpp:13-15=
 #+begin_src cpp
 inline constexpr const char* kHeader =
     "id,type,title,english_title,status,score,progress,total_units,volumes,total_volumes,"
-    "rewatched,start_date,finish_date,updated_at,changed_at,mal_id,anilist_id,format";
+    "rewatched,start_date,finish_date,updated_at,changed_at,mal_id,format";
 #+end_src
 
-Source: =src/storage/csv_codec.cpp:124-131=
+Source: =src/storage/csv_codec.cpp:34-41=
+#+begin_src cpp
+std::vector<std::string> Upgrade(std::vector<std::string> fields, const std::string& header) {
+	if (header == kHeader or fields.size() <= kAniListColumn)
+		return fields;
+	fields.erase(fields.begin() + kAniListColumn);
+	if (header == kOldHeader)
+		fields.push_back(MediaFormatKey(MediaFormat::kUnknown));
+	return fields;
+}
+#+end_src
+
+Source: =src/storage/csv_codec.cpp:135-141=
 #+begin_src cpp
 std::string EncodeEntry(const Entry& e) {
-	return std::format("{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}", e.id, TypeKey(e.type),
+	return std::format("{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}", e.id, TypeKey(e.type),
 	                   EscapeField(e.title), EscapeField(e.english_title), StatusKey(e.status),
 	                   e.score, e.progress, e.total_units, e.volumes, e.total_volumes, e.rewatched,
 	                   FormatDate(e.start_date), FormatDate(e.finish_date),
-	                   FormatDate(e.updated_at), e.changed_at, e.mal_id, e.anilist_id,
-	                   MediaFormatKey(e.format));
+	                   FormatDate(e.updated_at), e.changed_at, e.mal_id, MediaFormatKey(e.format));
 }
 #+end_src
 
 *** 8.3 A crash cannot leave half a file
 Each save writes a temporary file and renames it over the real one.
 
-Source: =src/system.cpp:33-47=
+Source: =src/system.cpp:25-39=
 #+begin_src cpp
 bool WriteFile(const std::filesystem::path& file, const std::string& text) {
 	// Written beside it and renamed, so a crash cannot leave half a file.
@@ -1516,7 +1518,7 @@ bool WriteFile(const std::filesystem::path& file, const std::string& text) {
 *** 8.4 A damaged file is never saved over
 Catalist names the bad row and stops.
 
-Source: =src/storage/catalogue.cpp:127-153=
+Source: =src/storage/catalogue.cpp:138-164=
 #+begin_src cpp
 Result<bool> Catalogue::Load() {
 	anime_.clear();
@@ -1531,14 +1533,14 @@ Result<bool> Catalogue::Load() {
 		return std::unexpected(std::format("cannot read {}", file_.string()));
 
 	auto records = csv_codec::SplitRecords(*text);
-	if (records.empty() or
-	    (records[0] != csv_codec::kHeader and records[0] != csv_codec::kOldHeader))
+	if (records.empty() or not csv_codec::IsHeader(records[0]))
 		return std::unexpected(std::format("{} is not a Catalist list", file_.string()));
 	for (size_t i = 1; i < records.size(); ++i) {
-		auto row = csv_codec::DecodeEntry(csv_codec::SplitFields(records[i]));
+		auto row = csv_codec::DecodeEntry(
+		    csv_codec::Upgrade(csv_codec::SplitFields(records[i]), records[0]));
 		if (not row or FindById(GetList(row->type), row->id))
-			return std::unexpected(
-			    std::format("{}: row {} is damaged; fix it or restore the file", file_.string(), i));
+			return std::unexpected(std::format("{}: row {} is damaged; fix it or restore the file",
+			                                   file_.string(), i));
 		GetList(row->type).push_back(*row);
 	}
 	savedAnime_ = anime_;
@@ -1547,15 +1549,14 @@ Result<bool> Catalogue::Load() {
 }
 #+end_src
 
-Source: =src/storage/csv_codec.cpp:90-122=
+Source: =src/storage/csv_codec.cpp:103-133=
 #+begin_src cpp
 std::optional<Entry> DecodeEntry(const std::vector<std::string>& fields) {
-	if ((fields.size() != kFields and fields.size() != kOldFields) or (fields[1] != "anime" and fields[1] != "manga") or
+	if (fields.size() != kFields or (fields[1] != "anime" and fields[1] != "manga") or
 	    fields[2].empty())
 		return std::nullopt;
 	auto status = ParseStatus(fields[4]);
-	auto format =
-	    fields.size() == kFields ? ParseMediaFormat(fields[17]) : std::optional(MediaFormat::kUnknown);
+	auto format = ParseMediaFormat(fields[16]);
 	if (not status or not format)
 		return std::nullopt;
 
@@ -1568,8 +1569,7 @@ std::optional<Entry> DecodeEntry(const std::vector<std::string>& fields) {
 	row.changed_at = fields[14];
 	const std::pair<size_t, int*> counts[] = {
 	    {0, &row.id},      {5, &row.score},         {6, &row.progress},   {7, &row.total_units},
-	    {8, &row.volumes}, {9, &row.total_volumes}, {10, &row.rewatched}, {15, &row.mal_id},
-	    {16, &row.anilist_id}};
+	    {8, &row.volumes}, {9, &row.total_volumes}, {10, &row.rewatched}, {15, &row.mal_id}};
 	for (const auto& [column, value] : counts) {
 		auto number = ParseCount(fields[column]);
 		if (not number)
@@ -1599,12 +1599,13 @@ These were decided during development, then replaced when the course requirement
 - One prompt under a list that took a title number, a letter key (=f=, =s=, =c=, =a=, =t=, =n=, =p=) or any other text as a search: replaced by the numbered list menu (2.5), because a search and a choice in one answer was confusing and did not look like the other menus.
 - Log Progress: replaced by +1 Episode on the title page (2.6).
 - Asking "Did you mean ...?" with yes or no: replaced by a note under the list that names the closest title (3.3).
-- Adding anime and manga in one search: Add now searches the kind of list it is on (6.1).
+- Adding anime and manga in one search: replaced by a search of the list's own kind, and later removed with the rest of the AniList search.
 - A live search that filters as each key is typed, moved with Tab: considered, and turned down because a numbered menu is what the course asks for and it would need raw terminal input.
-- The rewatch value (MyAnimeList's 1 to 5 scale) as a column, a card row and an Edit Title option: removed, because AniList has no such field (7.6).
+- The rewatch value (MyAnimeList's 1 to 5 scale) as a column, a card row and an Edit Title option: removed, because AniList had no such field (7.6).
+- Add from AniList, which searched AniList's public API through =curl= and filled in the total, format and ids: replaced by adding by hand (6.1), so Catalist works fully offline. The AniList id column and the title card's AniList page went with it (8.2).
 
 ** One-time English name fill
-Once, before the move to CSV, the real list was matched against AniList by MyAnimeList id. Of 680 titles, 671 gained an AniList id and 441 gained a different English name. Nine keep their romaji name only. That one-off script is not part of the program.
+Once, before the move to CSV, the real list was matched against AniList by MyAnimeList id. Of 680 titles, 671 gained an AniList id (no longer kept) and 441 gained a different English name. Nine keep their romaji name only. That one-off script is not part of the program.
 
 * Flowchart
 #+begin_src mermaid
@@ -1629,7 +1630,7 @@ flowchart TD
     W -- 2 --> SR[/Read text and search the list/]
     W -- 3 or 4 --> FS[Choose a filter or sort]
     W -- 5 --> CL[Clear the search and filters]
-    W -- 6 --> AD[Search AniList, choose a match and status]
+    W -- 6 --> AD[Type the name, total and status]
     W -- 7 --> ST[Show the list's stats]
     W -- 8 or 9 --> PG[Next or previous page]
     TP --> TA{Action?}
@@ -1674,7 +1675,7 @@ OPEN a list:
             CASE 2: READ text and search the list
                     IF nothing matches THEN keep the list and name the closest title
             CASE 3, 4: filter or sort        CASE 5: clear the search and filters
-            CASE 6: add from AniList         CASE 7: show stats
+            CASE 6: add a title              CASE 7: show stats
             CASE 8, 9: next or previous page
 
 OPEN a title:
@@ -1697,7 +1698,7 @@ Capture these at a terminal, then caption them Figure 1, Figure 2 and so on. The
 3. A search, and the note for a typo.
 4. The filter menu, and a filtered list.
 5. The sort menu.
-6. Add: AniList matches, then the status.
+6. Add: the name, the total, then the status.
 7. A title's page.
 8. Edit Details.
 9. Remove: the confirmation.
@@ -1706,9 +1707,9 @@ Capture these at a terminal, then caption them Figure 1, Figure 2 and so on. The
 12. Exit.
 
 * Testing and Sample Runs
-The project has 130 automated tests, including a smoke test that runs the real program, and all of them pass at this commit. They use temporary data and a stand-in for AniList.
+The project has 118 automated tests, including a smoke test that runs the real program, and all of them pass at this commit. They use temporary data.
 
-These runs are real output from a small sample list, captured at an 80-column terminal (the first at 120 columns, so the big logo shows). The Add run uses the same stand-in for AniList. =[main menu]= marks where the home screen was drawn again.
+These runs are real output from a small sample list, captured at an 80-column terminal (the first at 120 columns, so the big logo shows). =[main menu]= marks where the home screen was drawn again.
 
 ** The main menu and Exit
 #+begin_example
@@ -1759,7 +1760,7 @@ Catalist / Anime
   1  [C]  Odd Taxi           TV  ****-  13/13
   2  [W]  Sousou no Frieren  TV  *****  12/28
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -1783,7 +1784,7 @@ Catalist / Anime
   1  [C]  Odd Taxi           TV  ****-  13/13
   2  [W]  Sousou no Frieren  TV  *****  12/28
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -1799,7 +1800,7 @@ Catalist / Anime
   1  [C]  Odd Taxi           TV  ****-  13/13
   2  [W]  Sousou no Frieren  TV  *****  12/28
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -1815,7 +1816,7 @@ Catalist / Anime
 
   1  [W]  Sousou no Frieren  TV  *****  12/28
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -1839,7 +1840,7 @@ Catalist / Anime
   1  [C]  Odd Taxi           TV  ****-  13/13
   2  [W]  Sousou no Frieren  TV  *****  12/28
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -1875,7 +1876,7 @@ Catalist / Anime
 
   1  [W]  Sousou no Frieren  TV  *****  12/28
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -1902,7 +1903,7 @@ Catalist / Anime
 
   1  [W]  Sousou no Frieren  TV  *****  12/28
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -1914,7 +1915,7 @@ Catalist / Anime
 Goodbye!
 #+end_example
 
-** Create: adding a title from AniList
+** Create: adding a title
 #+begin_example
 [main menu]
 > Enter choice [0-3]: 1
@@ -1926,7 +1927,7 @@ Catalist / Anime
   1  [C]  Odd Taxi           TV  ****-  13/13
   2  [W]  Sousou no Frieren  TV  *****  12/28
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -1936,14 +1937,9 @@ Catalist / Anime
 Catalist / Anime / Add
 --------------------------------------------------------------------------------
 
-> Search AniList for anime (Enter to go back): fullmetal
-  1  2009  TV  Fullmetal Alchemist: Brotherhood  64 episodes  -
-  2  2003  TV  Fullmetal Alchemist               51 episodes  -
-
-  0  Back
-
-> Enter choice [0-2]: 2
-Catalist / Anime / Add / Fullmetal Alchemist
+> Title (Enter to go back): Dandadan
+> Episodes in all (Enter if unknown): 12
+Catalist / Anime / Add / Dandadan
 --------------------------------------------------------------------------------
 
   1  [P] Plan to Watch
@@ -1953,8 +1949,9 @@ Catalist / Anime / Add / Fullmetal Alchemist
   5  [D] Dropped
   0  Back
 
-> Enter choice [0-5]: 1
-OK Fullmetal Alchemist added as Plan to Watch.
+> Enter choice [0-5]: 2
+> Episodes watched so far (Enter for none): 3
+OK Dandadan added as Watching.
 
 Press Enter to continue...
 Catalist / Anime
@@ -1962,11 +1959,11 @@ Catalist / Anime
 
   3 of 3 titles   Sorted by Last Updated
 
-  1  [P]  Fullmetal Alchemist  TV  -       0/51
-  2  [C]  Odd Taxi             TV  ****-  13/13
-  3  [W]  Sousou no Frieren    TV  *****  12/28
+  1  [W]  Dandadan           -   -       3/12
+  2  [C]  Odd Taxi           TV  ****-  13/13
+  3  [W]  Sousou no Frieren  TV  *****  12/28
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -1990,7 +1987,7 @@ Catalist / Anime
   1  [C]  Odd Taxi           TV  ****-  13/13
   2  [W]  Sousou no Frieren  TV  *****  12/28
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -2009,7 +2006,6 @@ Catalist / Anime / Sousou no Frieren
   Started       -
   Finished      -
   Updated       -
-  AniList       -
   MyAnimeList   52991
 
   1  +1 Episode
@@ -2036,7 +2032,6 @@ Catalist / Anime / Sousou no Frieren
   Started       2026-11-27
   Finished      -
   Updated       2026-11-27
-  AniList       -
   MyAnimeList   52991
 
   1  +1 Episode
@@ -2056,7 +2051,7 @@ Catalist / Anime
   1  [W]  Sousou no Frieren  TV  *****  13/28
   2  [C]  Odd Taxi           TV  ****-  13/13
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -2080,7 +2075,7 @@ Catalist / Anime
   1  [C]  Odd Taxi           TV  ****-  13/13
   2  [W]  Sousou no Frieren  TV  *****  12/28
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -2099,7 +2094,6 @@ Catalist / Anime / Odd Taxi
   Started       -
   Finished      2026-01-05
   Updated       -
-  AniList       -
   MyAnimeList   44265
 
   1  +1 Episode
@@ -2126,7 +2120,6 @@ Catalist / Anime / Odd Taxi
   Started       -
   Finished      2026-01-05
   Updated       2026-11-27
-  AniList       -
   MyAnimeList   44265
 
   1  +1 Episode
@@ -2146,7 +2139,7 @@ Catalist / Anime
   1  [C]  Odd Taxi           TV  ****+  13/13
   2  [W]  Sousou no Frieren  TV  *****  12/28
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -2170,7 +2163,7 @@ Catalist / Anime
   1  [C]  Odd Taxi           TV  ****-  13/13
   2  [W]  Sousou no Frieren  TV  *****  12/28
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -2185,7 +2178,7 @@ Catalist / Anime
 
   1  [C]  Odd Taxi  TV  ****-  13/13
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -2204,7 +2197,6 @@ Catalist / Anime / Odd Taxi
   Started       -
   Finished      2026-01-05
   Updated       -
-  AniList       -
   MyAnimeList   44265
 
   1  +1 Episode
@@ -2242,7 +2234,6 @@ Catalist / Anime / Odd Taxi
   Started       -
   Finished      2026-01-05
   Updated       -
-  AniList       -
   MyAnimeList   44265
 
   1  +1 Episode
@@ -2261,7 +2252,7 @@ Catalist / Anime
 
   1  [C]  Odd Taxi  TV  ****-  13/13
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -2285,7 +2276,7 @@ Catalist / Anime
   1  [C]  Odd Taxi           TV  ****-  13/13
   2  [W]  Sousou no Frieren  TV  *****  12/28
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -2300,7 +2291,7 @@ Catalist / Anime
 
   1  [C]  Odd Taxi  TV  ****-  13/13
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -2319,7 +2310,6 @@ Catalist / Anime / Odd Taxi
   Started       -
   Finished      2026-01-05
   Updated       -
-  AniList       -
   MyAnimeList   44265
 
   1  +1 Episode
@@ -2342,7 +2332,7 @@ Catalist / Anime
 
 - No titles match. Choose 5 to clear the search and filters.
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -2366,7 +2356,7 @@ Catalist / Anime
   1  [C]  Odd Taxi           TV  ****-  13/13
   2  [W]  Sousou no Frieren  TV  *****  12/28
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -2397,7 +2387,7 @@ Catalist / Anime
   1  [C]  Odd Taxi           TV  ****-  13/13
   2  [W]  Sousou no Frieren  TV  *****  12/28
 
-  1  Open a Title         6  Add from AniList
+  1  Open a Title         6  Add
   2  Search               7  Stats
   3  Filter               8  Next Page
   4  Sort                 9  Previous Page
@@ -2415,7 +2405,7 @@ Catalist meets the CC 202 requirements as a menu-driven C++ console application 
 A recommended next step is refreshing episode totals for airing shows.
 
 * References
-- AniList API documentation: https://docs.anilist.co
+- AniList: https://anilist.co
 - MyAnimeList: https://myanimelist.net
 - Google C++ Style Guide: https://google.github.io/styleguide/cppguide.html
 

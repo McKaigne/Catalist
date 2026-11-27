@@ -29,16 +29,10 @@
             nativeBuildInputs = with pkgs; [
               cmake
               ninja
-              makeWrapper
             ];
 
             # The tests are run from the dev shell, not by the package.
             cmakeFlags = [ "-DBUILD_TESTING=OFF" ];
-
-            postInstall = ''
-              wrapProgram $out/bin/catalist \
-                --prefix PATH : ${pkgs.lib.makeBinPath [ pkgs.curl ]}
-            '';
 
             meta = {
               description = "Menu-driven anime and manga tracker for the console";
@@ -61,7 +55,6 @@
             packages = with pkgs; [
               doctest
               gdb
-              curl
               git
             ];
           };

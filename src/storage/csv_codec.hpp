@@ -12,11 +12,19 @@ namespace catalist::csv_codec {
 
 inline constexpr const char* kHeader =
     "id,type,title,english_title,status,score,progress,total_units,volumes,total_volumes,"
+    "rewatched,start_date,finish_date,updated_at,changed_at,mal_id,format";
+// Older lists kept an AniList id, and the oldest had no format. They still load.
+inline constexpr const char* kAniListHeader =
+    "id,type,title,english_title,status,score,progress,total_units,volumes,total_volumes,"
     "rewatched,start_date,finish_date,updated_at,changed_at,mal_id,anilist_id,format";
-// The header before format was added; such a file still loads.
 inline constexpr const char* kOldHeader =
     "id,type,title,english_title,status,score,progress,total_units,volumes,total_volumes,"
     "rewatched,start_date,finish_date,updated_at,changed_at,mal_id,anilist_id";
+
+[[nodiscard]] bool IsHeader(const std::string& line);
+// A row under an older header, laid out as kHeader lays it out.
+[[nodiscard]] std::vector<std::string> Upgrade(std::vector<std::string> fields,
+                                               const std::string& header);
 
 [[nodiscard]] std::string EscapeField(const std::string& field);
 

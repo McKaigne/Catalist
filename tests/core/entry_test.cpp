@@ -353,14 +353,6 @@ TEST_CASE("a rewatch starts over, keeps the first dates, and counts once it is d
 	CHECK(FormatDate(over.finish_date) == "2026-02-01");
 }
 
-TEST_CASE("an entry's page is its AniList page") {
-	CHECK(catalist::PageOf(MakeEntry().MalId(52991).AnilistId(154587)) ==
-	      "https://anilist.co/anime/154587");
-	CHECK(catalist::PageOf(MakeEntry().Type(catalist::MediaType::kManga).AnilistId(30002)) ==
-	      "https://anilist.co/manga/30002");
-	CHECK(catalist::PageOf(MakeEntry().MalId(52991)).empty());
-}
-
 TEST_CASE("setTitle and the date setters stamp the entry only when they change it") {
 	using catalist::test::RequireDate;
 	auto today = catalist::test::TestToday();

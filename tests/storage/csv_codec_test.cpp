@@ -37,7 +37,6 @@ TEST_CASE("csvCodec writes a row and reads it back") {
 	catalist::Entry original = MakeEntry()
 	                               .Id(5)
 	                               .MalId(6)
-	                               .AnilistId(306)
 	                               .Title("R, \"t\"")
 	                               .EnglishTitle("English")
 	                               .Type(MediaType::kManga)
@@ -55,15 +54,16 @@ TEST_CASE("csvCodec writes a row and reads it back") {
 	auto row = csv_codec::EncodeEntry(original);
 	CHECK(row ==
 	      "5,manga,\"R, \"\"t\"\"\",English,on-hold,4,3,9,1,2,1,2024-01-02,,2024-02-03,"
-	      "2024-02-03 10:00:00,6,306,tv-short");
+	      "2024-02-03 10:00:00,6,tv-short");
 	auto copy = csv_codec::DecodeEntry(csv_codec::SplitFields(row));
 	REQUIRE(copy.has_value());
 	CHECK(*copy == original);
 }
 
 TEST_CASE("csvCodec reads every status it writes") {
-	for (auto status : {WatchStatus::kWatching, WatchStatus::kCompleted, WatchStatus::kOnHold,
-	                    WatchStatus::kDropped, WatchStatus::kPlanToWatch, WatchStatus::kRewatching}) {
+	for (auto status :
+	     {WatchStatus::kWatching, WatchStatus::kCompleted, WatchStatus::kOnHold,
+	      WatchStatus::kDropped, WatchStatus::kPlanToWatch, WatchStatus::kRewatching}) {
 		catalist::Entry e = MakeEntry().Id(1).Title("T").Status(status);
 		auto copy = csv_codec::DecodeEntry(csv_codec::SplitFields(csv_codec::EncodeEntry(e)));
 		REQUIRE(copy.has_value());
@@ -71,24 +71,30 @@ TEST_CASE("csvCodec reads every status it writes") {
 	}
 }
 
-TEST_CASE("csvCodec reads a row from before the format") {
-	auto old = csv_codec::DecodeEntry(csv_codec::SplitFields("1,anime,T,,planned,0,0,0,0,0,0,,,,,0,0"));
-	REQUIRE(old.has_value());
-	CHECK(old->format == catalist::MediaFormat::kUnknown);
-	CHECK_FALSE(csv_codec::DecodeEntry(
-	                csv_codec::SplitFields("1,anime,T,,planned,0,0,0,0,0,0,,,,,0,0,lots"))
-	                .has_value());
+TEST_CASE("csvCodec lays out a row from an older list as it writes one now") {
+	auto row = [](const std::string& header, const std::string& text) {
+		return csv_codec::DecodeEntry(csv_codec::Upgrade(csv_codec::SplitFields(text), header));
+	};
+	auto oldest = row(csv_codec::kOldHeader, "1,anime,T,,planned,0,0,0,0,0,0,,,,,7,70");
+	REQUIRE(oldest.has_value());
+	CHECK(oldest->mal_id == 7);
+	CHECK(oldest->format == catalist::MediaFormat::kUnknown);
+	auto with_id = row(csv_codec::kAniListHeader, "1,anime,T,,planned,0,0,0,0,0,0,,,,,7,70,tv");
+	REQUIRE(with_id.has_value());
+	CHECK(with_id->mal_id == 7);
+	CHECK(with_id->format == catalist::MediaFormat::kTv);
+	CHECK_FALSE(row(csv_codec::kHeader, "1,anime,T,,planned,0,0,0,0,0,0,,,,,7,70,tv").has_value());
+	CHECK(csv_codec::IsHeader(csv_codec::kOldHeader));
+	CHECK_FALSE(csv_codec::IsHeader("id,type"));
 }
 
 TEST_CASE("csvCodec refuses a damaged row instead of guessing") {
-	const std::string good = "1,anime,T,,planned,0,0,0,0,0,0,,,,,0,0";
+	const std::string good = "1,anime,T,,planned,0,0,0,0,0,0,,,,,0,";
 	CHECK(csv_codec::DecodeEntry(csv_codec::SplitFields(good)).has_value());
-	for (const char* bad : {"1,2,3", "x,anime,T,,planned,0,0,0,0,0,0,,,,,0,0",
-	                        "1,book,T,,planned,0,0,0,0,0,0,,,,,0,0",
-	                        "1,anime,,,planned,0,0,0,0,0,0,,,,,0,0",
-	                        "1,anime,T,,someday,0,0,0,0,0,0,,,,,0,0",
-	                        "1,anime,T,,planned,11,0,0,0,0,0,,,,,0,0",
-	                        "1,anime,T,,planned,0,-1,0,0,0,0,,,,,0,0",
-	                        "1,anime,T,,planned,0,0,0,0,0,0,2026-13-40,,,,0,0"})
+	for (const char* bad :
+	     {"1,2,3", "x,anime,T,,planned,0,0,0,0,0,0,,,,,0,", "1,book,T,,planned,0,0,0,0,0,0,,,,,0,",
+	      "1,anime,,,planned,0,0,0,0,0,0,,,,,0,", "1,anime,T,,someday,0,0,0,0,0,0,,,,,0,",
+	      "1,anime,T,,planned,11,0,0,0,0,0,,,,,0,", "1,anime,T,,planned,0,-1,0,0,0,0,,,,,0,",
+	      "1,anime,T,,planned,0,0,0,0,0,0,2026-13-40,,,,0,"})
 		CHECK_FALSE(csv_codec::DecodeEntry(csv_codec::SplitFields(bad)).has_value());
 }

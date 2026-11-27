@@ -32,7 +32,6 @@ TEST_CASE_FIXTURE(TempDirFixture, "catalogue saves both lists to one csv and rea
 	CHECK_FALSE(std::filesystem::exists(file));
 	db.AddEntry(MakeEntry()
 	                .MalId(7)
-	                .AnilistId(70)
 	                .Title("Kept, \"quoted\"")
 	                .EnglishTitle("English")
 	                .Status(WatchStatus::kCompleted)
@@ -63,7 +62,7 @@ TEST_CASE_FIXTURE(TempDirFixture, "catalogue refuses a damaged file and leaves i
 	     {std::string("not a list\n"),
 	      std::string(catalist::csv_codec::kHeader) + "\n1,anime,T,,planned\n",
 	      std::string(catalist::csv_codec::kHeader) +
-	          "\n1,anime,T,,planned,0,0,0,0,0,0,,,,,0,0\n1,anime,U,,planned,0,0,0,0,0,0,,,,,0,0\n"}) {
+	          "\n1,anime,T,,planned,0,0,0,0,0,0,,,,,0,\n1,anime,U,,planned,0,0,0,0,0,0,,,,,0,\n"}) {
 		WriteText(file, text);
 		Catalogue db(file);
 		CHECK_FALSE(db.Load().has_value());
@@ -71,19 +70,24 @@ TEST_CASE_FIXTURE(TempDirFixture, "catalogue refuses a damaged file and leaves i
 	}
 }
 
-TEST_CASE_FIXTURE(TempDirFixture, "catalogue reads a list saved before the format") {
+TEST_CASE_FIXTURE(TempDirFixture, "catalogue reads lists saved with an AniList id or no format") {
 	auto file = TempDir() / "catalist.csv";
-	WriteText(file, std::string(catalist::csv_codec::kOldHeader) +
-	                    "\n1,anime,T,,planned,0,0,0,0,0,0,,,,,0,0\n");
-	Catalogue db(file);
-	REQUIRE(db.Load().value());
-	auto title = *db.GetById(MediaType::kAnime, 1);
-	title.format = catalist::MediaFormat::kMovie;
-	db.UpdateEntry(title);
-	REQUIRE(db.Save(kStamp));
-	auto text = ReadText(file);
-	CHECK(text.starts_with(std::string(catalist::csv_codec::kHeader) + "\n"));
-	CHECK(Has(text, ",0,0,movie\n"));
+	for (const std::string& text : {std::string(catalist::csv_codec::kOldHeader) +
+	                                    "\n1,anime,T,,planned,0,0,0,0,0,0,,,,,7,70\n",
+	                                std::string(catalist::csv_codec::kAniListHeader) +
+	                                    "\n1,anime,T,,planned,0,0,0,0,0,0,,,,,7,70,tv\n"}) {
+		WriteText(file, text);
+		Catalogue db(file);
+		REQUIRE(db.Load().value());
+		auto title = *db.GetById(MediaType::kAnime, 1);
+		CHECK(title.mal_id == 7);
+		title.format = catalist::MediaFormat::kMovie;
+		db.UpdateEntry(title);
+		REQUIRE(db.Save(kStamp));
+		auto saved = ReadText(file);
+		CHECK(saved.starts_with(std::string(catalist::csv_codec::kHeader) + "\n"));
+		CHECK(Has(saved, ",7,movie\n"));
+	}
 }
 
 TEST_CASE_FIXTURE(TempDirFixture, "catalogue goes back to what the file holds when a save fails") {
@@ -93,17 +97,19 @@ TEST_CASE_FIXTURE(TempDirFixture, "catalogue goes back to what the file holds wh
 	CHECK(db.GetEntries(MediaType::kAnime).empty());
 }
 
-TEST_CASE_FIXTURE(TempDirFixture, "catalogue merges a title known by either site id") {
+TEST_CASE_FIXTURE(TempDirFixture, "catalogue merges a title known by its MyAnimeList id") {
 	Catalogue db(TempDir() / "catalist.csv");
 	int id = db.AddEntry(MakeEntry().MalId(100).Title("Blank").Status(WatchStatus::kCompleted));
-	CHECK(db.AddEntry(MakeEntry().MalId(100).Title("Other").Score(7).FinishDate("2024-01-01")) == id);
+	CHECK(db.AddEntry(MakeEntry().MalId(100).Title("Other").Score(7).FinishDate("2024-01-01")) ==
+	      id);
 	REQUIRE(db.GetEntries(MediaType::kAnime).size() == 1);
 	auto merged = *db.GetById(MediaType::kAnime, id);
 	CHECK(merged.title == "Blank");
 	CHECK(merged.score == 7);
 	CHECK(catalist::FormatDate(merged.finish_date) == "2024-01-01");
-	CHECK(db.FindByIds(MediaType::kAnime, 0, 100).has_value());
-	CHECK_FALSE(db.FindByIds(MediaType::kManga, 0, 100).has_value());
+	CHECK(db.FindByMalId(MediaType::kAnime, 100).has_value());
+	CHECK_FALSE(db.FindByMalId(MediaType::kManga, 100).has_value());
+	CHECK_FALSE(db.FindByMalId(MediaType::kAnime, 0).has_value());
 }
 
 TEST_CASE_FIXTURE(TempDirFixture, "catalogue imports a title without ids once, by its name") {
@@ -112,6 +118,27 @@ TEST_CASE_FIXTURE(TempDirFixture, "catalogue imports a title without ids once, b
 	db.ImportEntry(MakeEntry().Title("no id").Score(5));
 	REQUIRE(db.GetEntries(MediaType::kAnime).size() == 1);
 	CHECK(db.GetEntries(MediaType::kAnime)[0].score == 5);
+}
+
+TEST_CASE_FIXTURE(TempDirFixture, "catalogue gives a title added by hand the id an import brings") {
+	Catalogue db(TempDir() / "catalist.csv");
+	int id = db.AddEntry(MakeEntry().Title("Odd Taxi").Progress(2));
+	CHECK(db.ImportEntry(MakeEntry().Title("ODD TAXI").MalId(44265).Score(8)) == id);
+	REQUIRE(db.GetEntries(MediaType::kAnime).size() == 1);
+	auto merged = *db.GetById(MediaType::kAnime, id);
+	CHECK(merged.mal_id == 44265);
+	CHECK(merged.score == 8);
+	CHECK(db.ImportEntry(MakeEntry().Title("Odd Taxi").MalId(1)) != id);
+}
+
+TEST_CASE_FIXTURE(TempDirFixture, "catalogue finds a title by either name, ignoring case") {
+	Catalogue db(TempDir() / "catalist.csv");
+	db.AddEntry(
+	    MakeEntry().Title("Sousou no Frieren").EnglishTitle("Frieren: Beyond Journey's End"));
+	CHECK(db.FindByName(MediaType::kAnime, "sousou no frieren").has_value());
+	CHECK(db.FindByName(MediaType::kAnime, "frieren beyond journeys end").has_value());
+	CHECK_FALSE(db.FindByName(MediaType::kManga, "Sousou no Frieren").has_value());
+	CHECK_FALSE(db.FindByName(MediaType::kAnime, "Frieren").has_value());
 }
 
 TEST_CASE_FIXTURE(TempDirFixture, "catalogue stamps only the titles a save changed") {

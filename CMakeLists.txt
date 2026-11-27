@@ -25,8 +25,6 @@ add_library(catalistLib STATIC
   src/storage/catalogue.cpp
   src/storage/csv_codec.cpp
   src/storage/mal_xml.cpp
-  src/web/anilist.cpp
-  src/web/json.cpp
   src/menu/add.cpp
   src/menu/common.cpp
   src/menu/find.cpp
@@ -69,8 +67,6 @@ add_executable(catalistTests
   tests/storage/catalogue_test.cpp
   tests/storage/csv_codec_test.cpp
   tests/storage/mal_xml_test.cpp
-  tests/web/anilist_test.cpp
-  tests/web/json_test.cpp
   tests/menu/find_test.cpp
   tests/menu/menu_test.cpp
   tests/menu/output_test.cpp

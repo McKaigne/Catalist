@@ -9,7 +9,6 @@
 
 #include "core/date.hpp"
 #include "storage/catalogue.hpp"
-#include "web/http.hpp"
 
 namespace catalist {
 
@@ -18,7 +17,6 @@ struct App {
 	std::istream& in;
 	std::ostream& out;
 	std::function<std::tm()> clock;
-	web::Fetcher net;
 	int columns = 80;
 	bool color = false;
 	bool clear_screen = false;

@@ -99,7 +99,7 @@ TEST_CASE_FIXTURE(MenuFixture, "menu lists one kind, numbered, with its menu und
 	          "  1  [W]  Odd Taxi           TV  ****-   5/13\n"
 	          "  2  [C]  Sousou no Frieren  -   *****  28/28\n"));
 	CHECK(Has(out,
-	          "  1  Open a Title         6  Add from AniList\n"
+	          "  1  Open a Title         6  Add\n"
 	          "  2  Search               7  Stats\n"
 	          "  3  Filter               8  Next Page\n"
 	          "  4  Sort                 9  Previous Page\n"
@@ -304,50 +304,50 @@ TEST_CASE_FIXTURE(MenuFixture, "menu shows the numbers of one kind") {
 	CHECK(Has(out, "  Chapters              364\n"));
 }
 
-TEST_CASE_FIXTURE(MenuFixture, "menu adds a title with the status chosen") {
-	KnowTitle("Dandadan", 57334);
-	CHECK(Run("1\n6\nDandadan\n2\n\n0\n0\n") == 0);
+TEST_CASE_FIXTURE(MenuFixture, "menu adds a title by hand") {
+	CHECK(Run("1\n6\nDandadan\n12\n2\n3\n\n0\n0\n") == 0);
+	CHECK(Has(out, "> Title (Enter to go back): "));
+	CHECK(Has(out, "> Episodes in all (Enter if unknown): "));
 	CHECK(Has(out, "Catalist / Anime / Add / Dandadan\n"));
+	CHECK(Has(out, "> Episodes watched so far (Enter for none): "));
 	CHECK(Has(out, "OK Dandadan added as Watching.\n"));
 	auto added = SavedTitle(MediaType::kAnime, "Dandadan");
 	CHECK(added.status == WatchStatus::kWatching);
-	CHECK(added.mal_id == 57334);
+	CHECK(added.total_units == 12);
+	CHECK(added.progress == 3);
+	CHECK(added.mal_id == 0);
+	CHECK(catalist::FormatDate(added.start_date) == "2026-10-20");
 	CHECK(Has(LastList(out), "1 of 1 titles"));
 
-	CHECK(Run("1\n6\nDandadan\n\n0\n0\n") == 0);
+	CHECK(Run("1\n6\ndandadan!\n\n0\n0\n") == 0);
 	CHECK(Has(out, "- Dandadan is in your anime list already (Watching).\n"));
 	CHECK(Saved(MediaType::kAnime).size() == 1);
 }
 
-TEST_CASE_FIXTURE(MenuFixture, "menu add numbers the matches to choose from") {
-	web.Respond(R"("search":"bers")", R"({"data":{
-	  "manga":{"media":[{"id":30002,"idMal":2,"title":{"romaji":"Berserk"},
-	    "startDate":{"year":1989}},{"id":30003,"idMal":3,"title":{"romaji":"Berserk Prototype"},
-	    "chapters":1,"startDate":{"year":1988}}]}}})");
-	CHECK(Run("2\n6\nbers\n2\n1\n\n0\n0\n") == 0);
-	CHECK(Has(out,
-	          "  1  1989  Berserk            ? chapters  -\n"
-	          "  2  1988  Berserk Prototype   1 chapter  -\n"));
-	CHECK(SavedTitle(MediaType::kManga, "Berserk Prototype").mal_id == 3);
-	CHECK(Run("2\n6\nbers\n0\n0\n0\n") == 0);
-	CHECK(Saved(MediaType::kManga).size() == 1);
+TEST_CASE_FIXTURE(MenuFixture, "menu add asks for progress only while it can be partway") {
+	CHECK(Run("2\n6\nBerserk\n\n1\n\n0\n0\n") == 0);
+	CHECK(Has(out, "> Chapters in all (Enter if unknown): "));
+	CHECK_FALSE(Has(out, "so far"));
+	auto planned = SavedTitle(MediaType::kManga, "Berserk");
+	CHECK(planned.status == WatchStatus::kPlanToWatch);
+	CHECK(planned.total_units == 0);
+
+	CHECK(Run("1\n6\nMob Psycho 100\n12\n3\n\n0\n0\n") == 0);
+	CHECK(SavedTitle(MediaType::kAnime, "Mob Psycho 100").progress == 12);
 }
 
-TEST_CASE_FIXTURE(MenuFixture, "menu add takes the one exact name without asking") {
-	web.Respond(R"("search":"frieren beyond journeys end")", R"({"data":{"anime":{"media":[
-	  {"id":154587,"idMal":52991,"title":{"romaji":"Sousou no Frieren",
-	   "english":"Frieren: Beyond Journey's End"},"episodes":28},
-	  {"id":182255,"idMal":59978,"title":{"romaji":"Sousou no Frieren 2nd Season"}}]}}})");
-	CHECK(Run("1\n6\nfrieren beyond journeys end\n1\n\n0\n0\n") == 0);
-	CHECK(SavedTitle(MediaType::kAnime, "Frieren: Beyond Journey's End").mal_id == 52991);
+TEST_CASE_FIXTURE(MenuFixture, "menu add asks again for a number it cannot use") {
+	CHECK(Run("1\n6\nOdd Taxi\nthirteen\n13\n2\n20\n13\n\n0\n0\n") == 0);
+	CHECK(Has(out, "Enter a whole number, or press Enter to skip."));
+	CHECK(Has(out, "Enter a number up to 13, or press Enter to skip."));
+	auto added = SavedTitle(MediaType::kAnime, "Odd Taxi");
+	CHECK(added.status == WatchStatus::kCompleted);
+	CHECK(added.progress == 13);
 }
 
-TEST_CASE_FIXTURE(MenuFixture, "menu add says when AniList cannot help") {
-	CHECK(Run("1\n6\ndandadan\n\n0\n0\n") == 0);
-	CHECK(Has(out, "Error: could not reach AniList"));
-	web.Respond(R"("search":"zzz")", R"({"data":{"anime":{"media":[]}}})");
-	CHECK(Run("1\n6\nzzz\n\n0\n0\n") == 0);
-	CHECK(Has(out, "- AniList has no anime matching 'zzz'.\n"));
+TEST_CASE_FIXTURE(MenuFixture, "menu add can be left at each step") {
+	CHECK(Run("1\n6\n\n0\n0\n") == 0);
+	CHECK(Run("1\n6\nOdd Taxi\n13\n0\n0\n0\n") == 0);
 	CHECK_FALSE(std::filesystem::exists("catalist.csv"));
 }
 

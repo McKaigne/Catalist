@@ -78,27 +78,6 @@ void WriteText(const std::filesystem::path& file, const std::string& text) {
 		throw std::runtime_error("could not write " + file.string());
 }
 
-void FakeWeb::Respond(const std::string& fragment, const std::string& body, int status) {
-	bodies[fragment] = {status, body};
-}
-
-std::optional<web::Reply> FakeWeb::Fetch(const web::Request& asked) {
-	std::string request = std::format("{} {}", asked.url, asked.body);
-	const web::Reply* answer = nullptr;
-	size_t matched = 0;
-	for (const auto& [fragment, body] : bodies) {
-		if (request.find(fragment) != std::string::npos and fragment.size() >= matched) {
-			answer = &body;
-			matched = fragment.size();
-		}
-	}
-	return answer ? std::optional<web::Reply>(*answer) : std::nullopt;
-}
-
-web::Fetcher FakeWeb::Link() {
-	return [this](const web::Request& asked) { return Fetch(asked); };
-}
-
 Entry FindTitle(const Catalogue& db, MediaType type, const std::string& title) {
 	for (const auto& e : db.GetEntries(type)) {
 		if (DisplayName(e) == title)

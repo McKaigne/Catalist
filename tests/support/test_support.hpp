@@ -11,7 +11,6 @@
 
 #include "core/entry.hpp"
 #include "storage/catalogue.hpp"
-#include "web/http.hpp"
 
 namespace catalist::test {
 
@@ -33,14 +32,6 @@ private:
 [[nodiscard]] std::string ReadText(const std::filesystem::path& file);
 void WriteText(const std::filesystem::path& file, const std::string& text);
 
-struct FakeWeb {
-	void Respond(const std::string& fragment, const std::string& body, int status = 200);
-	[[nodiscard]] std::optional<web::Reply> Fetch(const web::Request& sent);
-	[[nodiscard]] web::Fetcher Link();
-
-	std::map<std::string, web::Reply> bodies;
-};
-
 IsoDate RequireDate(const std::string& text);
 
 class EntryBuilder {
@@ -51,10 +42,6 @@ public:
 	}
 	EntryBuilder& MalId(int value) {
 		built_.mal_id = value;
-		return *this;
-	}
-	EntryBuilder& AnilistId(int value) {
-		built_.anilist_id = value;
 		return *this;
 	}
 	EntryBuilder& EnglishTitle(std::string value) {
@@ -127,7 +114,6 @@ private:
 [[nodiscard]] std::tm TestClock();
 
 [[nodiscard]] Entry FindTitle(const Catalogue& db, MediaType type, const std::string& title);
-
 
 }  // namespace catalist::test
 

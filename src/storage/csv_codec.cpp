@@ -8,8 +8,8 @@ namespace catalist::csv_codec {
 
 namespace {
 
-constexpr size_t kFields = 18;
-constexpr size_t kOldFields = 17;
+constexpr size_t kFields = 17;
+constexpr size_t kAniListColumn = 16;
 
 std::optional<int> ParseCount(const std::string& field) {
 	int value = 0;
@@ -26,6 +26,19 @@ bool ReadDate(const std::string& field, std::optional<IsoDate>& date) {
 }
 
 }  // namespace
+
+bool IsHeader(const std::string& line) {
+	return line == kHeader or line == kAniListHeader or line == kOldHeader;
+}
+
+std::vector<std::string> Upgrade(std::vector<std::string> fields, const std::string& header) {
+	if (header == kHeader or fields.size() <= kAniListColumn)
+		return fields;
+	fields.erase(fields.begin() + kAniListColumn);
+	if (header == kOldHeader)
+		fields.push_back(MediaFormatKey(MediaFormat::kUnknown));
+	return fields;
+}
 
 std::string EscapeField(const std::string& field) {
 	if (field.find_first_of(",\"\n\r") == std::string::npos)
@@ -88,12 +101,11 @@ std::vector<std::string> SplitFields(std::string_view record) {
 }
 
 std::optional<Entry> DecodeEntry(const std::vector<std::string>& fields) {
-	if ((fields.size() != kFields and fields.size() != kOldFields) or (fields[1] != "anime" and fields[1] != "manga") or
+	if (fields.size() != kFields or (fields[1] != "anime" and fields[1] != "manga") or
 	    fields[2].empty())
 		return std::nullopt;
 	auto status = ParseStatus(fields[4]);
-	auto format =
-	    fields.size() == kFields ? ParseMediaFormat(fields[17]) : std::optional(MediaFormat::kUnknown);
+	auto format = ParseMediaFormat(fields[16]);
 	if (not status or not format)
 		return std::nullopt;
 
@@ -106,8 +118,7 @@ std::optional<Entry> DecodeEntry(const std::vector<std::string>& fields) {
 	row.changed_at = fields[14];
 	const std::pair<size_t, int*> counts[] = {
 	    {0, &row.id},      {5, &row.score},         {6, &row.progress},   {7, &row.total_units},
-	    {8, &row.volumes}, {9, &row.total_volumes}, {10, &row.rewatched}, {15, &row.mal_id},
-	    {16, &row.anilist_id}};
+	    {8, &row.volumes}, {9, &row.total_volumes}, {10, &row.rewatched}, {15, &row.mal_id}};
 	for (const auto& [column, value] : counts) {
 		auto number = ParseCount(fields[column]);
 		if (not number)
@@ -122,12 +133,11 @@ std::optional<Entry> DecodeEntry(const std::vector<std::string>& fields) {
 }
 
 std::string EncodeEntry(const Entry& e) {
-	return std::format("{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}", e.id, TypeKey(e.type),
+	return std::format("{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}", e.id, TypeKey(e.type),
 	                   EscapeField(e.title), EscapeField(e.english_title), StatusKey(e.status),
 	                   e.score, e.progress, e.total_units, e.volumes, e.total_volumes, e.rewatched,
 	                   FormatDate(e.start_date), FormatDate(e.finish_date),
-	                   FormatDate(e.updated_at), e.changed_at, e.mal_id, e.anilist_id,
-	                   MediaFormatKey(e.format));
+	                   FormatDate(e.updated_at), e.changed_at, e.mal_id, MediaFormatKey(e.format));
 }
 
 }  // namespace catalist::csv_codec

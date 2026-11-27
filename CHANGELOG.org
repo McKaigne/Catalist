@@ -7,7 +7,8 @@ and this project adheres to [[https://semver.org/][Semantic Versioning]].
 ** [Unreleased]
 Catalist is now a menu-driven console program: run it, choose a number, and
 press 0 to exit. Lists are kept in one =catalist.csv= in the project folder,
-AniList finds new titles, and MyAnimeList XML moves lists. The full-screen
+titles are added by hand, and MyAnimeList XML moves lists. It never goes
+online. The full-screen
 terminal interface is a separate program, Catalist-TUI, kept as an archive.
 
 *** Removed before release
@@ -30,6 +31,10 @@ Entries below that describe them no longer apply.
 - The NEW column and =--sort=new=. The store moves to version 2: a version 1
   file is upgraded when first opened, keeping its lists and clearing its undo
   history.
+- AniList search, and with it =curl=, the AniList id column and the title
+  card's AniList page. Add takes a title by hand, so Catalist works fully
+  offline. A list saved with the =anilist_id= column still loads and drops it
+  on the next save.
 - The CI workflow, =.clangd=, and macOS from the flake. GCC builds Catalist;
   clangd and clang-format stay as editor tools.
 
@@ -37,8 +42,8 @@ Entries below that describe them no longer apply.
 - The main menu is Anime, Manga, and Import & Export. Each list is numbered
   20 a page, with a numbered menu under it: Open a Title, Search, Filter (by
   status, score or format), Sort (by last updated, title, status, score,
-  progress or start date, or reversed), Clear Search/Filter, Add from
-  AniList, Stats, Next Page and Previous Page. Search and Open a Title each
+  progress or start date, or reversed), Clear Search/Filter, Add, Stats,
+  Next Page and Previous Page. Search and Open a Title each
   ask their own question, so a search is never read as a choice. A title's page has its card and every action:
   +1 episode or chapter, progress, status, score, Edit Details (total,
   volumes, dates, name) and Remove. View Lists, Log Progress, Edit Title,
@@ -48,16 +53,20 @@ Entries below that describe them no longer apply.
   wants and how a path is read, with examples, and messages name the file by
   its full path. Importing an anime file as manga, or the other way round,
   says which choice to use.
+- Add asks for the name, the episodes or chapters in all (Enter if not known)
+  and the status, and for progress when the title is Watching, On Hold or
+  Dropped. A name already in the list is reported instead, ignoring capitals
+  and punctuation. An import gives a title added by hand its MyAnimeList id,
+  so it is not added twice and later exports include it.
 - Everything on screen is plain ASCII: the logo, =[W]= =[C]= =[H]= =[D]= =[P]=
   =[R]= for the statuses, five =*= =+= =-= stars for a score, =#= and =-=
   progress bars, and =...= for a cut name. The Nerd Font icons and circles
   are gone, so any terminal and font works.
 - An anime's format (TV, TV Short, TV Special, Movie, Special, OVA, ONA or
-  Music), which both AniList and MyAnimeList XML give. It shows in AniList
-  search and on the title card, and export writes it back as =series_type=.
-  It is a new last column, =format=, in =catalist.csv=; a list saved without
-  it still loads. Catalist keeps only the title details both sources give, so
-  MyAnimeList's rewatch value is not kept.
+  Music), which MyAnimeList XML gives. It shows on the title card, and export
+  writes it back as =series_type=. It is a new last column, =format=, in
+  =catalist.csv=; a list saved without it still loads. MyAnimeList's rewatch
+  value is not kept.
 - At a terminal, a command with no title offers a list, a lone in-progress
   match is taken, and a typo gets a suggestion.
 - Tracking at parity with Mihon's: =catalist link= reads your entry on the

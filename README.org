@@ -3,13 +3,14 @@ A menu-driven anime and manga tracker for the console, written in *C++23*.
 Run it, choose a number, and press =0= to exit.
 
 Your lists live in one file, =catalist.csv=, in the Catalist project
-folder. Catalist goes online only to add a title, which it finds through the
-public API of [[https://anilist.co][AniList]]; no account is needed. Lists
-move in and out as MyAnimeList XML, which AniList and MyAnimeList both read.
+folder. Catalist works fully offline, with no account: titles are added by
+typing their name. Lists move in and out as MyAnimeList XML, which
+[[https://anilist.co][AniList]] and [[https://myanimelist.net][MyAnimeList]]
+both read.
 
 ** Build and run
-You need GCC 13 or later, CMake 3.20 or later, and Ninja or Make. =curl= is
-used at run time to reach AniList. doctest is needed for the tests
+You need GCC 13 or later, CMake 3.20 or later, and Ninja or Make. doctest
+is needed for the tests
 (=-DBUILD_TESTING=OFF= builds without them). Every screen is plain ASCII, so
 any terminal and font will do.
 
@@ -34,7 +35,7 @@ the big logo.
 *** Anime and Manga
 Each list is numbered, 20 a page, latest change first. Under it is a
 numbered menu: 1 Open a Title (then type its number), 2 Search, 3 Filter,
-4 Sort, 5 Clear Search/Filter, 6 Add from AniList, 7 Stats, 8 Next Page,
+4 Sort, 5 Clear Search/Filter, 6 Add, 7 Stats, 8 Next Page,
 9 Previous Page and 0 Back.
 
 [[file:docs/screenshots/anime-list.png]]
@@ -54,8 +55,9 @@ last updated, title, status, score, progress or start date, or reverses.
 
 [[file:docs/screenshots/stats.png]]
 
-6 Add from AniList searches AniList for that kind of title, then asks for its
-status.
+6 Add asks for the title's name, its episodes or chapters in all (Enter if
+not known yet) and its status. Watching, On Hold and Dropped also ask how
+far you are. Everything else is in Edit Details.
 
 [[file:docs/screenshots/add.png]]
 
@@ -90,7 +92,7 @@ folder Catalist runs in, =~= is your home folder, and a full path works too.
 Statuses are shown as =[W]= Watching or Reading, =[C]= Completed, =[H]= On
 Hold, =[D]= Dropped, =[P]= Planned and =[R]= Rewatching or Rereading. A score
 is five stars, =*= full, =+= half and =-= empty. An anime's format (TV, Movie,
-OVA and so on) comes from AniList or the XML.
+OVA and so on) comes from an imported XML file.
 
 To find a title, choose 2 Search and type any part of its English or romaji
 name. The words can be
@@ -104,10 +106,9 @@ file is damaged, Catalist says which row and stops without changing it.
 ** Source layout
 #+begin_example
 src/main.cpp      starts the program
-src/system.*      files, curl, the clock and the terminal
+src/system.*      files, the clock and the terminal
 src/core/         a title and its rules, dates, results, UTF-8 text
 src/storage/      the lists in CSV, and MyAnimeList XML
-src/web/          AniList, and the JSON it answers in
 src/menu/         the menus and their screens
 tests/            unit tests, one folder per source folder, and a smoke test
 #+end_example

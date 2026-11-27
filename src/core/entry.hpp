@@ -12,8 +12,7 @@ enum class MediaType { kAnime, kManga };
 
 enum class WatchStatus { kWatching, kCompleted, kOnHold, kDropped, kPlanToWatch, kRewatching };
 
-// How an anime was released. Both MyAnimeList XML and AniList give it; neither
-// gives one for manga.
+// How an anime was released. MyAnimeList XML gives it; it gives none for manga.
 enum class MediaFormat {
 	kUnknown,
 	kTv,
@@ -28,7 +27,6 @@ enum class MediaFormat {
 
 struct Entry {
 	int id = 0;
-	int anilist_id = 0;
 	int mal_id = 0;
 	std::string title;
 	std::string english_title;
@@ -61,8 +59,6 @@ std::string TypeToString(MediaType type);
 [[nodiscard]] std::string TypeKey(MediaType type);
 
 [[nodiscard]] const std::string& DisplayName(const Entry& shown);
-
-[[nodiscard]] std::string PageOf(const Entry& shown);
 
 [[nodiscard]] std::string FormatDate(const std::optional<IsoDate>& date);
 

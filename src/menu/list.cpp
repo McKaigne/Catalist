@@ -105,8 +105,8 @@ void PrintRows(App& app, const ListView& view, const std::vector<Entry>& shown, 
 }
 
 constexpr const char* kListOptions[] = {
-    "Open a Title",     "Search", "Filter",    "Sort",          "Clear Search/Filter",
-    "Add from AniList", "Stats",  "Next Page", "Previous Page",
+    "Open a Title", "Search", "Filter",    "Sort",          "Clear Search/Filter",
+    "Add",          "Stats",  "Next Page", "Previous Page",
 };
 
 // Two columns: 1 to 5, and 6 to 9 then 0 Back.

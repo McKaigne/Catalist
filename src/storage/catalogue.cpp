@@ -18,11 +18,15 @@ const Entry* FindById(const std::vector<Entry>& list, int id) {
 	return found == list.end() ? nullptr : &*found;
 }
 
-// A local id only numbers a title, so two titles are the same only when a
-// site's id says so.
+// A local id only numbers a title, so two titles are the same only when the
+// MyAnimeList id says so.
 bool SameTitle(const Entry& existing, const Entry& incoming) {
-	return (incoming.anilist_id > 0 and existing.anilist_id == incoming.anilist_id) or
-	       (incoming.mal_id > 0 and existing.mal_id == incoming.mal_id);
+	return incoming.mal_id > 0 and existing.mal_id == incoming.mal_id;
+}
+
+bool NamedAs(const Entry& existing, const std::string& folded) {
+	return utf8::Folded(existing.title) == folded or
+	       (not existing.english_title.empty() and utf8::Folded(existing.english_title) == folded);
 }
 
 int NextId(const std::vector<Entry>& list) {
@@ -73,15 +77,23 @@ int Catalogue::ImportEntry(Entry incoming) {
 	return existing->id;
 }
 
+// By the MyAnimeList id, or else by name among the titles that have no id,
+// such as those added by hand.
 std::optional<Entry> Catalogue::FindImported(const Entry& incoming) const {
-	if (incoming.anilist_id > 0 or incoming.mal_id > 0)
-		return FindByIds(incoming.type, incoming.anilist_id, incoming.mal_id);
-	std::string name = utf8::Lowercase(incoming.title);
-	for (const auto& existing : GetList(incoming.type)) {
-		bool has_id = existing.anilist_id > 0 or existing.mal_id > 0;
-		if (not has_id and utf8::Lowercase(existing.title) == name)
+	if (auto found = FindByMalId(incoming.type, incoming.mal_id))
+		return found;
+	std::string name = utf8::Folded(incoming.title);
+	for (const auto& existing : GetList(incoming.type))
+		if (existing.mal_id == 0 and NamedAs(existing, name))
 			return existing;
-	}
+	return std::nullopt;
+}
+
+std::optional<Entry> Catalogue::FindByName(MediaType type, const std::string& name) const {
+	std::string folded = utf8::Folded(name);
+	for (const auto& existing : GetList(type))
+		if (NamedAs(existing, folded))
+			return existing;
 	return std::nullopt;
 }
 
@@ -94,9 +106,8 @@ std::optional<Entry> Catalogue::GetById(MediaType type, int id) const {
 	return found ? std::optional<Entry>(*found) : std::nullopt;
 }
 
-std::optional<Entry> Catalogue::FindByIds(MediaType type, int anilist_id, int mal_id) const {
+std::optional<Entry> Catalogue::FindByMalId(MediaType type, int mal_id) const {
 	Entry wanted;
-	wanted.anilist_id = anilist_id;
 	wanted.mal_id = mal_id;
 	const auto& list = GetList(type);
 	auto found = std::find_if(list.begin(), list.end(),
@@ -137,14 +148,14 @@ Result<bool> Catalogue::Load() {
 		return std::unexpected(std::format("cannot read {}", file_.string()));
 
 	auto records = csv_codec::SplitRecords(*text);
-	if (records.empty() or
-	    (records[0] != csv_codec::kHeader and records[0] != csv_codec::kOldHeader))
+	if (records.empty() or not csv_codec::IsHeader(records[0]))
 		return std::unexpected(std::format("{} is not a Catalist list", file_.string()));
 	for (size_t i = 1; i < records.size(); ++i) {
-		auto row = csv_codec::DecodeEntry(csv_codec::SplitFields(records[i]));
+		auto row = csv_codec::DecodeEntry(
+		    csv_codec::Upgrade(csv_codec::SplitFields(records[i]), records[0]));
 		if (not row or FindById(GetList(row->type), row->id))
-			return std::unexpected(
-			    std::format("{}: row {} is damaged; fix it or restore the file", file_.string(), i));
+			return std::unexpected(std::format("{}: row {} is damaged; fix it or restore the file",
+			                                   file_.string(), i));
 		GetList(row->type).push_back(*row);
 	}
 	savedAnime_ = anime_;

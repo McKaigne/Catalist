@@ -39,7 +39,7 @@ struct MenuFixture : catalist::test::TempDirFixture {
 		REQUIRE(db.Load().has_value());
 		std::istringstream in_stream(typed);
 		std::ostringstream out_stream;
-		catalist::App app{db, in_stream, out_stream, TestClock, web.Link()};
+		catalist::App app{db, in_stream, out_stream, TestClock};
 		app.columns = columns;
 		int exit_code = catalist::RunMenu(app);
 		out = out_stream.str();
@@ -58,13 +58,6 @@ struct MenuFixture : catalist::test::TempDirFixture {
 		return catalist::test::FindTitle(db, type, title);
 	}
 
-	void KnowTitle(const std::string& name, int id) {
-		web.Respond(std::format(R"("search":"{}")", name),
-		            std::format(R"({{"data":{{"anime":{{"media":[{{"id":{0},"idMal":{0},)"
-		                        R"("title":{{"romaji":"{1}"}}}}]}},"manga":{{"media":[]}}}}}})",
-		                        id, name));
-	}
-
 	void Put(const std::string& path, const std::string& content) {
 		catalist::test::WriteText(path, content);
 	}
@@ -74,7 +67,6 @@ struct MenuFixture : catalist::test::TempDirFixture {
 		db.AddEntry(MakeEntry()
 		                .Title("Sousou no Frieren")
 		                .MalId(52991)
-		                .AnilistId(154587)
 		                .Status(WatchStatus::kCompleted)
 		                .Score(10)
 		                .Progress(28)
@@ -82,7 +74,6 @@ struct MenuFixture : catalist::test::TempDirFixture {
 		db.AddEntry(MakeEntry()
 		                .Title("Odd Taxi")
 		                .MalId(44265)
-		                .AnilistId(128547)
 		                .Format(MediaFormat::kTv)
 		                .Status(WatchStatus::kWatching)
 		                .Score(8)
@@ -93,7 +84,6 @@ struct MenuFixture : catalist::test::TempDirFixture {
 		                .Title("Berserk")
 		                .Type(MediaType::kManga)
 		                .MalId(2)
-		                .AnilistId(30002)
 		                .Status(WatchStatus::kWatching)
 		                .Progress(364)
 		                .StartDate("2019-05-01"));
@@ -101,12 +91,10 @@ struct MenuFixture : catalist::test::TempDirFixture {
 		                .Title("Sousou no Frieren")
 		                .Type(MediaType::kManga)
 		                .MalId(126287)
-		                .AnilistId(118586)
 		                .Status(WatchStatus::kPlanToWatch));
 		REQUIRE(db.Save("2026-10-19 10:00:00"));
 	}
 
-	catalist::test::FakeWeb web;
 	std::filesystem::path previous_dir;
 	std::string out;
 	int columns = 80;

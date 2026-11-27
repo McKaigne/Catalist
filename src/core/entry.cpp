@@ -114,10 +114,9 @@ std::string MediaFormatKey(MediaFormat format) {
 }
 
 std::optional<MediaFormat> ParseMediaFormat(const std::string& key) {
-	for (MediaFormat format :
-	     {MediaFormat::kUnknown, MediaFormat::kTv, MediaFormat::kTvShort, MediaFormat::kTvSpecial,
-	      MediaFormat::kMovie, MediaFormat::kSpecial, MediaFormat::kOva, MediaFormat::kOna,
-	      MediaFormat::kMusic})
+	for (MediaFormat format : {MediaFormat::kUnknown, MediaFormat::kTv, MediaFormat::kTvShort,
+	                           MediaFormat::kTvSpecial, MediaFormat::kMovie, MediaFormat::kSpecial,
+	                           MediaFormat::kOva, MediaFormat::kOna, MediaFormat::kMusic})
 		if (MediaFormatKey(format) == key)
 			return format;
 	return std::nullopt;
@@ -125,12 +124,6 @@ std::optional<MediaFormat> ParseMediaFormat(const std::string& key) {
 
 const std::string& DisplayName(const Entry& shown) {
 	return shown.english_title.empty() ? shown.title : shown.english_title;
-}
-
-std::string PageOf(const Entry& shown) {
-	if (shown.anilist_id <= 0)
-		return "";
-	return std::format("https://anilist.co/{}/{}", TypeKey(shown.type), shown.anilist_id);
 }
 
 std::string TypeToString(MediaType type) {
@@ -353,8 +346,6 @@ Entry MergeImported(Entry existing, const Entry& incoming) {
 		existing.total_volumes = incoming.total_volumes;
 	if (incoming.mal_id > 0)
 		existing.mal_id = incoming.mal_id;
-	if (incoming.anilist_id > 0)
-		existing.anilist_id = incoming.anilist_id;
 	if (incoming.format != MediaFormat::kUnknown)
 		existing.format = incoming.format;
 	if (existing.score == 0 and incoming.score > 0)
@@ -373,8 +364,7 @@ Entry MergeImported(Entry existing, const Entry& incoming) {
 Entry TakeImported(Entry existing, const Entry& incoming) {
 	existing = MergeImported(existing, incoming);
 	existing.status = incoming.status;
-	for (int Entry::* count :
-	     {&Entry::score, &Entry::progress, &Entry::volumes, &Entry::rewatched})
+	for (int Entry::* count : {&Entry::score, &Entry::progress, &Entry::volumes, &Entry::rewatched})
 		if (incoming.*count > 0)
 			existing.*count = incoming.*count;
 	if (incoming.start_date)

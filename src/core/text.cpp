@@ -131,7 +131,7 @@ std::string Folded(const std::string& text) {
 		std::uint32_t point = CodePoint(glyph);
 		if (point == '\'' or point == '`' or point == 0x2018 or point == 0x2019)
 			continue;
-		// AniList writes the x of HUNTER x HUNTER as a multiplication sign.
+		// Some sites write the x of HUNTER x HUNTER as a multiplication sign.
 		if (point == 0xD7) {
 			gap();
 			folded += "x ";

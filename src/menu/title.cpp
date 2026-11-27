@@ -13,7 +13,6 @@ namespace {
 void PrintCard(App& app, const Entry& e) {
 	auto id_text = [](int id) { return id > 0 ? std::to_string(id) : std::string("-"); };
 	bool anime = e.type == MediaType::kAnime;
-	std::string page = PageOf(e);
 
 	if (not e.english_title.empty())
 		CardRow(app, "Romaji", e.title);
@@ -38,10 +37,7 @@ void PrintCard(App& app, const Entry& e) {
 	CardRow(app, "Started", output::DateText(e.start_date));
 	CardRow(app, "Finished", output::DateText(e.finish_date));
 	CardRow(app, "Updated", output::DateText(e.updated_at));
-	CardRow(app, "AniList", id_text(e.anilist_id));
 	CardRow(app, "MyAnimeList", id_text(e.mal_id));
-	if (not page.empty())
-		CardRow(app, "Page", output::Paint(page, output::kCyan, app.color));
 }
 
 void CountOne(App& app, const Entry& title) {

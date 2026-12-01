@@ -9,6 +9,7 @@ namespace catalist {
 
 namespace {
 
+// text without spaces, tabs or \r at either end.
 std::string Trimmed(const std::string& text) {
 	auto first = text.find_first_not_of(" \t\r");
 	if (first == std::string::npos)

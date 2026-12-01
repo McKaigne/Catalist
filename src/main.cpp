@@ -10,6 +10,8 @@
 
 namespace {
 
+// Where the list is kept: catalist.csv in the build folder, or in the folder
+// Catalist is run from when that is gone.
 std::filesystem::path ListFile() {
 	// The tests point this at a temporary file, away from the real list.
 	if (const char* test_file = std::getenv("CATALIST_CSV"))
@@ -24,6 +26,8 @@ std::filesystem::path ListFile() {
 
 }  // namespace
 
+// Loads the list and runs the menu. Exits 1 on a damaged list and 2 when
+// given arguments.
 int main(int argc, char*[]) {
 	std::setlocale(LC_ALL, "");
 	if (argc > 1) {

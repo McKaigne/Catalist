@@ -39,6 +39,8 @@ struct ListView {
 	size_t page = 0;
 };
 
+// Whether the title passes the view's status, score and format filters and
+// its search.
 bool Shows(const ListView& view, const Entry& e) {
 	return (not view.status or e.status == *view.status) and
 	       (not view.score or e.score == *view.score) and
@@ -46,6 +48,7 @@ bool Shows(const ListView& view, const Entry& e) {
 	       (view.search.empty() or TitleHolds(e, view.search));
 }
 
+// The titles the view shows, in its order.
 std::vector<Entry> Shown(const App& app, const ListView& view) {
 	std::vector<Entry> shown;
 	for (const auto& each : app.db.GetEntries(view.type))
@@ -57,6 +60,7 @@ std::vector<Entry> Shown(const App& app, const ListView& view) {
 	return shown;
 }
 
+// The name of a sort, as the list's header shows it.
 std::string SortLabel(SortKey key) {
 	for (const auto& each : kSorts)
 		if (each.key == key)
@@ -126,6 +130,7 @@ void PrintListMenu(App& app) {
 	app.out << "\n";
 }
 
+// A list's counts by status, mean score, totals and days spent.
 void PrintStats(App& app, MediaType type) {
 	constexpr int kLabelWidth = 22;
 	constexpr int kBarWidth = 20;
@@ -155,6 +160,7 @@ void PrintStats(App& app, MediaType type) {
 	row("Days spent", std::format("{:.1f}", DaysSpent(list)));
 }
 
+// Asks for a score to show only, 0 for unscored titles.
 void AskScoreFilter(App& app, ListView& view) {
 	auto text = AskText(app, "Score from 1 to 10, or 0 for no score (Enter to go back): ");
 	if (not text)
@@ -168,6 +174,7 @@ void AskScoreFilter(App& app, ListView& view) {
 	view.score = *number;
 }
 
+// Asks for a format to show only.
 void AskFormatFilter(App& app, ListView& view, const std::string& heading) {
 	ClearScreen(app);
 	std::vector<std::string> labels;
@@ -179,12 +186,14 @@ void AskFormatFilter(App& app, ListView& view, const std::string& heading) {
 		view.format = kFormats[choice - 1];
 }
 
+// Drops the status, score and format filters. The search stays.
 void ClearFilters(ListView& view) {
 	view.status.reset();
 	view.score.reset();
 	view.format.reset();
 }
 
+// The filter menu: by status, by score, by format (anime only), or clear.
 void AskFilter(App& app, ListView& view, const std::string& crumb) {
 	bool anime = view.type == MediaType::kAnime;
 	std::string heading = crumb + " / Filter";
@@ -218,6 +227,7 @@ void AskFilter(App& app, ListView& view, const std::string& crumb) {
 	view.page = 0;
 }
 
+// The sort menu: each sort, or the current one reversed.
 void AskSort(App& app, ListView& view, const std::string& crumb) {
 	ClearScreen(app);
 	std::vector<std::string> options;
@@ -237,6 +247,7 @@ void AskSort(App& app, ListView& view, const std::string& crumb) {
 	view.page = 0;
 }
 
+// The stats screen, until Enter.
 void ShowStats(App& app, MediaType type, const std::string& crumb) {
 	ClearScreen(app);
 	DrawHeading(app, crumb + " / Stats");

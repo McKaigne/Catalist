@@ -67,6 +67,19 @@ add_executable(catalistTests
   tests/menu/menu_test.cpp
   tests/menu/output_test.cpp
   tests/system_test.cpp
+  tests/examples/text_examples_test.cpp
+  tests/examples/date_examples_test.cpp
+  tests/examples/entry_examples_test.cpp
+  tests/examples/lists_examples_test.cpp
+  tests/examples/csv_codec_examples_test.cpp
+  tests/examples/mal_xml_examples_test.cpp
+  tests/examples/catalogue_examples_test.cpp
+  tests/examples/system_examples_test.cpp
+  tests/examples/output_examples_test.cpp
+  tests/examples/find_examples_test.cpp
+  tests/examples/app_examples_test.cpp
+  tests/examples/input_examples_test.cpp
+  tests/examples/common_examples_test.cpp
 )
 target_include_directories(catalistTests PRIVATE tests)
 target_link_libraries(catalistTests PRIVATE doctest::doctest catalistLib)

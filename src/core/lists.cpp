@@ -8,6 +8,7 @@ namespace catalist {
 
 namespace {
 
+// One count added up over the list.
 int SumOf(const std::vector<Entry>& list, int Entry::* count) {
 	int total = 0;
 	for (const auto& e : list)
@@ -15,10 +16,12 @@ int SumOf(const std::vector<Entry>& list, int Entry::* count) {
 	return total;
 }
 
+// When the title last changed, for sorting: its save stamp, or else the day.
 std::string LastChange(const Entry& e) {
 	return e.changed_at.empty() ? FormatDate(e.updated_at) : e.changed_at;
 }
 
+// Where a status sorts: in progress first, planned last.
 int StatusRank(WatchStatus status) {
 	switch (status) {
 		case WatchStatus::kWatching:

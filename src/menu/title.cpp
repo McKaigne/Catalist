@@ -8,6 +8,7 @@ namespace catalist {
 
 namespace {
 
+// A title's card: status, score, progress, dates and the rest.
 void PrintCard(App& app, const Entry& e) {
 	auto id_text = [](int id) { return id > 0 ? std::to_string(id) : std::string("-"); };
 	bool anime = e.type == MediaType::kAnime;
@@ -38,6 +39,7 @@ void PrintCard(App& app, const Entry& e) {
 	CardRow(app, "MyAnimeList", id_text(e.mal_id));
 }
 
+// Counts one more episode or chapter, unless the title is at its total.
 void CountOne(App& app, const Entry& title) {
 	if (AtTotal(title)) {
 		Note(app, std::format("{} is at its total, {} {}. If there are more, set the total in "
@@ -49,6 +51,7 @@ void CountOne(App& app, const Entry& title) {
 	ChangeTitle(app, title, StepProgress(title, 1, app.Today()));
 }
 
+// Asks for a number and sets the count to it.
 void AskCount(App& app, const Entry& title, const std::string& prompt, CountField field) {
 	auto text = AskText(app, std::format("{} (Enter to go back): ", prompt));
 	if (not text)
@@ -61,6 +64,7 @@ void AskCount(App& app, const Entry& title, const std::string& prompt, CountFiel
 	ChangeTitle(app, title, SetCount(title, field, *number, app.Today()));
 }
 
+// Asks for a score from 0 to 10 and sets it.
 void AskScore(App& app, const Entry& title) {
 	auto text = AskText(app, "Score from 0 to 10 (Enter to go back): ");
 	if (not text)
@@ -73,6 +77,8 @@ void AskScore(App& app, const Entry& title) {
 	ChangeTitle(app, title, SetScore(title, *number, app.Today()));
 }
 
+// The status menu. A status the title cannot take is refused with the
+// reason.
 void AskNewStatus(App& app, const Entry& title, const std::string& crumb) {
 	ClearScreen(app);
 	auto status = AskStatus(app, crumb + " / Set Status", kStatusCount, title.type);
@@ -85,6 +91,7 @@ void AskNewStatus(App& app, const Entry& title, const std::string& crumb) {
 	ChangeTitle(app, title, SetStatus(title, *status, app.Today()));
 }
 
+// Asks for the start date, or the finish date: YYYY-MM-DD, today or none.
 void AskDate(App& app, const Entry& title, bool start) {
 	auto text = AskText(app, "Date as YYYY-MM-DD, today, or none (Enter to go back): ");
 	if (not text)
@@ -103,6 +110,7 @@ void AskDate(App& app, const Entry& title, bool start) {
 	            start ? SetStartDate(title, day, today) : SetFinishDate(title, day, today));
 }
 
+// Asks for the name to show and sets it.
 void AskName(App& app, const Entry& title) {
 	auto name = AskText(app, "New name (Enter to go back): ");
 	if (not name)
@@ -151,6 +159,7 @@ void EditDetails(App& app, const Entry& title, const std::string& crumb) {
 	}
 }
 
+// Asks to make sure, then removes the title and saves. True if it is gone.
 bool Remove(App& app, const Entry& title) {
 	if (not AskYes(app, std::format("Remove {} from your {} list?", DisplayName(title),
 	                                TypeKey(title.type)))) {

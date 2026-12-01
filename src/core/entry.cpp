@@ -147,15 +147,18 @@ std::string FormatDate(const std::optional<IsoDate>& date) {
 
 namespace {
 
+// Whether the total is known.
 bool HasKnownTotal(const Entry& target) {
 	return target.total_units > 0;
 }
 
+// Planned, on hold or dropped: counting an episode sets these to Watching.
 bool IsPaused(WatchStatus status) {
 	return status == WatchStatus::kPlanToWatch or status == WatchStatus::kOnHold or
 	       status == WatchStatus::kDropped;
 }
 
+// The dates, progress and rewatch count a new status brings.
 Entry ApplyStatusDates(Entry target, WatchStatus previous, const IsoDate& today) {
 	switch (target.status) {
 		case WatchStatus::kWatching:
@@ -188,6 +191,7 @@ Entry ApplyStatusDates(Entry target, WatchStatus previous, const IsoDate& today)
 	return target;
 }
 
+// Progress set. At the total the title is completed, a rewatch counted.
 Entry WithProgress(Entry target, int progress, const IsoDate& today) {
 	target.progress = progress;
 	if (AtTotal(target)) {
@@ -200,6 +204,7 @@ Entry WithProgress(Entry target, int progress, const IsoDate& today) {
 	return target;
 }
 
+// Progress moved up, starting a paused title and dating its start and finish.
 Entry StepForward(Entry target, int new_progress, const IsoDate& today) {
 	bool again = target.status == WatchStatus::kRewatching;
 	if (not target.start_date)
@@ -214,6 +219,7 @@ Entry StepForward(Entry target, int new_progress, const IsoDate& today) {
 	return target;
 }
 
+// Progress moved down. A completed title is watching again.
 Entry StepBackward(Entry target, int new_progress, const IsoDate& today) {
 	if (target.status == WatchStatus::kCompleted) {
 		target.status = WatchStatus::kWatching;

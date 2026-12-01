@@ -30,6 +30,8 @@ std::vector<int> ColumnWidths(const std::vector<TableColumn>& columns,
 	return widths;
 }
 
+// A cell padded to width, on the left or the right as its column aligns, or
+// cut short when it is wider. The last column is not padded.
 std::string Aligned(const std::string& value, int width, const TableColumn& column, bool last) {
 	int used = utf8::Width(value);
 	if (used > width)

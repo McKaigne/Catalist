@@ -49,6 +49,7 @@ std::vector<Clash> ClashesOf(const Entry& mine, const Entry& file) {
 	return clashes;
 }
 
+// A title's clashes: each field, your value and the file's, lined up.
 void PrintClashes(App& app, const Entry& mine, const std::vector<Clash>& clashes) {
 	size_t width = 0;
 	size_t field_width = 9;
@@ -85,6 +86,8 @@ char AskClash(App& app) {
 	}
 }
 
+// Asks, for each imported title that clashes with yours, whose values to
+// keep. Gives the titles to take from the file, or nothing when the user quits.
 std::optional<std::set<const Entry*>> AskClashes(App& app, const std::vector<Entry>& titles) {
 	std::set<const Entry*> take_file;
 	std::optional<char> rest;
@@ -129,6 +132,7 @@ void ShowPathHelp(App& app, MediaType type) {
 	app.out << "\n";
 }
 
+// A typed path made absolute, with ~ expanded.
 std::string FullPath(const std::string& typed) {
 	std::error_code ignored;
 	auto full = std::filesystem::absolute(ExpandHome(typed), ignored);
@@ -190,6 +194,8 @@ bool ImportFile(App& app, MediaType type, const std::string& heading) {
 	return true;
 }
 
+// Asks where to save a list as MyAnimeList XML and saves it. False when the
+// user goes back without trying.
 bool ExportList(App& app, MediaType type, const std::string& heading) {
 	ClearScreen(app);
 	DrawHeading(app, heading);

@@ -8,6 +8,7 @@ namespace catalist {
 
 namespace {
 
+// A prompt with a > in front.
 std::string Prompt(App& app, const std::string& text) {
 	return std::format("{} {}: ", output::Paint(">", output::kPink, app.color), text);
 }
@@ -25,6 +26,7 @@ std::optional<int> AskCount(App& app, const std::string& text, int highest = 0) 
 	return std::nullopt;
 }
 
+// Whether a new title with this status gets asked how far along it is.
 bool AsksProgress(WatchStatus status) {
 	return status == WatchStatus::kWatching or status == WatchStatus::kOnHold or
 	       status == WatchStatus::kDropped;

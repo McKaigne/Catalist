@@ -23,6 +23,8 @@ struct FieldChange {
 	std::string after;
 };
 
+// The fields that differ between two versions of a title, each with its
+// old and new text.
 std::vector<FieldChange> ChangedFields(const Entry& was, const Entry& now) {
 	const FieldChange all[] = {
 	    {"progress", std::to_string(was.progress), OutOf(now.progress, now.total_units)},

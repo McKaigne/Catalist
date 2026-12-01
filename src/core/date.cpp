@@ -8,15 +8,19 @@ namespace catalist {
 
 namespace {
 
+// Whether February has 29 days.
 bool IsLeapYear(int year) {
 	return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0;
 }
 
+// How many days the month has, month 1 to 12.
 int DaysInMonth(int year, int month) {
 	static const int kDays[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
 	return month == 2 and IsLeapYear(year) ? 29 : kDays[month - 1];
 }
 
+// Whether text starts with ????-??-?? and ends there or goes on with T or a
+// space. The digits are checked when it is parsed.
 bool HasDateShape(std::string_view text) {
 	if (text.size() < 10 or text[4] != '-' or text[7] != '-')
 		return false;

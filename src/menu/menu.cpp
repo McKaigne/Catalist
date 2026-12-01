@@ -10,6 +10,8 @@ namespace catalist {
 
 namespace {
 
+// The home screen: the logo, how many titles each list has and how many are
+// in progress.
 void DrawHome(App& app) {
 	ClearScreen(app);
 	DrawLogo(app);

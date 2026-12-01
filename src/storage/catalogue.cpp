@@ -12,23 +12,27 @@ namespace catalist {
 
 namespace {
 
+// The title with the id, or nullptr.
 const Entry* FindById(const std::vector<Entry>& list, int id) {
 	auto found =
 	    std::find_if(list.begin(), list.end(), [id](const Entry& e) { return e.id == id; });
 	return found == list.end() ? nullptr : &*found;
 }
 
+// Whether the title or English title folds to folded.
 bool NamedAs(const Entry& existing, const std::string& folded) {
 	return utf8::Folded(existing.title) == folded or
 	       (not existing.english_title.empty() and utf8::Folded(existing.english_title) == folded);
 }
 
+// One more than the highest id, or 1.
 int NextId(const std::vector<Entry>& list) {
 	auto highest = std::max_element(list.begin(), list.end(),
 	                                [](const Entry& a, const Entry& b) { return a.id < b.id; });
 	return highest == list.end() ? 1 : highest->id + 1;
 }
 
+// Stamps the titles that are new or differ from the saved ones.
 void StampChanged(std::vector<Entry>& list, const std::vector<Entry>& saved,
                   const std::string& stamp) {
 	for (auto& each : list) {
@@ -42,6 +46,7 @@ void StampChanged(std::vector<Entry>& list, const std::vector<Entry>& saved,
 
 Catalogue::Catalogue(std::filesystem::path file) : file_(std::move(file)) {}
 
+// The list of a type.
 std::vector<Entry>& Catalogue::GetList(MediaType type) {
 	return type == MediaType::kAnime ? anime_ : manga_;
 }
@@ -150,6 +155,7 @@ Result<bool> Catalogue::Load() {
 	return true;
 }
 
+// Writes both lists to the file.
 bool Catalogue::WriteCsv() const {
 	std::string text = std::string(csv_codec::kHeader) + "\n";
 	for (const auto* list : {&anime_, &manga_})

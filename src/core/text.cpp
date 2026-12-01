@@ -10,6 +10,8 @@ namespace catalist::utf8 {
 
 namespace {
 
+// How many bytes the character starting with this byte takes. A byte that
+// cannot start one counts as one.
 size_t Utf8SequenceLength(unsigned char lead) {
 	if ((lead & 0x80) == 0)
 		return 1;
@@ -22,6 +24,7 @@ size_t Utf8SequenceLength(unsigned char lead) {
 	return 1;
 }
 
+// The Unicode number of one character's bytes.
 std::uint32_t CodePoint(const std::string& glyph) {
 	auto lead = static_cast<unsigned char>(glyph[0]);
 	if (glyph.size() == 1)
@@ -37,6 +40,7 @@ struct Range {
 	std::uint32_t last;
 };
 
+// Whether point is in one of the ranges.
 bool InRanges(std::uint32_t point, const Range* ranges, size_t count) {
 	return std::any_of(ranges, ranges + count,
 	                   [point](const Range& r) { return point >= r.first and point <= r.last; });
@@ -69,6 +73,7 @@ constexpr Range kPunctuation[] = {
     {0x30FB, 0x30FB}, {0xFF01, 0xFF0F}, {0xFF1A, 0xFF20}, {0xFF3B, 0xFF40}, {0xFF5B, 0xFF65},
 };
 
+// The columns one character takes: 0, 1 or 2.
 int GlyphWidth(const std::string& glyph) {
 	std::uint32_t point = CodePoint(glyph);
 	if (InRanges(point, kZeroWidth, std::size(kZeroWidth)))

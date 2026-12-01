@@ -9,6 +9,8 @@ namespace catalist::mal_xml {
 
 namespace {
 
+// text with &lt; &gt; &quot; &#039; &apos; and &amp; turned back into what
+// they stand for.
 std::string DecodeXmlEntities(std::string text) {
 	auto replace_all = [&](const std::string& from, const std::string& to) {
 		size_t pos = 0;
@@ -27,6 +29,8 @@ std::string DecodeXmlEntities(std::string text) {
 	return text;
 }
 
+// The text in the first <tag> of block: its CDATA as it is, or else trimmed
+// and decoded. Empty when there is no such tag.
 std::string TagText(const std::string& block, const std::string& tag) {
 	std::string open_tag = std::format("<{}>", tag);
 	std::string close_tag = std::format("</{}>", tag);
@@ -71,6 +75,8 @@ bool IsYes(const std::string& text) {
 	return word == "1" or word == "yes" or word == "true";
 }
 
+// Whether a title is being rewatched, as MyAnimeList writes it: 1 or 0 for
+// anime, YES or NO for manga.
 std::string RepeatText(const Entry& item) {
 	bool again = item.status == WatchStatus::kRewatching;
 	if (item.type == MediaType::kAnime)
@@ -91,6 +97,7 @@ MediaFormat ParseSeriesType(const std::string& text) {
 	return MediaFormat::kUnknown;
 }
 
+// A format as series_type writes it.
 std::string SeriesType(MediaFormat format) {
 	switch (format) {
 		case MediaFormat::kUnknown:
@@ -120,6 +127,7 @@ const BlockTags kMangaTags = {MediaType::kManga, "manga",          "manga_mangad
                               "manga_title",     "manga_chapters", "my_read_chapters",
                               "my_times_read",   "my_rereading"};
 
+// Adds to found every <anime> or <manga> block in xml that has a title.
 void ParseBlocks(const std::string& xml, const BlockTags& tags, std::vector<Entry>& found) {
 	std::string open_tag = std::format("<{}>", tags.block);
 	std::string close_tag = std::format("</{}>", tags.block);
@@ -168,6 +176,7 @@ std::string Cdata(const std::string& text) {
 	return std::format("<![CDATA[{}{}]]>", escaped, text.substr(start));
 }
 
+// One line of an export: <name>value</name>.
 std::string XmlTag(const std::string& name, const std::string& value) {
 	return std::format("\t\t<{0}>{1}</{0}>\n", name, value);
 }
@@ -181,6 +190,7 @@ std::string XmlStatus(const Entry& item) {
 	return StatusLabel(again ? WatchStatus::kWatching : item.status, item.type);
 }
 
+// The start of an <anime> block: its id, title, type and counts.
 std::string AnimeBlock(const Entry& item) {
 	std::string block = "\t<anime>\n";
 	block += XmlTag("series_animedb_id", std::to_string(item.mal_id));
@@ -193,6 +203,7 @@ std::string AnimeBlock(const Entry& item) {
 	return block;
 }
 
+// The start of a <manga> block: its id, title and counts.
 std::string MangaBlock(const Entry& item) {
 	std::string block = "\t<manga>\n";
 	block += XmlTag("manga_mangadb_id", std::to_string(item.mal_id));
@@ -206,6 +217,7 @@ std::string MangaBlock(const Entry& item) {
 	return block;
 }
 
+// A title's whole block in an export.
 std::string EntryBlock(const Entry& item) {
 	bool anime = item.type == MediaType::kAnime;
 	std::string block = anime ? AnimeBlock(item) : MangaBlock(item);

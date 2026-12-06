@@ -83,7 +83,7 @@ public:
 		built_.rewatched = value;
 		return *this;
 	}
-	EntryBuilder& Format(catalist::MediaFormat value) {
+	EntryBuilder& Format(const std::string& value) {
 		built_.format = value;
 		return *this;
 	}

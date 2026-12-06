@@ -31,11 +31,11 @@ TEST_CASE("csvCodec writes a row and reads it back") {
 	                               .StartDate("2024-01-02")
 	                               .UpdatedAt("2024-02-03");
 	original.changed_at = "2024-02-03 10:00:00";
-	original.format = catalist::MediaFormat::kTvShort;
+	original.format = "TV Short";
 	auto row = EncodeEntry(original);
 	CHECK(row ==
 	      "5,manga,\"R, \"\"t\"\"\",English,on-hold,4,3,9,1,2,1,2024-01-02,,2024-02-03,"
-	      "2024-02-03 10:00:00,6,tv-short");
+	      "2024-02-03 10:00:00,6,TV Short");
 	auto copy = DecodeEntry(SplitFields(row));
 	REQUIRE(copy.has_value());
 	CHECK(*copy == original);

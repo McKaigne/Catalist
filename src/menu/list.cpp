@@ -26,10 +26,8 @@ constexpr SortChoice kSorts[] = {
     {SortKey::kProgress, "Progress"},    {SortKey::kStartDate, "Start Date"},
 };
 
-constexpr MediaFormat kFormats[] = {
-    MediaFormat::kTv,      MediaFormat::kTvShort, MediaFormat::kTvSpecial, MediaFormat::kMovie,
-    MediaFormat::kSpecial, MediaFormat::kOva,     MediaFormat::kOna,       MediaFormat::kMusic,
-};
+constexpr const char* kFormats[] = {"TV",      "TV Short", "TV Special", "Movie",
+                                    "Special", "OVA",      "ONA",        "Music"};
 
 struct ListView {
 	MediaType type = MediaType::kAnime;
@@ -37,7 +35,7 @@ struct ListView {
 	std::optional<WatchStatus> status;
 	// 0 is no score.
 	std::optional<int> score;
-	std::optional<MediaFormat> format;
+	std::optional<std::string> format;
 	SortKey sort = SortKey::kUpdated;
 	bool reversed = false;
 	size_t page = 0;
@@ -89,7 +87,7 @@ std::string Narrowed(const ListView& view) {
 	if (view.score)
 		AddPart(text, *view.score == 0 ? "no score" : std::format("score {}", *view.score));
 	if (view.format)
-		AddPart(text, MediaFormatLabel(*view.format));
+		AddPart(text, *view.format);
 	return text;
 }
 
@@ -104,7 +102,7 @@ void PrintRows(App& app, const ListView& view, const std::vector<Entry>& shown, 
 		                           {StatusMark(e.status), StatusColor(e.status)},
 		                           {DisplayName(e)}};
 		if (anime)
-			row.push_back({MediaFormatLabel(e.format)});
+			row.push_back({e.format.empty() ? "-" : e.format});
 		row.push_back({Stars(e.score), kOrange});
 		row.push_back({OutOf(e.progress, e.total_units), kPurple});
 		rows.push_back(row);

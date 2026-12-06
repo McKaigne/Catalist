@@ -89,29 +89,13 @@ std::string RepeatText(const Entry& item) {
 	return again ? "YES" : "NO";
 }
 
-// series_type also holds CM, PV and Unknown, which Catalist has no format for.
-MediaFormat ParseSeriesType(const std::string& text) {
-	const std::pair<const char*, MediaFormat> types[] = {
-	    {"TV", MediaFormat::kTv},           {"TV Special", MediaFormat::kTvSpecial},
-	    {"Movie", MediaFormat::kMovie},     {"Special", MediaFormat::kSpecial},
-	    {"OVA", MediaFormat::kOva},         {"ONA", MediaFormat::kOna},
-	    {"Music", MediaFormat::kMusic}};
-	for (const auto& [name, format] : types)
-		if (text == name)
-			return format;
-	return MediaFormat::kUnknown;
-}
-
 // A format as series_type writes it.
-std::string SeriesType(MediaFormat format) {
-	switch (format) {
-		case MediaFormat::kUnknown:
-			return "Unknown";
-		case MediaFormat::kTvShort:
-			return "TV";
-		default:
-			return MediaFormatLabel(format);
-	}
+std::string SeriesType(const std::string& format) {
+	if (format.empty())
+		return "Unknown";
+	if (format == "TV Short")
+		return "TV";
+	return format;
 }
 
 struct BlockTags {
@@ -160,7 +144,9 @@ void ParseBlocks(const std::string& xml, const BlockTags& tags, std::vector<Entr
 		if (IsYes(TagText(block, tags.again)))
 			item.status = WatchStatus::kRewatching;
 		if (tags.type == MediaType::kAnime)
-			item.format = ParseSeriesType(TagText(block, "series_type"));
+			item.format = TagText(block, "series_type");
+		if (item.format == "Unknown")
+			item.format = "";
 		// MyAnimeList writes 0000-00-00 for "no date", which parses as absent.
 		item.start_date = ParseDate(TagText(block, "my_start_date"));
 		if (item.status == WatchStatus::kCompleted or item.status == WatchStatus::kRewatching)

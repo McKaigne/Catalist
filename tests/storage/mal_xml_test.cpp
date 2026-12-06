@@ -61,8 +61,7 @@ TEST_CASE("malXml reads back exactly what it wrote") {
 	        .Status(WatchStatus::kOnHold)
 	        .StartDate("2020-01-02"),
 	    MakeEntry().MalId(9).Title("Planned").Status(WatchStatus::kPlanToWatch),
-	    MakeEntry().MalId(5).Title("Loved").Status(WatchStatus::kCompleted).Format(
-	        catalist::MediaFormat::kTvSpecial),
+	    MakeEntry().MalId(5).Title("Loved").Status(WatchStatus::kCompleted).Format("TV Special"),
 	    MakeEntry().MalId(3).Title("Again").Progress(4).Status(WatchStatus::kRewatching),
 	    MakeEntry()
 	        .MalId(2)

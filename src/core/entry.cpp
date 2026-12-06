@@ -70,63 +70,6 @@ std::optional<WatchStatus> ParseStatus(const std::string& str) {
 	return std::nullopt;
 }
 
-std::string MediaFormatLabel(MediaFormat format) {
-	switch (format) {
-		case MediaFormat::kUnknown:
-			return "-";
-		case MediaFormat::kTv:
-			return "TV";
-		case MediaFormat::kTvShort:
-			return "TV Short";
-		case MediaFormat::kTvSpecial:
-			return "TV Special";
-		case MediaFormat::kMovie:
-			return "Movie";
-		case MediaFormat::kSpecial:
-			return "Special";
-		case MediaFormat::kOva:
-			return "OVA";
-		case MediaFormat::kOna:
-			return "ONA";
-		case MediaFormat::kMusic:
-			return "Music";
-	}
-	return "-";
-}
-
-std::string MediaFormatKey(MediaFormat format) {
-	switch (format) {
-		case MediaFormat::kUnknown:
-			return "";
-		case MediaFormat::kTv:
-			return "tv";
-		case MediaFormat::kTvShort:
-			return "tv-short";
-		case MediaFormat::kTvSpecial:
-			return "tv-special";
-		case MediaFormat::kMovie:
-			return "movie";
-		case MediaFormat::kSpecial:
-			return "special";
-		case MediaFormat::kOva:
-			return "ova";
-		case MediaFormat::kOna:
-			return "ona";
-		case MediaFormat::kMusic:
-			return "music";
-	}
-	return "";
-}
-
-std::optional<MediaFormat> ParseMediaFormat(const std::string& key) {
-	for (MediaFormat format : {MediaFormat::kUnknown, MediaFormat::kTv, MediaFormat::kTvShort,
-	                           MediaFormat::kTvSpecial, MediaFormat::kMovie, MediaFormat::kSpecial,
-	                           MediaFormat::kOva, MediaFormat::kOna, MediaFormat::kMusic})
-		if (MediaFormatKey(format) == key)
-			return format;
-	return std::nullopt;
-}
-
 const std::string& DisplayName(const Entry& shown) {
 	return shown.english_title.empty() ? shown.title : shown.english_title;
 }
@@ -349,7 +292,7 @@ Entry MergeImported(Entry existing, const Entry& incoming) {
 		existing.total_volumes = incoming.total_volumes;
 	if (incoming.mal_id > 0)
 		existing.mal_id = incoming.mal_id;
-	if (incoming.format != MediaFormat::kUnknown)
+	if (not incoming.format.empty())
 		existing.format = incoming.format;
 	if (existing.score == 0 and incoming.score > 0)
 		existing.score = incoming.score;

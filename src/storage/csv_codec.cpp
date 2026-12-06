@@ -100,8 +100,7 @@ std::optional<Entry> DecodeEntry(const std::vector<std::string>& fields) {
 	    fields[2].empty())
 		return std::nullopt;
 	auto status = ParseStatus(fields[4]);
-	auto format = ParseMediaFormat(fields[16]);
-	if (not status or not format)
+	if (not status)
 		return std::nullopt;
 
 	Entry row;
@@ -109,7 +108,7 @@ std::optional<Entry> DecodeEntry(const std::vector<std::string>& fields) {
 	row.title = fields[2];
 	row.english_title = fields[3];
 	row.status = *status;
-	row.format = *format;
+	row.format = fields[16];
 	row.changed_at = fields[14];
 	bool numbers = ReadNumber(fields[0], row.id) and ReadNumber(fields[5], row.score) and
 	               ReadNumber(fields[6], row.progress) and
@@ -128,7 +127,7 @@ std::string EncodeEntry(const Entry& e) {
 	                   EscapeField(e.title), EscapeField(e.english_title), StatusKey(e.status),
 	                   e.score, e.progress, e.total_units, e.volumes, e.total_volumes, e.rewatched,
 	                   FormatDate(e.start_date), FormatDate(e.finish_date),
-	                   FormatDate(e.updated_at), e.changed_at, e.mal_id, MediaFormatKey(e.format));
+	                   FormatDate(e.updated_at), e.changed_at, e.mal_id, EscapeField(e.format));
 }
 
 }  // namespace catalist

@@ -23,7 +23,7 @@ void PrintCard(App& app, const Entry& e) {
 	if (not e.english_title.empty())
 		CardRow(app, "Romaji", e.title);
 	if (anime)
-		CardRow(app, "Format", MediaFormatLabel(e.format));
+		CardRow(app, "Format", e.format.empty() ? "-" : e.format);
 	CardRow(app, "Status",
 	        Paint(std::format("{} {}", StatusMark(e.status), StatusLabel(e.status, e.type)),
 	              StatusColor(e.status), app.color));

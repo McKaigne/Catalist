@@ -16,19 +16,6 @@ enum class MediaType { kAnime, kManga };
 
 enum class WatchStatus { kWatching, kCompleted, kOnHold, kDropped, kPlanToWatch, kRewatching };
 
-// How an anime was released. MyAnimeList XML gives it; it gives none for manga.
-enum class MediaFormat {
-	kUnknown,
-	kTv,
-	kTvShort,
-	kTvSpecial,
-	kMovie,
-	kSpecial,
-	kOva,
-	kOna,
-	kMusic
-};
-
 struct Entry {
 	int id = 0;
 	int mal_id = 0;
@@ -42,7 +29,9 @@ struct Entry {
 	int volumes = 0;
 	int total_volumes = 0;
 	int rewatched = 0;
-	MediaFormat format = MediaFormat::kUnknown;
+	// How an anime was released, as MyAnimeList writes it ("TV", "Movie",
+	// "OVA"...); empty when it is not known, and for manga.
+	std::string format;
 	std::optional<IsoDate> start_date;
 	std::optional<IsoDate> finish_date;
 	std::optional<IsoDate> updated_at;
@@ -61,15 +50,6 @@ std::string StatusKey(WatchStatus status);
 // MyAnimeList writes it, as a word or as its number (1 Watching,
 // 2 Completed, 3 On Hold, 4 Dropped, 5 or 6 Plan to Watch).
 std::optional<WatchStatus> ParseStatus(const std::string& str);
-
-// How a format is written on screen; "-" when it is not known.
-std::string MediaFormatLabel(MediaFormat format);
-
-// How a format is written in the CSV file; empty when it is not known.
-std::string MediaFormatKey(MediaFormat format);
-
-// The format a CSV key names. Only the keys MediaFormatKey writes count.
-std::optional<MediaFormat> ParseMediaFormat(const std::string& key);
 
 // "Anime" or "Manga", as a heading says it.
 std::string TypeToString(MediaType type);

@@ -56,7 +56,7 @@ std::vector<Entry> Shown(const App& app, const ListView& view) {
 			shown.push_back(each);
 	SortEntries(shown, view.sort);
 	if (view.reversed)
-		std::ranges::reverse(shown);
+		std::reverse(shown.begin(), shown.end());
 	return shown;
 }
 
@@ -68,18 +68,24 @@ std::string SortLabel(SortKey key) {
 	return "";
 }
 
+// Adds part to text, after a comma when text is not empty.
+void AddPart(std::string& text, const std::string& part) {
+	if (not text.empty())
+		text += ", ";
+	text += part;
+}
+
 // What the list is narrowed to, and how it is sorted.
 std::string Narrowed(const ListView& view) {
 	std::string text;
-	auto add = [&text](const std::string& part) { text += (text.empty() ? "" : ", ") + part; };
 	if (not view.search.empty())
-		add(std::format("'{}'", view.search));
+		AddPart(text, std::format("'{}'", view.search));
 	if (view.status)
-		add(StatusLabel(*view.status, view.type));
+		AddPart(text, StatusLabel(*view.status, view.type));
 	if (view.score)
-		add(*view.score == 0 ? "no score" : std::format("score {}", *view.score));
+		AddPart(text, *view.score == 0 ? "no score" : std::format("score {}", *view.score));
 	if (view.format)
-		add(MediaFormatLabel(*view.format));
+		AddPart(text, MediaFormatLabel(*view.format));
 	return text;
 }
 
@@ -113,51 +119,55 @@ constexpr const char* kListOptions[] = {
     "Add",          "Stats",  "Next Page", "Previous Page",
 };
 
+// A menu number, in purple.
+std::string MenuNumber(const App& app, int n) {
+	return output::Paint(std::to_string(n), output::kPurple, app.color);
+}
+
 // Two columns: 1 to 5, and 6 to 9 then 0 Back.
 void PrintListMenu(App& app) {
 	constexpr int kRows = 5;
 	constexpr int kLabelWidth = 19;
-	auto number = [&app](int n) {
-		return output::Paint(std::to_string(n), output::kPurple, app.color);
-	};
 	app.out << "\n";
 	for (int row = 1; row <= kRows; ++row) {
 		int right = row < kRows ? row + kRows : 0;
-		app.out << std::format("  {}  {:<{}}  {}  {}\n", number(row), kListOptions[row - 1],
-		                       kLabelWidth, number(right),
+		app.out << std::format("  {}  {:<{}}  {}  {}\n", MenuNumber(app, row), kListOptions[row - 1],
+		                       kLabelWidth, MenuNumber(app, right),
 		                       right == 0 ? "Back" : kListOptions[right - 1]);
 	}
 	app.out << "\n";
 }
 
+// One row of the stats, its label in a column 22 wide.
+void StatsRow(App& app, const std::string& label, const std::string& value) {
+	constexpr int kLabelWidth = 22;
+	CardRow(app, label, value, kLabelWidth);
+}
+
 // A list's counts by status, mean score, totals and days spent.
 void PrintStats(App& app, MediaType type) {
-	constexpr int kLabelWidth = 22;
 	constexpr int kBarWidth = 20;
 	const auto& list = app.db.GetEntries(type);
 	bool anime = type == MediaType::kAnime;
 	double mean = AverageScore(list);
 	int count = static_cast<int>(list.size());
-	auto row = [&app](const std::string& label, const std::string& value) {
-		CardRow(app, label, value, kLabelWidth);
-	};
-	row("Titles", std::to_string(count));
+	StatsRow(app, "Titles", std::to_string(count));
 	for (WatchStatus status :
 	     {WatchStatus::kWatching, WatchStatus::kCompleted, WatchStatus::kOnHold,
 	      WatchStatus::kDropped, WatchStatus::kPlanToWatch, WatchStatus::kRewatching}) {
 		int some = static_cast<int>(CountByStatus(list, status));
-		row(std::format("{} {}", StatusMark(status), StatusLabel(status, type)),
+		StatsRow(app, std::format("{} {}", StatusMark(status), StatusLabel(status, type)),
 		    std::format("{:<7}{}", some, output::Bar(some, count, kBarWidth, app.color)));
 	}
-	row("Mean score",
+	StatsRow(app, "Mean score",
 	    mean > 0.0 ? std::format("{:.2f}  {}", mean,
 	                             output::Paint(output::Stars(mean), output::kOrange, app.color))
 	               : "-");
-	row(anime ? "Episodes" : "Chapters", std::to_string(TotalProgress(list)));
+	StatsRow(app, anime ? "Episodes" : "Chapters", std::to_string(TotalProgress(list)));
 	if (not anime)
-		row("Volumes", std::to_string(TotalVolumes(list)));
-	row(anime ? "Rewatched" : "Reread", std::to_string(TotalRewatched(list)));
-	row("Days spent", std::format("{:.1f}", DaysSpent(list)));
+		StatsRow(app, "Volumes", std::to_string(TotalVolumes(list)));
+	StatsRow(app, anime ? "Rewatched" : "Reread", std::to_string(TotalRewatched(list)));
+	StatsRow(app, "Days spent", std::format("{:.1f}", DaysSpent(list)));
 }
 
 // Asks for a score to show only, 0 for unscored titles.

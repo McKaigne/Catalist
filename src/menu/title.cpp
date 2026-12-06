@@ -8,9 +8,13 @@ namespace catalist {
 
 namespace {
 
+// An id as the card shows it: "-" for none.
+std::string IdText(int id) {
+	return id > 0 ? std::to_string(id) : "-";
+}
+
 // A title's card: status, score, progress, dates and the rest.
 void PrintCard(App& app, const Entry& e) {
-	auto id_text = [](int id) { return id > 0 ? std::to_string(id) : std::string("-"); };
 	bool anime = e.type == MediaType::kAnime;
 
 	if (not e.english_title.empty())
@@ -36,7 +40,7 @@ void PrintCard(App& app, const Entry& e) {
 	CardRow(app, "Started", output::DateText(e.start_date));
 	CardRow(app, "Finished", output::DateText(e.finish_date));
 	CardRow(app, "Updated", output::DateText(e.updated_at));
-	CardRow(app, "MyAnimeList", id_text(e.mal_id));
+	CardRow(app, "MyAnimeList", IdText(e.mal_id));
 }
 
 // Counts one more episode or chapter, unless the title is at its total.

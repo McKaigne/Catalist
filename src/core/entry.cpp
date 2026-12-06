@@ -367,9 +367,14 @@ Entry MergeImported(Entry existing, const Entry& incoming) {
 Entry TakeImported(Entry existing, const Entry& incoming) {
 	existing = MergeImported(existing, incoming);
 	existing.status = incoming.status;
-	for (int Entry::* count : {&Entry::score, &Entry::progress, &Entry::volumes, &Entry::rewatched})
-		if (incoming.*count > 0)
-			existing.*count = incoming.*count;
+	if (incoming.score > 0)
+		existing.score = incoming.score;
+	if (incoming.progress > 0)
+		existing.progress = incoming.progress;
+	if (incoming.volumes > 0)
+		existing.volumes = incoming.volumes;
+	if (incoming.rewatched > 0)
+		existing.rewatched = incoming.rewatched;
 	if (incoming.start_date)
 		existing.start_date = incoming.start_date;
 	if (incoming.finish_date)

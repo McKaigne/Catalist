@@ -10,6 +10,12 @@ namespace catalist {
 
 namespace {
 
+// A count in bold, then its label.
+std::string Total(const App& app, size_t count, const char* label) {
+	return std::format("{} {}", output::Paint(std::to_string(count), output::kBold, app.color),
+	                   label);
+}
+
 // The home screen: the logo, how many titles each list has and how many are
 // in progress.
 void DrawHome(App& app) {
@@ -21,12 +27,8 @@ void DrawHome(App& app) {
 	for (const auto* list : {&anime, &manga})
 		open += CountByStatus(*list, WatchStatus::kWatching) +
 		        CountByStatus(*list, WatchStatus::kRewatching);
-	auto total = [&app](size_t count, const char* label) {
-		return std::format("{} {}", output::Paint(std::to_string(count), output::kBold, app.color),
-		                   label);
-	};
-	app.out << std::format("  {}    {}    {}\n", total(anime.size(), "anime"),
-	                       total(manga.size(), "manga"), total(open, "in progress"))
+	app.out << std::format("  {}    {}    {}\n", Total(app, anime.size(), "anime"),
+	                       Total(app, manga.size(), "manga"), Total(app, open, "in progress"))
 	        << output::Rule(std::min(app.columns, 80), app.color) << "\n\n";
 	if (anime.empty() and manga.empty())
 		Note(app,

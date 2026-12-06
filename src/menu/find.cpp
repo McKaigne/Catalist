@@ -1,19 +1,26 @@
 #include "menu/find.hpp"
 
-#include <algorithm>
-
 #include "core/text.hpp"
 
 namespace catalist {
 
+namespace {
+
+// Whether name, folded, holds every one of words.
+bool HoldsAll(const std::string& name, const std::vector<std::string>& words) {
+	std::string folded = utf8::Folded(name);
+	for (const auto& word : words)
+		if (not folded.contains(word))
+			return false;
+	return true;
+}
+
+}  // namespace
+
 bool TitleHolds(const Entry& shown, const std::string& text) {
-	auto words = utf8::Words(text);
-	auto holds = [&words](const std::string& name) {
-		std::string folded = utf8::Folded(name);
-		return std::ranges::all_of(words,
-		                           [&folded](const auto& word) { return folded.contains(word); });
-	};
-	return holds(shown.title) or (not shown.english_title.empty() and holds(shown.english_title));
+	std::vector<std::string> words = utf8::Words(text);
+	return HoldsAll(shown.title, words) or
+	       (not shown.english_title.empty() and HoldsAll(shown.english_title, words));
 }
 
 }  // namespace catalist

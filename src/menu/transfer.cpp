@@ -22,6 +22,21 @@ struct Clash {
 	std::string file;
 };
 
+// Adds a clash when both counts are set (not 0) and differ, shown as
+// yours_text and file_text.
+void AddCountClash(std::vector<Clash>& clashes, const std::string& field, int yours, int in_file,
+                   const std::string& yours_text, const std::string& file_text) {
+	if (yours != 0 and in_file != 0 and yours != in_file)
+		clashes.push_back({field, yours_text, file_text});
+}
+
+// Adds a clash when both dates are set and differ.
+void AddDateClash(std::vector<Clash>& clashes, const std::string& field,
+                  const std::optional<IsoDate>& yours, const std::optional<IsoDate>& in_file) {
+	if (yours and in_file and yours != in_file)
+		clashes.push_back({field, FormatDate(yours), FormatDate(in_file)});
+}
+
 // Where both hold a value and the values differ. A value only one of them has
 // is no clash: an import fills in what is empty.
 std::vector<Clash> ClashesOf(const Entry& mine, const Entry& file) {
@@ -29,23 +44,16 @@ std::vector<Clash> ClashesOf(const Entry& mine, const Entry& file) {
 	int total = file.total_units > 0 ? file.total_units : mine.total_units;
 	if (mine.status != file.status)
 		clashes.push_back({"status", StatusKey(mine.status), StatusKey(file.status)});
-	auto count = [&](const char* field, int Entry::* value, bool out_of_total = false) {
-		if (mine.*value == 0 or file.*value == 0 or mine.*value == file.*value)
-			return;
-		clashes.push_back({field,
-		                   out_of_total ? OutOf(mine.*value, total) : std::to_string(mine.*value),
-		                   out_of_total ? OutOf(file.*value, total) : std::to_string(file.*value)});
-	};
-	auto date = [&](const char* field, std::optional<IsoDate> Entry::* value) {
-		if (mine.*value and file.*value and mine.*value != file.*value)
-			clashes.push_back({field, FormatDate(mine.*value), FormatDate(file.*value)});
-	};
-	count("score", &Entry::score);
-	count("progress", &Entry::progress, true);
-	count("volumes", &Entry::volumes);
-	count("rewatched", &Entry::rewatched);
-	date("started", &Entry::start_date);
-	date("finished", &Entry::finish_date);
+	AddCountClash(clashes, "score", mine.score, file.score, std::to_string(mine.score),
+	              std::to_string(file.score));
+	AddCountClash(clashes, "progress", mine.progress, file.progress, OutOf(mine.progress, total),
+	              OutOf(file.progress, total));
+	AddCountClash(clashes, "volumes", mine.volumes, file.volumes, std::to_string(mine.volumes),
+	              std::to_string(file.volumes));
+	AddCountClash(clashes, "rewatched", mine.rewatched, file.rewatched,
+	              std::to_string(mine.rewatched), std::to_string(file.rewatched));
+	AddDateClash(clashes, "started", mine.start_date, file.start_date);
+	AddDateClash(clashes, "finished", mine.finish_date, file.finish_date);
 	return clashes;
 }
 
@@ -116,16 +124,18 @@ std::string ExampleFile(MediaType type) {
 	return std::format("{}list.xml", TypeKey(type));
 }
 
+// text in gray.
+std::string Gray(const App& app, const std::string& text) {
+	return output::Paint(text, output::kGray, app.color);
+}
+
 // How a typed path is read, with examples that would all work here.
 void ShowPathHelp(App& app, MediaType type) {
 	std::error_code ignored;
 	std::string name = ExampleFile(type);
-	auto gray = [&app](const std::string& text) {
-		return output::Paint(text, output::kGray, app.color);
-	};
 	app.out << std::format("  A name alone means this folder: {}\n",
-	                       gray(std::filesystem::current_path(ignored).string()))
-	        << std::format("  ~ means your home folder: {}\n\n", gray(ExpandHome("~")))
+	                       Gray(app, std::filesystem::current_path(ignored).string()))
+	        << std::format("  ~ means your home folder: {}\n\n", Gray(app, ExpandHome("~")))
 	        << "  For example:\n";
 	for (const auto& path : {name, "~/Downloads/" + name, ExpandHome("~/Downloads/" + name)})
 		app.out << "    " << output::Paint(path, output::kPurple, app.color) << "\n";
@@ -162,8 +172,15 @@ bool ImportFile(App& app, MediaType type, const std::string& heading) {
 		Fail(app, std::format("{} is compressed; unpack it first with gunzip", path));
 		return true;
 	}
-	auto titles = mal_xml::Parse(*content);
-	auto others = std::erase_if(titles, [type](const Entry& e) { return e.type != type; });
+	// The titles of this type; the file may hold the other type instead.
+	std::vector<Entry> titles;
+	size_t others = 0;
+	for (const auto& title : mal_xml::Parse(*content)) {
+		if (title.type == type)
+			titles.push_back(title);
+		else
+			++others;
+	}
 	if (titles.empty()) {
 		MediaType other = type == MediaType::kAnime ? MediaType::kManga : MediaType::kAnime;
 		Fail(app, others > 0 ? std::format("{} holds {}, not {}; choose Import {} XML for it", path,

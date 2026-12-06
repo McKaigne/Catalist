@@ -1,7 +1,7 @@
 #ifndef CATALIST_TESTS_SUPPORT_SHOW_HPP_
 #define CATALIST_TESTS_SUPPORT_SHOW_HPP_
 
-// What the >>> examples in the headers need: Show writes a value the way the
+// What the example tests need: Show writes a value the way the
 // examples print it, and Terminal is an App whose typing is given and whose
 // screen is kept. tests/examples checks every example with EXAMPLE.
 

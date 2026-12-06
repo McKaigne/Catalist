@@ -4,11 +4,14 @@
 #include <iostream>
 
 #include "menu/find.hpp"
+#include "support/everything.hpp"
 #include "support/show.hpp"
 
-// Every >>> example in src/menu/find.hpp, run.
+// Examples of the functions in src/menu/find.hpp.
 // The examples set only the fields they need.
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+#pragma GCC diagnostic ignored "-Wunused-variable"
+#pragma GCC diagnostic ignored "-Wunused-but-set-variable"
 
 TEST_CASE_FIXTURE(catalist::test::InTempDir, "TitleHolds examples") {
 	using namespace catalist;

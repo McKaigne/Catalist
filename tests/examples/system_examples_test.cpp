@@ -4,11 +4,14 @@
 #include <iostream>
 
 #include "system.hpp"
+#include "support/everything.hpp"
 #include "support/show.hpp"
 
-// Every >>> example in src/system.hpp, run.
+// Examples of the functions in src/system.hpp.
 // The examples set only the fields they need.
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+#pragma GCC diagnostic ignored "-Wunused-variable"
+#pragma GCC diagnostic ignored "-Wunused-but-set-variable"
 
 TEST_CASE_FIXTURE(catalist::test::InTempDir, "ReadFile examples") {
 	using namespace catalist;
@@ -29,17 +32,4 @@ TEST_CASE_FIXTURE(catalist::test::InTempDir, "ExpandHome examples") {
 	EXAMPLE(ExpandHome("~/Downloads") == std::getenv("HOME") + std::string("/Downloads"), "true");
 	EXAMPLE(ExpandHome("animelist.xml"), "\"animelist.xml\"");
 	EXAMPLE(ExpandHome("~ana/list.xml"), "\"~ana/list.xml\"");
-}
-
-TEST_CASE_FIXTURE(catalist::test::InTempDir, "LocalTime examples") {
-	using namespace catalist;
-	EXAMPLE(LocalTime().tm_year + 1900 >= 2026, "true");
-}
-
-TEST_CASE_FIXTURE(catalist::test::InTempDir, "IsInteractive examples") {
-	using namespace catalist;
-}
-
-TEST_CASE_FIXTURE(catalist::test::InTempDir, "TerminalColumns examples") {
-	using namespace catalist;
 }

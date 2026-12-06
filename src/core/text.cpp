@@ -42,8 +42,10 @@ struct Range {
 
 // Whether point is in one of the ranges.
 bool InRanges(std::uint32_t point, const Range* ranges, size_t count) {
-	return std::any_of(ranges, ranges + count,
-	                   [point](const Range& r) { return point >= r.first and point <= r.last; });
+	for (size_t i = 0; i < count; ++i)
+		if (point >= ranges[i].first and point <= ranges[i].last)
+			return true;
+	return false;
 }
 
 // Marks drawn over the glyph before them, and characters that are not drawn:
@@ -79,6 +81,13 @@ int GlyphWidth(const std::string& glyph) {
 	if (InRanges(point, kZeroWidth, std::size(kZeroWidth)))
 		return 0;
 	return InRanges(point, kDoubleWidth, std::size(kDoubleWidth)) ? 2 : 1;
+}
+
+// Ends folded with one space between words: none at the start, and never
+// two in a row.
+void AddGap(std::string& folded) {
+	if (not folded.empty() and folded.back() != ' ')
+		folded += ' ';
 }
 
 }  // namespace
@@ -129,21 +138,17 @@ std::string Lowercase(std::string text) {
 
 std::string Folded(const std::string& text) {
 	std::string folded;
-	auto gap = [&folded] {
-		if (not folded.empty() and folded.back() != ' ')
-			folded += ' ';
-	};
 	for (const auto& glyph : SplitGlyphs(text)) {
 		std::uint32_t point = CodePoint(glyph);
 		if (point == '\'' or point == '`' or point == 0x2018 or point == 0x2019)
 			continue;
 		// Some sites write the x of HUNTER x HUNTER as a multiplication sign.
 		if (point == 0xD7) {
-			gap();
+			AddGap(folded);
 			folded += "x ";
 		} else if ((point < 0x80 and not std::isalnum(static_cast<unsigned char>(point))) or
 		           InRanges(point, kPunctuation, std::size(kPunctuation))) {
-			gap();
+			AddGap(folded);
 		} else {
 			folded += Lowercase(glyph);
 		}
@@ -170,11 +175,11 @@ std::vector<std::string> Words(const std::string& text) {
 namespace catalist {
 
 std::optional<int> ParseNumber(std::string_view text, size_t most) {
-	bool digits =
-	    not text.empty() and text.size() <= most and
-	    std::all_of(text.begin(), text.end(), [](char c) { return c >= '0' and c <= '9'; });
-	if (not digits)
+	if (text.empty() or text.size() > most)
 		return std::nullopt;
+	for (char c : text)
+		if (c < '0' or c > '9')
+			return std::nullopt;
 	int number = 0;
 	std::from_chars(text.data(), text.data() + text.size(), number);
 	return number;

@@ -1,20 +1,12 @@
 #include "core/lists.hpp"
 
-#include <algorithm>
+#include <utility>
 
 #include "core/text.hpp"
 
 namespace catalist {
 
 namespace {
-
-// One count added up over the list.
-int SumOf(const std::vector<Entry>& list, int Entry::* count) {
-	int total = 0;
-	for (const auto& e : list)
-		total += e.*count;
-	return total;
-}
 
 // When the title last changed, for sorting: its save stamp, or else the day.
 std::string LastChange(const Entry& e) {
@@ -59,21 +51,43 @@ int Compare(const Entry& a, const Entry& b, SortKey key) {
 	return 0;
 }
 
+// Whether a goes before b: by the key, then by name ignoring case and
+// punctuation (name_a and name_b), then by the name as written.
+bool GoesBefore(const Entry& a, const std::string& name_a, const Entry& b,
+                const std::string& name_b, SortKey key) {
+	int order = Compare(a, b, key);
+	if (order != 0)
+		return order < 0;
+	if (name_a != name_b)
+		return name_a < name_b;
+	return DisplayName(a) < DisplayName(b);
+}
+
 }  // namespace
 
 void SortEntries(std::vector<Entry>& entries, SortKey key) {
-	std::stable_sort(entries.begin(), entries.end(), [key](const Entry& a, const Entry& b) {
-		if (int order = Compare(a, b, key); order != 0)
-			return order < 0;
-		std::string name_a = utf8::Folded(DisplayName(a));
-		std::string name_b = utf8::Folded(DisplayName(b));
-		return name_a != name_b ? name_a < name_b : DisplayName(a) < DisplayName(b);
-	});
+	// Each name folded once, kept beside its title as they move.
+	std::vector<std::string> names;
+	for (const auto& e : entries)
+		names.push_back(utf8::Folded(DisplayName(e)));
+	// Insertion sort: each title moves left past the ones it goes before.
+	// Titles that tie keep the order they had.
+	for (size_t i = 1; i < entries.size(); ++i) {
+		size_t j = i;
+		while (j > 0 and GoesBefore(entries[j], names[j], entries[j - 1], names[j - 1], key)) {
+			std::swap(entries[j], entries[j - 1]);
+			std::swap(names[j], names[j - 1]);
+			--j;
+		}
+	}
 }
 
 size_t CountByStatus(const std::vector<Entry>& list, WatchStatus status) {
-	return static_cast<size_t>(std::count_if(
-	    list.begin(), list.end(), [status](const Entry& e) { return e.status == status; }));
+	size_t count = 0;
+	for (const auto& e : list)
+		if (e.status == status)
+			++count;
+	return count;
 }
 
 double AverageScore(const std::vector<Entry>& list) {
@@ -89,15 +103,24 @@ double AverageScore(const std::vector<Entry>& list) {
 }
 
 int TotalProgress(const std::vector<Entry>& list) {
-	return SumOf(list, &Entry::progress);
+	int total = 0;
+	for (const auto& e : list)
+		total += e.progress;
+	return total;
 }
 
 int TotalVolumes(const std::vector<Entry>& list) {
-	return SumOf(list, &Entry::volumes);
+	int total = 0;
+	for (const auto& e : list)
+		total += e.volumes;
+	return total;
 }
 
 int TotalRewatched(const std::vector<Entry>& list) {
-	return SumOf(list, &Entry::rewatched);
+	int total = 0;
+	for (const auto& e : list)
+		total += e.rewatched;
+	return total;
 }
 
 double DaysSpent(const std::vector<Entry>& list) {

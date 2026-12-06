@@ -69,8 +69,7 @@ void PrintClashes(App& app, const Entry& mine, const std::vector<Clash>& clashes
 		width = std::max(width, each.yours.size());
 		field_width = std::max(field_width, each.field.size() + 1);
 	}
-	std::cout << std::format("{} ({})\n",
-	                         output::Paint(DisplayName(mine), output::kBold, app.color),
+	std::cout << std::format("{} ({})\n", Paint(DisplayName(mine), kBold, app.color),
 	                         TypeKey(mine.type));
 	for (const auto& each : clashes)
 		std::cout << std::format("  {:<{}} yours {:<{}}   file {}\n", each.field, field_width,
@@ -87,13 +86,12 @@ char AskClash(App& app) {
 	                          {'r', "Keep Rest"},
 	                          {'t', "File Rest"},
 	                          {'q', "Quit"}})
-		keys += std::format("{} {}  ",
-		                    output::Paint(std::string(1, key), output::kPurple, app.color), label);
+		keys += std::format("{} {}  ", Paint(std::string(1, key), kPurple, app.color), label);
 	while (true) {
 		auto answer = ReadLine(keys.substr(0, keys.size() - 2) + ": ");
 		if (not answer)
 			return 'q';
-		std::string word = utf8::Lowercase(*answer);
+		std::string word = Lowercase(*answer);
 		if (word.size() == 1 and std::string_view("kfrtq").contains(word[0]))
 			return word[0];
 	}
@@ -166,7 +164,7 @@ std::string ExampleFile(MediaType type) {
 
 // text in gray.
 std::string Gray(const App& app, const std::string& text) {
-	return output::Paint(text, output::kGray, app.color);
+	return Paint(text, kGray, app.color);
 }
 
 // How a typed path is read, with examples that would all work here.
@@ -178,7 +176,7 @@ void ShowPathHelp(App& app, MediaType type) {
 	          << std::format("  ~ means your home folder: {}\n\n", Gray(app, ExpandHome("~")))
 	          << "  For example:\n";
 	for (const auto& path : {name, "~/Downloads/" + name, ExpandHome("~/Downloads/" + name)})
-		std::cout << "    " << output::Paint(path, output::kPurple, app.color) << "\n";
+		std::cout << "    " << Paint(path, kPurple, app.color) << "\n";
 	std::cout << "\n";
 }
 
@@ -214,7 +212,7 @@ bool ImportFile(App& app, MediaType type, const std::string& heading) {
 	// The titles of this type; the file may hold the other type instead.
 	std::vector<Entry> titles;
 	size_t others = 0;
-	for (const auto& title : mal_xml::Parse(*content)) {
+	for (const auto& title : ParseMalXml(*content)) {
 		if (title.type == type)
 			titles.push_back(title);
 		else
@@ -275,7 +273,7 @@ bool ExportList(App& app, MediaType type, const std::string& heading) {
 		Note(app, "Nothing was saved.");
 		return true;
 	}
-	auto written = mal_xml::Write(app.db.GetEntries(type), type);
+	auto written = WriteMalXml(app.db.GetEntries(type), type);
 	if (not WriteFile(path, written.xml)) {
 		Fail(app, std::format("could not write {}", path));
 		return true;

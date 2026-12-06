@@ -22,23 +22,23 @@ enum class SortKey { kUpdated, kTitle, kStatus, kScore, kProgress, kStartDate };
 void SortEntries(std::vector<Entry>& entries, SortKey key);
 
 // How many titles have the status.
-[[nodiscard]] size_t CountByStatus(const std::vector<Entry>& list, WatchStatus status);
+size_t CountByStatus(const std::vector<Entry>& list, WatchStatus status);
 
 // The mean of the scores given, leaving out titles with none; 0 if none
 // has one.
-[[nodiscard]] double AverageScore(const std::vector<Entry>& list);
+double AverageScore(const std::vector<Entry>& list);
 
 // Episodes or chapters, all told.
-[[nodiscard]] int TotalProgress(const std::vector<Entry>& list);
+int TotalProgress(const std::vector<Entry>& list);
 
 // Volumes read, all told.
-[[nodiscard]] int TotalVolumes(const std::vector<Entry>& list);
+int TotalVolumes(const std::vector<Entry>& list);
 
 // Rewatches or rereads, all told.
-[[nodiscard]] int TotalRewatched(const std::vector<Entry>& list);
+int TotalRewatched(const std::vector<Entry>& list);
 
 // Days spent on the list, counting 24 minutes an episode and 5 a chapter.
-[[nodiscard]] double DaysSpent(const std::vector<Entry>& list);
+double DaysSpent(const std::vector<Entry>& list);
 
 }  // namespace catalist
 

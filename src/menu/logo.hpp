@@ -4,10 +4,10 @@
 #ifndef CATALIST_MENU_LOGO_HPP_
 #define CATALIST_MENU_LOGO_HPP_
 
-namespace catalist::logo {
+namespace catalist {
 
-inline constexpr int kBigWidth = 106;
-inline constexpr const char* kBig = R"LOGO(
+inline constexpr int kBigLogoWidth = 106;
+inline constexpr const char* kBigLogo = R"LOGO(
       ___           ___           ___           ___           ___                   ___           ___
      /\  \         /\  \         /\  \         /\  \         /\__\      ___        /\  \         /\  \
     /::\  \       /::\  \        \:\  \       /::\  \       /:/  /     /\  \      /::\  \        \:\  \
@@ -21,8 +21,8 @@ inline constexpr const char* kBig = R"LOGO(
      \/__/         \/__/                       \/__/         \/__/                 \/__/
 )LOGO";
 
-inline constexpr int kMiniWidth = 80;
-inline constexpr const char* kMini = R"LOGO(
+inline constexpr int kMiniLogoWidth = 80;
+inline constexpr const char* kMiniLogo = R"LOGO(
     ___       ___       ___       ___       ___       ___       ___       ___
    /\  \     /\  \     /\  \     /\  \     /\__\     /\  \     /\  \     /\  \
   /::\  \   /::\  \    \:\  \   /::\  \   /:/  /    _\:\  \   /::\  \    \:\  \
@@ -32,6 +32,6 @@ inline constexpr const char* kMini = R"LOGO(
    \/__/     \/__/               \/__/     \/__/     \/__/     \/__/
 )LOGO";
 
-}  // namespace catalist::logo
+}  // namespace catalist
 
 #endif  // CATALIST_MENU_LOGO_HPP_

@@ -42,29 +42,29 @@ void DrawLogo(App& app);
 void DrawHeading(App& app, const std::string& heading);
 
 // A menu line: its number in purple, then the label.
-[[nodiscard]] std::string Option(App& app, int number, const std::string& label);
+std::string Option(App& app, int number, const std::string& label);
 
 // A label in a dim column `width` wide, then the value.
 void CardRow(App& app, const std::string& label, const std::string& value, int width = 14);
 
 // The color a status is painted.
-[[nodiscard]] const char* StatusColor(WatchStatus status);
+const char* StatusColor(WatchStatus status);
 
 // [W] Watching, [C] Completed, [H] On Hold, [D] Dropped, [P] Planned and
 // [R] Rewatching.
-[[nodiscard]] std::string StatusMark(WatchStatus status);
+std::string StatusMark(WatchStatus status);
 
 // What progress counts in: episodes or chapters, one or more.
-[[nodiscard]] std::string UnitName(MediaType type, int count = 2);
+std::string UnitName(MediaType type, int count = 2);
 
 // done/total, with ? for no total.
-[[nodiscard]] std::string OutOf(int done, int total);
+std::string OutOf(int done, int total);
 
 // Asks for one of the first `count` statuses, numbered from 1 in the order
 // Plan to Watch, Watching, Completed, On Hold, Dropped, Rewatching. Nothing
 // when the user goes back.
-[[nodiscard]] std::optional<WatchStatus> AskStatus(App& app, const std::string& heading, int count,
-                                                   MediaType type);
+std::optional<WatchStatus> AskStatus(App& app, const std::string& heading, int count,
+                                     MediaType type);
 
 // Saves the changed title and prints what changed.
 void ChangeTitle(App& app, const Entry& before, const Entry& after);

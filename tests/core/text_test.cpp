@@ -4,17 +4,18 @@
 
 #include <string>
 
-namespace utf8 = catalist::utf8;
+using catalist::Folded;
+using catalist::Words;
 
 TEST_CASE("utf8 folded ignores case and punctuation") {
-	CHECK(utf8::Folded("Frieren: Beyond Journey's End") == "frieren beyond journeys end");
-	CHECK(utf8::Folded("  Re:ZERO -Starting Life-  ") == "re zero starting life");
-	CHECK(utf8::Folded("Journey\u2019s \u2014 End") == "journeys end");
-	CHECK(utf8::Folded("HUNTER×HUNTER") == "hunter x hunter");
-	CHECK(utf8::Folded("葬送のフリーレン") == "葬送のフリーレン");
-	CHECK(utf8::Folded("!?-").empty());
-	CHECK(utf8::Words("Odd, Taxi") == std::vector<std::string>{"odd", "taxi"});
-	CHECK(utf8::Words("--").empty());
+	CHECK(Folded("Frieren: Beyond Journey's End") == "frieren beyond journeys end");
+	CHECK(Folded("  Re:ZERO -Starting Life-  ") == "re zero starting life");
+	CHECK(Folded("Journey\u2019s \u2014 End") == "journeys end");
+	CHECK(Folded("HUNTER×HUNTER") == "hunter x hunter");
+	CHECK(Folded("葬送のフリーレン") == "葬送のフリーレン");
+	CHECK(Folded("!?-").empty());
+	CHECK(Words("Odd, Taxi") == std::vector<std::string>{"odd", "taxi"});
+	CHECK(Words("--").empty());
 }
 
 TEST_CASE("parse number takes only digits, up to a limit") {

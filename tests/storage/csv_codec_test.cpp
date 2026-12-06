@@ -7,10 +7,12 @@
 
 #include "support/test_support.hpp"
 
+using catalist::DecodeEntry;
+using catalist::EncodeEntry;
 using catalist::MediaType;
+using catalist::SplitFields;
 using catalist::WatchStatus;
 using catalist::test::MakeEntry;
-namespace csv_codec = catalist::csv_codec;
 
 TEST_CASE("csvCodec writes a row and reads it back") {
 	catalist::Entry original = MakeEntry()
@@ -30,22 +32,22 @@ TEST_CASE("csvCodec writes a row and reads it back") {
 	                               .UpdatedAt("2024-02-03");
 	original.changed_at = "2024-02-03 10:00:00";
 	original.format = catalist::MediaFormat::kTvShort;
-	auto row = csv_codec::EncodeEntry(original);
+	auto row = EncodeEntry(original);
 	CHECK(row ==
 	      "5,manga,\"R, \"\"t\"\"\",English,on-hold,4,3,9,1,2,1,2024-01-02,,2024-02-03,"
 	      "2024-02-03 10:00:00,6,tv-short");
-	auto copy = csv_codec::DecodeEntry(csv_codec::SplitFields(row));
+	auto copy = DecodeEntry(SplitFields(row));
 	REQUIRE(copy.has_value());
 	CHECK(*copy == original);
 }
 
 TEST_CASE("csvCodec refuses a damaged row instead of guessing") {
 	const std::string good = "1,anime,T,,planned,0,0,0,0,0,0,,,,,0,";
-	CHECK(csv_codec::DecodeEntry(csv_codec::SplitFields(good)).has_value());
+	CHECK(DecodeEntry(SplitFields(good)).has_value());
 	for (const char* bad :
 	     {"1,2,3", "x,anime,T,,planned,0,0,0,0,0,0,,,,,0,", "1,book,T,,planned,0,0,0,0,0,0,,,,,0,",
 	      "1,anime,,,planned,0,0,0,0,0,0,,,,,0,", "1,anime,T,,someday,0,0,0,0,0,0,,,,,0,",
 	      "1,anime,T,,planned,11,0,0,0,0,0,,,,,0,", "1,anime,T,,planned,0,-1,0,0,0,0,,,,,0,",
 	      "1,anime,T,,planned,0,0,0,0,0,0,2026-13-40,,,,0,"})
-		CHECK_FALSE(csv_codec::DecodeEntry(csv_codec::SplitFields(bad)).has_value());
+		CHECK_FALSE(DecodeEntry(SplitFields(bad)).has_value());
 }

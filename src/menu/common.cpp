@@ -36,8 +36,8 @@ std::vector<FieldChange> ChangedFields(const Entry& was, const Entry& now) {
 	    {"total", std::to_string(was.total_units), std::to_string(now.total_units)},
 	    {"volumes", std::to_string(was.volumes), std::to_string(now.volumes)},
 	    {"rewatched", std::to_string(was.rewatched), std::to_string(now.rewatched)},
-	    {"started", output::DateText(was.start_date), output::DateText(now.start_date)},
-	    {"finished", output::DateText(was.finish_date), output::DateText(now.finish_date)},
+	    {"started", DateText(was.start_date), DateText(now.start_date)},
+	    {"finished", DateText(was.finish_date), DateText(now.finish_date)},
 	    {"title", DisplayName(was), DisplayName(now)},
 	};
 	std::vector<FieldChange> changed;
@@ -53,19 +53,19 @@ std::vector<FieldChange> ChangedFields(const Entry& was, const Entry& now) {
 }  // namespace
 
 void Fail(App& app, const std::string& message) {
-	std::cout << output::Paint("Error:", output::kRed, app.color) << " " << message << "\n";
+	std::cout << Paint("Error:", kRed, app.color) << " " << message << "\n";
 }
 
 void Done(App& app, const std::string& message) {
-	std::cout << output::Paint("OK", output::kGreen, app.color) << " " << message << "\n";
+	std::cout << Paint("OK", kGreen, app.color) << " " << message << "\n";
 }
 
 void Warn(App& app, const std::string& message) {
-	std::cout << output::Paint("!", output::kOrange, app.color) << " " << message << "\n";
+	std::cout << Paint("!", kOrange, app.color) << " " << message << "\n";
 }
 
 void Note(App& app, const std::string& message) {
-	std::cout << output::Paint("-", output::kPurple, app.color) << " " << message << "\n";
+	std::cout << Paint("-", kPurple, app.color) << " " << message << "\n";
 }
 
 void ClearScreen(App& app) {
@@ -74,14 +74,13 @@ void ClearScreen(App& app) {
 }
 
 void DrawLogo(App& app) {
-	bool big = app.columns >= logo::kBigWidth;
-	if (not big and app.columns < logo::kMiniWidth)
+	bool big = app.columns >= kBigLogoWidth;
+	if (not big and app.columns < kMiniLogoWidth)
 		return;
-	std::string art = big ? logo::kBig : logo::kMini;
+	std::string art = big ? kBigLogo : kMiniLogo;
 	for (size_t start = 1, end; start < art.size(); start = end + 1) {
 		end = art.find('\n', start);
-		std::cout << output::Paint(art.substr(start, end - start), output::kPurple, app.color)
-		          << "\n";
+		std::cout << Paint(art.substr(start, end - start), kPurple, app.color) << "\n";
 	}
 	std::cout << "\n";
 }
@@ -94,40 +93,39 @@ void DrawHeading(App& app, const std::string& heading) {
 		size_t end = heading.find(separator, start);
 		bool last = end == std::string::npos;
 		std::string part = heading.substr(start, last ? std::string::npos : end - start);
-		drawn += output::Paint(part, last ? output::kBold : nullptr, app.color);
+		drawn += Paint(part, last ? kBold : nullptr, app.color);
 		if (last)
 			break;
-		drawn += output::Paint(separator, output::kGray, app.color);
+		drawn += Paint(separator, kGray, app.color);
 		start = end + separator.size();
 	}
-	int width = std::min(app.columns, std::max(utf8::Width(heading), logo::kMiniWidth));
-	std::cout << drawn << "\n" << output::Rule(width, app.color) << "\n\n";
+	int width = std::min(app.columns, std::max(Width(heading), kMiniLogoWidth));
+	std::cout << drawn << "\n" << Rule(width, app.color) << "\n\n";
 }
 
 std::string Option(App& app, int number, const std::string& label) {
-	return std::format("  {}  {}\n",
-	                   output::Paint(std::to_string(number), output::kPurple, app.color), label);
+	return std::format("  {}  {}\n", Paint(std::to_string(number), kPurple, app.color), label);
 }
 
 void CardRow(App& app, const std::string& label, const std::string& value, int width) {
-	std::cout << "  " << output::Paint(std::format("{:<{}}", label, width), output::kDim, app.color)
-	          << value << "\n";
+	std::cout << "  " << Paint(std::format("{:<{}}", label, width), kDim, app.color) << value
+	          << "\n";
 }
 
 const char* StatusColor(WatchStatus status) {
 	switch (status) {
 		case WatchStatus::kWatching:
-			return output::kGreen;
+			return kGreen;
 		case WatchStatus::kCompleted:
-			return output::kPink;
+			return kPink;
 		case WatchStatus::kOnHold:
-			return output::kOrange;
+			return kOrange;
 		case WatchStatus::kDropped:
-			return output::kRed;
+			return kRed;
 		case WatchStatus::kPlanToWatch:
-			return output::kGray;
+			return kGray;
 		case WatchStatus::kRewatching:
-			return output::kPurple;
+			return kPurple;
 	}
 	return nullptr;
 }
@@ -192,8 +190,8 @@ void ChangeTitle(App& app, const Entry& before, const Entry& after) {
 		Fail(app, std::format("could not save {}", app.db.file().string()));
 		return;
 	}
-	std::string name = output::Paint(DisplayName(after), output::kBold, app.color);
-	std::string arrow = output::Paint("->", output::kPurple, app.color);
+	std::string name = Paint(DisplayName(after), kBold, app.color);
+	std::string arrow = Paint("->", kPurple, app.color);
 	for (const auto& each : fields)
 		Done(app, std::format("{}  {} {} {} {}", name, each.field, each.before, arrow, each.after));
 }

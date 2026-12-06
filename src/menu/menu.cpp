@@ -15,8 +15,7 @@ namespace {
 
 // A count in bold, then its label.
 std::string Total(const App& app, size_t count, const char* label) {
-	return std::format("{} {}", output::Paint(std::to_string(count), output::kBold, app.color),
-	                   label);
+	return std::format("{} {}", Paint(std::to_string(count), kBold, app.color), label);
 }
 
 // The home screen: the logo, how many titles each list has and how many are
@@ -32,7 +31,7 @@ void DrawHome(App& app) {
 		        CountByStatus(*list, WatchStatus::kRewatching);
 	std::cout << std::format("  {}    {}    {}\n", Total(app, anime.size(), "anime"),
 	                         Total(app, manga.size(), "manga"), Total(app, open, "in progress"))
-	          << output::Rule(std::min(app.columns, 80), app.color) << "\n\n";
+	          << Rule(std::min(app.columns, 80), app.color) << "\n\n";
 	if (anime.empty() and manga.empty())
 		Note(app,
 		     "Your lists are empty. Open Anime or Manga and choose 6 to add a title, or "
@@ -64,7 +63,7 @@ int RunMenu(App& app) {
 				break;
 		}
 	} while (choice != 0);
-	std::cout << output::Paint("Goodbye!", output::kPink, app.color) << "\n";
+	std::cout << Paint("Goodbye!", kPink, app.color) << "\n";
 	return 0;
 }
 

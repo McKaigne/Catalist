@@ -23,10 +23,10 @@ struct App {
 	bool clear_screen = false;
 
 	// Today, by the computer's clock.
-	[[nodiscard]] IsoDate Today() const { return DateOf(LocalTime()); }
+	IsoDate Today() const { return DateOf(LocalTime()); }
 
 	// Now, as a saved change is stamped.
-	[[nodiscard]] std::string Stamp() const { return StampOf(LocalTime()); }
+	std::string Stamp() const { return StampOf(LocalTime()); }
 };
 
 // The main menu, until the user chooses Exit or the input ends. Gives the

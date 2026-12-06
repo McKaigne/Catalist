@@ -22,13 +22,13 @@ public:
 	TempDirFixture(const TempDirFixture&) = delete;
 	TempDirFixture& operator=(const TempDirFixture&) = delete;
 
-	[[nodiscard]] const std::filesystem::path& TempDir() const { return tempDir_; }
+	const std::filesystem::path& TempDir() const { return tempDir_; }
 
 private:
 	std::filesystem::path tempDir_;
 };
 
-[[nodiscard]] std::string ReadText(const std::filesystem::path& file);
+std::string ReadText(const std::filesystem::path& file);
 void WriteText(const std::filesystem::path& file, const std::string& text);
 
 IsoDate RequireDate(const std::string& text);
@@ -100,18 +100,18 @@ public:
 		return *this;
 	}
 
-	[[nodiscard]] Entry Build() const { return built_; }
+	Entry Build() const { return built_; }
 	operator Entry() const { return built_; }
 
 private:
 	Entry built_;
 };
 
-[[nodiscard]] EntryBuilder MakeEntry();
+EntryBuilder MakeEntry();
 
-[[nodiscard]] IsoDate TestToday();
+IsoDate TestToday();
 
-[[nodiscard]] Entry FindTitle(const Catalogue& db, MediaType type, const std::string& title);
+Entry FindTitle(const Catalogue& db, MediaType type, const std::string& title);
 
 }  // namespace catalist::test
 

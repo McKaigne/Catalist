@@ -9,7 +9,7 @@
 
 #include "core/text.hpp"
 
-namespace catalist::output {
+namespace catalist {
 
 namespace {
 
@@ -21,7 +21,7 @@ std::vector<int> ColumnWidths(const std::vector<TableColumn>& columns,
 	std::vector<int> widths(columns.size(), 0);
 	for (const auto& row : rows)
 		for (size_t i = 0; i < columns.size() and i < row.size(); ++i)
-			widths[i] = std::max(widths[i], utf8::Width(row[i].text));
+			widths[i] = std::max(widths[i], Width(row[i].text));
 
 	int total = kGap * (static_cast<int>(columns.size()) - 1);
 	for (int each : widths)
@@ -36,9 +36,9 @@ std::vector<int> ColumnWidths(const std::vector<TableColumn>& columns,
 // A cell padded to width, on the left or the right as its column aligns, or
 // cut short when it is wider. The last column is not padded.
 std::string Aligned(const std::string& value, int width, const TableColumn& column, bool last) {
-	int used = utf8::Width(value);
+	int used = Width(value);
 	if (used > width)
-		return utf8::Fit(value, width);
+		return Fit(value, width);
 	std::string padding(static_cast<size_t>(width - used), ' ');
 	if (column.align_right)
 		return padding + value;
@@ -103,4 +103,4 @@ std::string Rows(const std::vector<TableColumn>& columns,
 	return drawn;
 }
 
-}  // namespace catalist::output
+}  // namespace catalist

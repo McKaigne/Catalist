@@ -24,8 +24,8 @@ const Entry* FindById(const std::vector<Entry>& list, int id) {
 
 // Whether the title or English title folds to folded.
 bool NamedAs(const Entry& existing, const std::string& folded) {
-	return utf8::Folded(existing.title) == folded or
-	       (not existing.english_title.empty() and utf8::Folded(existing.english_title) == folded);
+	return Folded(existing.title) == folded or
+	       (not existing.english_title.empty() and Folded(existing.english_title) == folded);
 }
 
 // One more than the highest id, or 1.
@@ -80,7 +80,7 @@ int Catalogue::ImportEntry(Entry incoming) {
 std::optional<Entry> Catalogue::FindImported(const Entry& incoming) const {
 	if (auto found = FindByMalId(incoming.type, incoming.mal_id))
 		return found;
-	std::string name = utf8::Folded(incoming.title);
+	std::string name = Folded(incoming.title);
 	for (const auto& existing : GetList(incoming.type))
 		if (existing.mal_id == 0 and NamedAs(existing, name))
 			return existing;
@@ -88,7 +88,7 @@ std::optional<Entry> Catalogue::FindImported(const Entry& incoming) const {
 }
 
 std::optional<Entry> Catalogue::FindByName(MediaType type, const std::string& name) const {
-	std::string folded = utf8::Folded(name);
+	std::string folded = Folded(name);
 	for (const auto& existing : GetList(type))
 		if (NamedAs(existing, folded))
 			return existing;
@@ -147,14 +147,14 @@ bool Catalogue::Load(std::string& error) {
 		return false;
 	}
 
-	auto records = csv_codec::SplitRecords(*text);
-	if (records.empty() or records[0] != csv_codec::kHeader) {
+	auto records = SplitRecords(*text);
+	if (records.empty() or records[0] != kHeader) {
 		error = std::format("{} is not a Catalist list, or was saved by an older version",
 		                    file_.string());
 		return false;
 	}
 	for (size_t i = 1; i < records.size(); ++i) {
-		auto row = csv_codec::DecodeEntry(csv_codec::SplitFields(records[i]));
+		auto row = DecodeEntry(SplitFields(records[i]));
 		if (not row or FindById(GetList(row->type), row->id)) {
 			error = std::format("{}: row {} is damaged; fix it or restore the file", file_.string(),
 			                    i);
@@ -169,10 +169,10 @@ bool Catalogue::Load(std::string& error) {
 
 // Writes both lists to the file.
 bool Catalogue::WriteCsv() const {
-	std::string text = std::string(csv_codec::kHeader) + "\n";
+	std::string text = std::string(kHeader) + "\n";
 	for (const auto* list : {&anime_, &manga_})
 		for (const auto& row : *list)
-			text += csv_codec::EncodeEntry(row) + "\n";
+			text += EncodeEntry(row) + "\n";
 	return WriteFile(file_, text);
 }
 

@@ -7,11 +7,12 @@
 #include "support/test_support.hpp"
 
 using catalist::MediaType;
+using catalist::ParseMalXml;
 using catalist::WatchStatus;
-namespace mal_xml = catalist::mal_xml;
+using catalist::WriteMalXml;
 
 TEST_CASE("malXml reads an anime block the way MyAnimeList writes it") {
-	auto titles = mal_xml::Parse(
+	auto titles = ParseMalXml(
 	    "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n"
 	    "<myanimelist>\n"
 	    "  <myinfo><user_export_type>1</user_export_type></myinfo>\n"
@@ -81,8 +82,8 @@ TEST_CASE("malXml reads back exactly what it wrote") {
 	        .Status(WatchStatus::kRewatching),
 	};
 
-	auto read_back = mal_xml::Parse(mal_xml::Write(entries, MediaType::kAnime).xml +
-	                                mal_xml::Write(entries, MediaType::kManga).xml);
+	auto read_back = ParseMalXml(WriteMalXml(entries, MediaType::kAnime).xml +
+	                             WriteMalXml(entries, MediaType::kManga).xml);
 	REQUIRE(read_back.size() == entries.size());
 	for (size_t i = 0; i < entries.size(); ++i) {
 		CAPTURE(i);

@@ -97,25 +97,24 @@ void PrintRows(App& app, const ListView& view, const std::vector<Entry>& shown, 
                size_t last) {
 	bool anime = view.type == MediaType::kAnime;
 	int digits = static_cast<int>(std::to_string(last - first).size());
-	std::vector<std::vector<output::Styled>> rows;
+	std::vector<std::vector<Styled>> rows;
 	for (size_t i = first; i < last; ++i) {
 		const Entry& e = shown[i];
-		std::vector<output::Styled> row = {
-		    {std::format("  {:>{}}", i - first + 1, digits), output::kPurple},
-		    {StatusMark(e.status), StatusColor(e.status)},
-		    {DisplayName(e)}};
+		std::vector<Styled> row = {{std::format("  {:>{}}", i - first + 1, digits), kPurple},
+		                           {StatusMark(e.status), StatusColor(e.status)},
+		                           {DisplayName(e)}};
 		if (anime)
 			row.push_back({MediaFormatLabel(e.format)});
-		row.push_back({output::Stars(e.score), output::kOrange});
-		row.push_back({OutOf(e.progress, e.total_units), output::kPurple});
+		row.push_back({Stars(e.score), kOrange});
+		row.push_back({OutOf(e.progress, e.total_units), kPurple});
 		rows.push_back(row);
 	}
-	std::vector<output::TableColumn> columns = {{}, {}, {.flexible = true}};
+	std::vector<TableColumn> columns = {{}, {}, {.flexible = true}};
 	if (anime)
 		columns.push_back({});
 	columns.push_back({});
 	columns.push_back({.align_right = true});
-	std::cout << output::Rows(columns, rows, app.columns, app.color);
+	std::cout << Rows(columns, rows, app.columns, app.color);
 }
 
 constexpr const char* kListOptions[] = {
@@ -125,7 +124,7 @@ constexpr const char* kListOptions[] = {
 
 // A menu number, in purple.
 std::string MenuNumber(const App& app, int n) {
-	return output::Paint(std::to_string(n), output::kPurple, app.color);
+	return Paint(std::to_string(n), kPurple, app.color);
 }
 
 // Two columns: 1 to 5, and 6 to 9 then 0 Back.
@@ -161,13 +160,11 @@ void PrintStats(App& app, MediaType type) {
 	      WatchStatus::kDropped, WatchStatus::kPlanToWatch, WatchStatus::kRewatching}) {
 		int some = static_cast<int>(CountByStatus(list, status));
 		StatsRow(app, std::format("{} {}", StatusMark(status), StatusLabel(status, type)),
-		         std::format("{:<7}{}", some, output::Bar(some, count, kBarWidth, app.color)));
+		         std::format("{:<7}{}", some, Bar(some, count, kBarWidth, app.color)));
 	}
-	StatsRow(app, "Mean score",
-	         mean > 0.0
-	             ? std::format("{:.2f}  {}", mean,
-				               output::Paint(output::Stars(mean), output::kOrange, app.color))
-				 : "-");
+	StatsRow(
+	    app, "Mean score",
+	    mean > 0.0 ? std::format("{:.2f}  {}", mean, Paint(Stars(mean), kOrange, app.color)) : "-");
 	StatsRow(app, anime ? "Episodes" : "Chapters", std::to_string(TotalProgress(list)));
 	if (not anime)
 		StatsRow(app, "Volumes", std::to_string(TotalVolumes(list)));
@@ -304,11 +301,10 @@ void ListScreen(App& app, MediaType type) {
 		ClearScreen(app);
 		DrawHeading(app, crumb);
 		std::string narrowed = Narrowed(view);
-		std::cout << output::Paint(
-		                 std::format("  {} of {} titles{}   Sorted by {}{}", shown.size(), total,
-						             narrowed.empty() ? "" : ": " + narrowed, SortLabel(view.sort),
-						             view.reversed ? ", reversed" : ""),
-		                 output::kGray, app.color)
+		std::cout << Paint(std::format("  {} of {} titles{}   Sorted by {}{}", shown.size(), total,
+		                               narrowed.empty() ? "" : ": " + narrowed,
+		                               SortLabel(view.sort), view.reversed ? ", reversed" : ""),
+		                   kGray, app.color)
 		          << "\n\n";
 		if (shown.empty()) {
 			if (total == 0)
@@ -320,8 +316,8 @@ void ListScreen(App& app, MediaType type) {
 			PrintRows(app, view, shown, first, last);
 		}
 		if (pages > 1)
-			std::cout << output::Paint(std::format("\n  Page {} of {}", view.page + 1, pages),
-			                           output::kGray, app.color)
+			std::cout << Paint(std::format("\n  Page {} of {}", view.page + 1, pages), kGray,
+			                   app.color)
 			          << "\n";
 		PrintListMenu(app);
 		if (not notice.empty()) {

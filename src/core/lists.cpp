@@ -61,8 +61,8 @@ bool GoesBefore(const Entry& a, const Entry& b, SortKey key) {
 	int order = Compare(a, b, key);
 	if (order != 0)
 		return order < 0;
-	std::string a_name = utf8::Folded(DisplayName(a));
-	std::string b_name = utf8::Folded(DisplayName(b));
+	std::string a_name = Folded(DisplayName(a));
+	std::string b_name = Folded(DisplayName(b));
 	if (a_name != b_name)
 		return a_name < b_name;
 	return DisplayName(a) < DisplayName(b);

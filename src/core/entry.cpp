@@ -49,7 +49,7 @@ std::string StatusKey(WatchStatus status) {
 }
 
 std::optional<WatchStatus> ParseStatus(const std::string& str) {
-	std::string lower = utf8::Lowercase(str);
+	std::string lower = Lowercase(str);
 
 	if (lower.find("plan") != std::string::npos or lower == "5" or lower == "6") {
 		return WatchStatus::kPlanToWatch;

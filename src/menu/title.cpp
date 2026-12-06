@@ -25,24 +25,22 @@ void PrintCard(App& app, const Entry& e) {
 	if (anime)
 		CardRow(app, "Format", MediaFormatLabel(e.format));
 	CardRow(app, "Status",
-	        output::Paint(std::format("{} {}", StatusMark(e.status), StatusLabel(e.status, e.type)),
-	                      StatusColor(e.status), app.color));
+	        Paint(std::format("{} {}", StatusMark(e.status), StatusLabel(e.status, e.type)),
+	              StatusColor(e.status), app.color));
 	CardRow(app, "Score",
 	        e.score > 0
-	            ? std::format("{}  {}/10",
-				              output::Paint(output::Stars(e.score), output::kOrange, app.color),
-				              e.score)
+	            ? std::format("{}  {}/10", Paint(Stars(e.score), kOrange, app.color), e.score)
 				: "-");
-	std::string bar = output::Bar(e.progress, e.total_units, 20, app.color);
+	std::string bar = Bar(e.progress, e.total_units, 20, app.color);
 	CardRow(app, "Progress",
 	        std::format("{}{}{} {}", bar, bar.empty() ? "" : "  ", OutOf(e.progress, e.total_units),
 	                    UnitName(e.type)));
 	if (not anime)
 		CardRow(app, "Volumes", OutOf(e.volumes, e.total_volumes));
 	CardRow(app, anime ? "Rewatched" : "Reread", std::to_string(e.rewatched));
-	CardRow(app, "Started", output::DateText(e.start_date));
-	CardRow(app, "Finished", output::DateText(e.finish_date));
-	CardRow(app, "Updated", output::DateText(e.updated_at));
+	CardRow(app, "Started", DateText(e.start_date));
+	CardRow(app, "Finished", DateText(e.finish_date));
+	CardRow(app, "Updated", DateText(e.updated_at));
 	CardRow(app, "MyAnimeList", IdText(e.mal_id));
 }
 

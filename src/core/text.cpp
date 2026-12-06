@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <iterator>
 
-namespace catalist::utf8 {
+namespace catalist {
 
 namespace {
 
@@ -175,10 +175,6 @@ std::vector<std::string> Words(const std::string& text) {
 	}
 	return words;
 }
-
-}  // namespace catalist::utf8
-
-namespace catalist {
 
 std::optional<int> ParseNumber(std::string_view text, size_t most) {
 	if (text.empty() or text.size() > most)

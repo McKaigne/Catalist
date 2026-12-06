@@ -28,20 +28,20 @@ public:
 
 	// The title an imported one is: by MyAnimeList id, or else by name among
 	// the titles that have no id, such as those added by hand.
-	[[nodiscard]] std::optional<Entry> FindImported(const Entry& incoming) const;
+	std::optional<Entry> FindImported(const Entry& incoming) const;
 
 	// The list of a type, in the order the titles were added.
-	[[nodiscard]] const std::vector<Entry>& GetEntries(MediaType type) const;
+	const std::vector<Entry>& GetEntries(MediaType type) const;
 
 	// The title with the id, if there is one.
-	[[nodiscard]] std::optional<Entry> GetById(MediaType type, int id) const;
+	std::optional<Entry> GetById(MediaType type, int id) const;
 
 	// The title with the MyAnimeList id. 0 is no id, and matches nothing.
-	[[nodiscard]] std::optional<Entry> FindByMalId(MediaType type, int mal_id) const;
+	std::optional<Entry> FindByMalId(MediaType type, int mal_id) const;
 
 	// The title with the name or the English name, ignoring case and
 	// punctuation.
-	[[nodiscard]] std::optional<Entry> FindByName(MediaType type, const std::string& name) const;
+	std::optional<Entry> FindByName(MediaType type, const std::string& name) const;
 
 	// Puts back a changed title, found by its type and id. False if it is gone.
 	bool UpdateEntry(const Entry& changed);
@@ -50,21 +50,21 @@ public:
 	bool RemoveEntry(MediaType type, int id);
 
 	// The CSV file.
-	[[nodiscard]] const std::filesystem::path& file() const { return file_; }
+	const std::filesystem::path& file() const { return file_; }
 
 	// Reads the file, in place of the lists. With no file yet the lists are
 	// empty, which is not an error. False when the file cannot be read or is
 	// damaged, with the reason, naming the row, in error.
-	[[nodiscard]] bool Load(std::string& error);
+	bool Load(std::string& error);
 
 	// Writes the CSV, stamping each title changed since the last load or save.
 	// When the write fails, the lists go back to what the file holds.
-	[[nodiscard]] bool Save(const std::string& stamp);
+	bool Save(const std::string& stamp);
 
 private:
 	std::vector<Entry>& GetList(MediaType type);
 	const std::vector<Entry>& GetList(MediaType type) const;
-	[[nodiscard]] bool WriteCsv() const;
+	bool WriteCsv() const;
 
 	std::filesystem::path file_;
 	std::vector<Entry> anime_;

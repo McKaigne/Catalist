@@ -46,7 +46,7 @@ TEST_CASE_FIXTURE(TempDirFixture, "catalogue saves both lists to one csv and rea
 	REQUIRE(db.Save(kStamp));
 
 	auto text = ReadText(file);
-	CHECK(text.starts_with(std::string(catalist::csv_codec::kHeader) + "\n"));
+	CHECK(text.starts_with(std::string(catalist::kHeader) + "\n"));
 	CHECK(Has(text, "1,anime,\"Kept, \"\"quoted\"\"\",English,completed,6,3,12,"));
 	CHECK(Has(text, "1,manga,Paper,"));
 	CHECK_FALSE(std::filesystem::exists(TempDir() / "catalist.csv.tmp"));
@@ -61,9 +61,8 @@ TEST_CASE_FIXTURE(TempDirFixture, "catalogue saves both lists to one csv and rea
 TEST_CASE_FIXTURE(TempDirFixture, "catalogue refuses a damaged file and leaves it alone") {
 	auto file = TempDir() / "catalist.csv";
 	for (const std::string& text :
-	     {std::string("not a list\n"),
-	      std::string(catalist::csv_codec::kHeader) + "\n1,anime,T,,planned\n",
-	      std::string(catalist::csv_codec::kHeader) +
+	     {std::string("not a list\n"), std::string(catalist::kHeader) + "\n1,anime,T,,planned\n",
+	      std::string(catalist::kHeader) +
 	          "\n1,anime,T,,planned,0,0,0,0,0,0,,,,,0,\n1,anime,U,,planned,0,0,0,0,0,0,,,,,0,\n"}) {
 		WriteText(file, text);
 		Catalogue db(file);

@@ -8,7 +8,7 @@
 
 #include "core/text.hpp"
 
-namespace catalist::csv_codec {
+namespace catalist {
 
 namespace {
 
@@ -131,4 +131,4 @@ std::string EncodeEntry(const Entry& e) {
 	                   FormatDate(e.updated_at), e.changed_at, e.mal_id, MediaFormatKey(e.format));
 }
 
-}  // namespace catalist::csv_codec
+}  // namespace catalist

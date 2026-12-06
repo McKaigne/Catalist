@@ -10,17 +10,17 @@
 
 #include "core/date.hpp"
 
-namespace catalist::output {
+namespace catalist {
 
 // A date as the screen shows it: YYYY-MM-DD, or "-".
-[[nodiscard]] std::string DateText(const std::optional<IsoDate>& value);
+std::string DateText(const std::optional<IsoDate>& value);
 
 // A score out of 10 as five stars, each worth two points: * full, + half
 // and - empty, rounded to the nearest half. "-" for no score.
-[[nodiscard]] std::string Stars(double out_of_ten);
+std::string Stars(double out_of_ten);
 
 // value in the color or style sgr when color is on, else as it is.
-[[nodiscard]] std::string Paint(const std::string& value, const char* sgr, bool color);
+std::string Paint(const std::string& value, const char* sgr, bool color);
 
 inline const char* const kBold = "1";
 inline const char* const kDim = "2";
@@ -34,10 +34,10 @@ inline const char* const kGray = "38;2;109;109;109";
 
 // A bar `width` wide of # for what is done and - for what is left, in
 // brackets. Empty when there is no total.
-[[nodiscard]] std::string Bar(int done, int total, int width, bool color);
+std::string Bar(int done, int total, int width, bool color);
 
 // A line of dashes `width` wide.
-[[nodiscard]] std::string Rule(int width, bool color);
+std::string Rule(int width, bool color);
 
 // How a column of Rows lines up. A flexible column narrows, down to ten
 // columns, when the table is too wide.
@@ -55,9 +55,9 @@ struct Styled {
 // rows as a table, each column as wide as its widest cell and two spaces
 // between them. A table wider than width narrows its flexible column,
 // cutting long cells short.
-[[nodiscard]] std::string Rows(const std::vector<TableColumn>& columns,
-                               const std::vector<std::vector<Styled>>& rows, int width, bool color);
+std::string Rows(const std::vector<TableColumn>& columns,
+                 const std::vector<std::vector<Styled>>& rows, int width, bool color);
 
-}  // namespace catalist::output
+}  // namespace catalist
 
 #endif  // CATALIST_MENU_OUTPUT_HPP_

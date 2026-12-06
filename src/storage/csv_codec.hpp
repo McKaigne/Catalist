@@ -11,7 +11,7 @@
 
 #include "core/entry.hpp"
 
-namespace catalist::csv_codec {
+namespace catalist {
 
 inline constexpr const char* kHeader =
     "id,type,title,english_title,status,score,progress,total_units,volumes,total_volumes,"
@@ -20,24 +20,23 @@ inline constexpr const char* kHeader =
 
 // A field as CSV writes it: in quotes, with its quotes doubled, when it
 // holds a comma, a quote or a line break.
-[[nodiscard]] std::string EscapeField(const std::string& field);
+std::string EscapeField(const std::string& field);
 
 // The records of a CSV file: one a line, except that a line break inside
 // quotes stays in its record. Blank lines and \r line ends are dropped.
-[[nodiscard]] std::vector<std::string> SplitRecords(std::string_view text);
+std::vector<std::string> SplitRecords(std::string_view text);
 
 // The fields of a record, unquoted.
-[[nodiscard]] std::vector<std::string> SplitFields(std::string_view record);
+std::vector<std::string> SplitFields(std::string_view record);
 
 // The title a row holds. Nothing for a row that is not exactly what
 // EncodeEntry writes, so a damaged file is reported instead of being saved
 // over.
-[[nodiscard]] std::optional<Entry> DecodeEntry(const std::vector<std::string>& fields);
-
+std::optional<Entry> DecodeEntry(const std::vector<std::string>& fields);
 
 // A title as a row of the CSV file, its fields in kHeader's order.
-[[nodiscard]] std::string EncodeEntry(const Entry& row);
+std::string EncodeEntry(const Entry& row);
 
-}  // namespace catalist::csv_codec
+}  // namespace catalist
 
 #endif  // CATALIST_STORAGE_CSV_CODEC_HPP_

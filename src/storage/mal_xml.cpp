@@ -8,7 +8,7 @@
 
 #include "core/text.hpp"
 
-namespace catalist::mal_xml {
+namespace catalist {
 
 namespace {
 
@@ -76,7 +76,7 @@ int TagNumber(const std::string& block, const std::string& tag, size_t most = 6)
 
 // my_rewatching holds 1 or 0 for anime, my_rereading YES or NO for manga.
 bool IsYes(const std::string& text) {
-	std::string word = utf8::Lowercase(text);
+	std::string word = Lowercase(text);
 	return word == "1" or word == "yes" or word == "true";
 }
 
@@ -238,14 +238,14 @@ std::string EntryBlock(const Entry& item) {
 
 }  // namespace
 
-std::vector<Entry> Parse(const std::string& xml) {
+std::vector<Entry> ParseMalXml(const std::string& xml) {
 	std::vector<Entry> found;
 	ParseBlocks(xml, kAnimeTags, found);
 	ParseBlocks(xml, kMangaTags, found);
 	return found;
 }
 
-Exported Write(const std::vector<Entry>& entries, MediaType type) {
+Exported WriteMalXml(const std::vector<Entry>& entries, MediaType type) {
 	Exported result;
 	result.xml = std::format(
 	    "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<myanimelist>\n"
@@ -265,4 +265,4 @@ Exported Write(const std::vector<Entry>& entries, MediaType type) {
 	return result;
 }
 
-}  // namespace catalist::mal_xml
+}  // namespace catalist

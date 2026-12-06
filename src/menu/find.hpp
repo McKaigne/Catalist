@@ -12,7 +12,7 @@ namespace catalist {
 
 // Whether the title or the English title holds every word of text, in any
 // order, ignoring case and punctuation.
-[[nodiscard]] bool TitleHolds(const Entry& shown, const std::string& text);
+bool TitleHolds(const Entry& shown, const std::string& text);
 
 }  // namespace catalist
 

@@ -7,7 +7,7 @@
 
 namespace catalist::test {
 
-[[nodiscard]] std::vector<Entry> SampleList(MediaType type);
+std::vector<Entry> SampleList(MediaType type);
 
 }  // namespace catalist::test
 

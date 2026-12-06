@@ -38,17 +38,16 @@ std::optional<std::string> AskText(const std::string& prompt) {
 }
 
 bool AskYes(App& app, const std::string& question) {
-	auto answer = ReadLine(std::format("{} ({}/{}): ", question,
-	                                   output::Paint("y", output::kPurple, app.color),
-	                                   output::Paint("n", output::kPurple, app.color)));
+	auto answer = ReadLine(std::format("{} ({}/{}): ", question, Paint("y", kPurple, app.color),
+	                                   Paint("n", kPurple, app.color)));
 	if (not answer)
 		return false;
-	std::string word = utf8::Lowercase(*answer);
+	std::string word = Lowercase(*answer);
 	return word == "y" or word == "yes";
 }
 
 std::string Prompt(const App& app, const std::string& text) {
-	return std::format("{} {}: ", output::Paint(">", output::kPink, app.color), text);
+	return std::format("{} {}: ", Paint(">", kPink, app.color), text);
 }
 
 int ReadChoice(App& app, int highest) {
@@ -60,12 +59,12 @@ int ReadChoice(App& app, int highest) {
 		if (number and *number <= highest)
 			return *number;
 		std::cout << std::format("{} Enter a number from 0 to {}.\n",
-		                         output::Paint("!", output::kOrange, app.color), highest);
+		                         Paint("!", kOrange, app.color), highest);
 	}
 }
 
 void Pause(App& app) {
-	(void)ReadLine(output::Paint("\nPress Enter to continue...", output::kGray, app.color));
+	(void)ReadLine(Paint("\nPress Enter to continue...", kGray, app.color));
 }
 
 }  // namespace catalist

@@ -11,6 +11,12 @@ result
 # Dev environments and clangd's index
 .direnv/
 .cache/
+compile_commands.json
+
+# Emacs backups, autosaves and lock files
+*~
+\#*\#
+.\#*
 
 # Local runtime data
 /catalist.csv

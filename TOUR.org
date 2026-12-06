@@ -9,7 +9,7 @@ link opens the file at that line.
 nix develop                      # or install GCC 13+, CMake and doctest
 cmake -B build && cmake --build build
 ./build/catalist                 # the program
-ctest --test-dir build           # the 207 tests
+ctest --test-dir build           # the 210 tests
 #+end_src
 
 * The files
@@ -141,7 +141,7 @@ renamed, so a crash cannot leave half a file.
   case, apostrophes gone, other punctuation a space. Then every typed word
   must be in the name. See [[file:src/core/text.hpp::32][Folded]].
 - *Why save after every change?* So quitting, or a crash, never loses work.
-- *How do you know it works?* =ctest= runs 207 tests;
+- *How do you know it works?* =ctest= runs 210 tests;
   =tests/examples/= shows each function with the output it gives.
 - *What does =std::optional= mean?* A value that may be missing, such as a
   number that was not typed. Check it with =if (x)= before using =*x=.

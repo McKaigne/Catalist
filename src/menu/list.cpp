@@ -6,6 +6,7 @@
 #include <format>
 
 #include "core/lists.hpp"
+#include "core/text.hpp"
 #include "menu/common.hpp"
 #include "menu/find.hpp"
 #include "menu/input.hpp"
@@ -91,28 +92,23 @@ std::string Narrowed(const ListView& view) {
 	return text;
 }
 
+// How many columns a name gets in the list; a longer one is cut short.
+constexpr int kNameWidth = 38;
+
 void PrintRows(App& app, const ListView& view, const std::vector<Entry>& shown, size_t first,
                size_t last) {
 	bool anime = view.type == MediaType::kAnime;
-	int digits = static_cast<int>(std::to_string(last - first).size());
-	std::vector<std::vector<Styled>> rows;
 	for (size_t i = first; i < last; ++i) {
 		const Entry& e = shown[i];
-		std::vector<Styled> row = {{std::format("  {:>{}}", i - first + 1, digits), kPurple},
-		                           {StatusMark(e.status), StatusColor(e.status)},
-		                           {DisplayName(e)}};
+		std::string line = Paint(std::format("  {:>2}", i - first + 1), kPurple, app.color) + "  ";
+		line += Paint(StatusMark(e.status), StatusColor(e.status), app.color) + "  ";
+		line += Fit(DisplayName(e), kNameWidth) + "  ";
 		if (anime)
-			row.push_back({e.format.empty() ? "-" : e.format});
-		row.push_back({Stars(e.score), kOrange});
-		row.push_back({OutOf(e.progress, e.total_units), kPurple});
-		rows.push_back(row);
+			line += std::format("{:<10}  ", e.format.empty() ? "-" : e.format);
+		line += Paint(std::format("{:<5}", Stars(e.score)), kOrange, app.color) + "  ";
+		line += Paint(std::format("{:>9}", OutOf(e.progress, e.total_units)), kPurple, app.color);
+		std::cout << line << "\n";
 	}
-	std::vector<TableColumn> columns = {{}, {}, {.flexible = true}};
-	if (anime)
-		columns.push_back({});
-	columns.push_back({});
-	columns.push_back({.align_right = true});
-	std::cout << Rows(columns, rows, app.columns, app.color);
 }
 
 constexpr const char* kListOptions[] = {

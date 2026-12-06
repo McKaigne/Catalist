@@ -1,12 +1,11 @@
-// Printing: ANSI colours, stars for a score, bars, rules and aligned
-// tables. Used by the screens and menu/common.cpp and menu/input.cpp.
+// Printing: ANSI colours, stars for a score, bars and rules. Used by the
+// screens and menu/common.cpp and menu/input.cpp.
 
 #ifndef CATALIST_MENU_OUTPUT_HPP_
 #define CATALIST_MENU_OUTPUT_HPP_
 
 #include <optional>
 #include <string>
-#include <vector>
 
 #include "core/date.hpp"
 
@@ -38,25 +37,6 @@ std::string Bar(int done, int total, int width, bool color);
 
 // A line of dashes `width` wide.
 std::string Rule(int width, bool color);
-
-// How a column of Rows lines up. A flexible column narrows, down to ten
-// columns, when the table is too wide.
-struct TableColumn {
-	bool align_right = false;
-	bool flexible = false;
-};
-
-// A table cell, and the color it is painted.
-struct Styled {
-	std::string text;
-	const char* sgr = nullptr;
-};
-
-// rows as a table, each column as wide as its widest cell and two spaces
-// between them. A table wider than width narrows its flexible column,
-// cutting long cells short.
-std::string Rows(const std::vector<TableColumn>& columns,
-                 const std::vector<std::vector<Styled>>& rows, int width, bool color);
 
 }  // namespace catalist
 

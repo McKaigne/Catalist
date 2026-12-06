@@ -115,7 +115,7 @@ void PrintRows(App& app, const ListView& view, const std::vector<Entry>& shown, 
 		columns.push_back({});
 	columns.push_back({});
 	columns.push_back({.align_right = true});
-	app.out << output::Rows(columns, rows, app.columns, app.color);
+	std::cout << output::Rows(columns, rows, app.columns, app.color);
 }
 
 constexpr const char* kListOptions[] = {
@@ -132,14 +132,14 @@ std::string MenuNumber(const App& app, int n) {
 void PrintListMenu(App& app) {
 	constexpr int kRows = 5;
 	constexpr int kLabelWidth = 19;
-	app.out << "\n";
+	std::cout << "\n";
 	for (int row = 1; row <= kRows; ++row) {
 		int right = row < kRows ? row + kRows : 0;
-		app.out << std::format("  {}  {:<{}}  {}  {}\n", MenuNumber(app, row), kListOptions[row - 1],
-		                       kLabelWidth, MenuNumber(app, right),
-		                       right == 0 ? "Back" : kListOptions[right - 1]);
+		std::cout << std::format("  {}  {:<{}}  {}  {}\n", MenuNumber(app, row),
+		                         kListOptions[row - 1], kLabelWidth, MenuNumber(app, right),
+		                         right == 0 ? "Back" : kListOptions[right - 1]);
 	}
-	app.out << "\n";
+	std::cout << "\n";
 }
 
 // One row of the stats, its label in a column 22 wide.
@@ -161,12 +161,13 @@ void PrintStats(App& app, MediaType type) {
 	      WatchStatus::kDropped, WatchStatus::kPlanToWatch, WatchStatus::kRewatching}) {
 		int some = static_cast<int>(CountByStatus(list, status));
 		StatsRow(app, std::format("{} {}", StatusMark(status), StatusLabel(status, type)),
-		    std::format("{:<7}{}", some, output::Bar(some, count, kBarWidth, app.color)));
+		         std::format("{:<7}{}", some, output::Bar(some, count, kBarWidth, app.color)));
 	}
 	StatsRow(app, "Mean score",
-	    mean > 0.0 ? std::format("{:.2f}  {}", mean,
-	                             output::Paint(output::Stars(mean), output::kOrange, app.color))
-	               : "-");
+	         mean > 0.0
+	             ? std::format("{:.2f}  {}", mean,
+				               output::Paint(output::Stars(mean), output::kOrange, app.color))
+				 : "-");
 	StatsRow(app, anime ? "Episodes" : "Chapters", std::to_string(TotalProgress(list)));
 	if (not anime)
 		StatsRow(app, "Volumes", std::to_string(TotalVolumes(list)));
@@ -176,7 +177,7 @@ void PrintStats(App& app, MediaType type) {
 
 // Asks for a score to show only, 0 for unscored titles.
 void AskScoreFilter(App& app, ListView& view) {
-	auto text = AskText(app, "Score from 1 to 10, or 0 for no score (Enter to go back): ");
+	auto text = AskText("Score from 1 to 10, or 0 for no score (Enter to go back): ");
 	if (not text)
 		return;
 	auto number = ParseTyped(*text);
@@ -287,12 +288,12 @@ void ListScreen(App& app, MediaType type) {
 		ClearScreen(app);
 		DrawHeading(app, crumb);
 		std::string narrowed = Narrowed(view);
-		app.out << output::Paint(
-		               std::format("  {} of {} titles{}   Sorted by {}{}", shown.size(), total,
-					               narrowed.empty() ? "" : ": " + narrowed, SortLabel(view.sort),
-					               view.reversed ? ", reversed" : ""),
-		               output::kGray, app.color)
-		        << "\n\n";
+		std::cout << output::Paint(
+		                 std::format("  {} of {} titles{}   Sorted by {}{}", shown.size(), total,
+						             narrowed.empty() ? "" : ": " + narrowed, SortLabel(view.sort),
+						             view.reversed ? ", reversed" : ""),
+		                 output::kGray, app.color)
+		          << "\n\n";
 		if (shown.empty()) {
 			if (total == 0)
 				Note(app,
@@ -303,9 +304,9 @@ void ListScreen(App& app, MediaType type) {
 			PrintRows(app, view, shown, first, last);
 		}
 		if (pages > 1)
-			app.out << output::Paint(std::format("\n  Page {} of {}", view.page + 1, pages),
-			                         output::kGray, app.color)
-			        << "\n";
+			std::cout << output::Paint(std::format("\n  Page {} of {}", view.page + 1, pages),
+			                           output::kGray, app.color)
+			          << "\n";
 		PrintListMenu(app);
 		if (not notice.empty()) {
 			Warn(app, notice);
@@ -320,7 +321,7 @@ void ListScreen(App& app, MediaType type) {
 					notice = "There are no titles to open.";
 					break;
 				}
-				auto text = AskText(app, Prompt(app, "Title number (Enter to go back)"));
+				auto text = AskText(Prompt(app, "Title number (Enter to go back)"));
 				if (not text)
 					break;
 				auto row = ParseTyped(*text);
@@ -332,7 +333,7 @@ void ListScreen(App& app, MediaType type) {
 			}
 			case 2: {
 				auto text = AskText(
-				    app, Prompt(app, std::format("Search {} (Enter to go back)", TypeKey(type))));
+				    Prompt(app, std::format("Search {} (Enter to go back)", TypeKey(type))));
 				if (not text)
 					break;
 				ListView searched = view;

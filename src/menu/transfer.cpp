@@ -69,12 +69,13 @@ void PrintClashes(App& app, const Entry& mine, const std::vector<Clash>& clashes
 		width = std::max(width, each.yours.size());
 		field_width = std::max(field_width, each.field.size() + 1);
 	}
-	app.out << std::format("{} ({})\n", output::Paint(DisplayName(mine), output::kBold, app.color),
-	                       TypeKey(mine.type));
+	std::cout << std::format("{} ({})\n",
+	                         output::Paint(DisplayName(mine), output::kBold, app.color),
+	                         TypeKey(mine.type));
 	for (const auto& each : clashes)
-		app.out << std::format("  {:<{}} yours {:<{}}   file {}\n", each.field, field_width,
-		                       each.yours, width, each.file);
-	app.out << "\n";
+		std::cout << std::format("  {:<{}} yours {:<{}}   file {}\n", each.field, field_width,
+		                         each.yours, width, each.file);
+	std::cout << "\n";
 }
 
 // k keeps yours, f takes the file's, r and t do the same for every title left,
@@ -86,10 +87,10 @@ char AskClash(App& app) {
 	                          {'r', "Keep Rest"},
 	                          {'t', "File Rest"},
 	                          {'q', "Quit"}})
-		keys += std::format("{} {}  ", output::Paint(std::string(1, key), output::kPurple, app.color),
-		                    label);
+		keys += std::format("{} {}  ",
+		                    output::Paint(std::string(1, key), output::kPurple, app.color), label);
 	while (true) {
-		auto answer = ReadLine(app, keys.substr(0, keys.size() - 2) + ": ");
+		auto answer = ReadLine(keys.substr(0, keys.size() - 2) + ": ");
 		if (not answer)
 			return 'q';
 		std::string word = utf8::Lowercase(*answer);
@@ -172,13 +173,13 @@ std::string Gray(const App& app, const std::string& text) {
 void ShowPathHelp(App& app, MediaType type) {
 	std::error_code ignored;
 	std::string name = ExampleFile(type);
-	app.out << std::format("  A name alone means this folder: {}\n",
-	                       Gray(app, std::filesystem::current_path(ignored).string()))
-	        << std::format("  ~ means your home folder: {}\n\n", Gray(app, ExpandHome("~")))
-	        << "  For example:\n";
+	std::cout << std::format("  A name alone means this folder: {}\n",
+	                         Gray(app, std::filesystem::current_path(ignored).string()))
+	          << std::format("  ~ means your home folder: {}\n\n", Gray(app, ExpandHome("~")))
+	          << "  For example:\n";
 	for (const auto& path : {name, "~/Downloads/" + name, ExpandHome("~/Downloads/" + name)})
-		app.out << "    " << output::Paint(path, output::kPurple, app.color) << "\n";
-	app.out << "\n";
+		std::cout << "    " << output::Paint(path, output::kPurple, app.color) << "\n";
+	std::cout << "\n";
 }
 
 // A typed path made absolute, with ~ expanded.
@@ -192,12 +193,12 @@ std::string FullPath(const std::string& typed) {
 bool ImportFile(App& app, MediaType type, const std::string& heading) {
 	ClearScreen(app);
 	DrawHeading(app, heading);
-	app.out << std::format(
+	std::cout << std::format(
 	    "  Choose the {} list you exported from MyAnimeList, an .xml file.\n"
 	    "  If it ends in .xml.gz, unpack it first: gunzip {}.gz\n\n",
 	    TypeKey(type), ExampleFile(type));
 	ShowPathHelp(app, type);
-	auto typed = AskText(app, Prompt(app, "File to import (Enter to go back)"));
+	auto typed = AskText(Prompt(app, "File to import (Enter to go back)"));
 	if (not typed)
 		return false;
 	std::string path = FullPath(*typed);
@@ -260,11 +261,11 @@ bool ImportFile(App& app, MediaType type, const std::string& heading) {
 bool ExportList(App& app, MediaType type, const std::string& heading) {
 	ClearScreen(app);
 	DrawHeading(app, heading);
-	app.out << std::format(
+	std::cout << std::format(
 	    "  Saves your {} list as MyAnimeList XML, which AniList and MyAnimeList import.\n\n",
 	    TypeKey(type));
 	ShowPathHelp(app, type);
-	auto typed = AskText(app, Prompt(app, "File to save (Enter to go back)"));
+	auto typed = AskText(Prompt(app, "File to save (Enter to go back)"));
 	if (not typed)
 		return false;
 	std::string path = FullPath(*typed);

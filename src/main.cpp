@@ -45,7 +45,7 @@ int main(int argc, char*[]) {
 		return 1;
 	}
 
-	catalist::App app{db, std::cin, std::cout, catalist::LocalTime};
+	catalist::App app{db};
 	int columns = catalist::TerminalColumns();
 	const char* term = std::getenv("TERM");
 	bool plain = term and std::string(term) == "dumb";

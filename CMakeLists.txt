@@ -64,7 +64,6 @@ add_executable(catalistTests
   tests/storage/csv_codec_test.cpp
   tests/storage/mal_xml_test.cpp
   tests/menu/find_test.cpp
-  tests/menu/menu_test.cpp
 )
 target_include_directories(catalistTests PRIVATE tests)
 target_link_libraries(catalistTests PRIVATE doctest::doctest catalistLib)

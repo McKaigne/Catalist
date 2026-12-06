@@ -60,7 +60,7 @@ void CountOne(App& app, const Entry& title) {
 
 // Asks for a number and sets the count to it.
 void AskCount(App& app, const Entry& title, const std::string& prompt, CountField field) {
-	auto text = AskText(app, std::format("{} (Enter to go back): ", prompt));
+	auto text = AskText(std::format("{} (Enter to go back): ", prompt));
 	if (not text)
 		return;
 	auto number = ParseTyped(*text);
@@ -73,7 +73,7 @@ void AskCount(App& app, const Entry& title, const std::string& prompt, CountFiel
 
 // Asks for a score from 0 to 10 and sets it.
 void AskScore(App& app, const Entry& title) {
-	auto text = AskText(app, "Score from 0 to 10 (Enter to go back): ");
+	auto text = AskText("Score from 0 to 10 (Enter to go back): ");
 	if (not text)
 		return;
 	auto number = ParseTyped(*text);
@@ -100,7 +100,7 @@ void AskNewStatus(App& app, const Entry& title, const std::string& crumb) {
 
 // Asks for the start date, or the finish date: YYYY-MM-DD, today or none.
 void AskDate(App& app, const Entry& title, bool start) {
-	auto text = AskText(app, "Date as YYYY-MM-DD, today, or none (Enter to go back): ");
+	auto text = AskText("Date as YYYY-MM-DD, today, or none (Enter to go back): ");
 	if (not text)
 		return;
 	IsoDate today = app.Today();
@@ -119,7 +119,7 @@ void AskDate(App& app, const Entry& title, bool start) {
 
 // Asks for the name to show and sets it.
 void AskName(App& app, const Entry& title) {
-	auto name = AskText(app, "New name (Enter to go back): ");
+	auto name = AskText("New name (Enter to go back): ");
 	if (not name)
 		return;
 	ChangeTitle(app, title, SetTitle(title, *name, app.Today()));
@@ -195,7 +195,7 @@ void TitleScreen(App& app, const Entry& title) {
 		ClearScreen(app);
 		DrawHeading(app, crumb);
 		PrintCard(app, *current);
-		app.out << "\n";
+		std::cout << "\n";
 		DrawOptions(app,
 		            {one, "Set Progress", "Set Status", "Set Score", "Edit Details", "Remove"});
 		switch (ReadChoice(app, 6)) {

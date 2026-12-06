@@ -53,24 +53,24 @@ std::vector<FieldChange> ChangedFields(const Entry& was, const Entry& now) {
 }  // namespace
 
 void Fail(App& app, const std::string& message) {
-	app.out << output::Paint("Error:", output::kRed, app.color) << " " << message << "\n";
+	std::cout << output::Paint("Error:", output::kRed, app.color) << " " << message << "\n";
 }
 
 void Done(App& app, const std::string& message) {
-	app.out << output::Paint("OK", output::kGreen, app.color) << " " << message << "\n";
+	std::cout << output::Paint("OK", output::kGreen, app.color) << " " << message << "\n";
 }
 
 void Warn(App& app, const std::string& message) {
-	app.out << output::Paint("!", output::kOrange, app.color) << " " << message << "\n";
+	std::cout << output::Paint("!", output::kOrange, app.color) << " " << message << "\n";
 }
 
 void Note(App& app, const std::string& message) {
-	app.out << output::Paint("-", output::kPurple, app.color) << " " << message << "\n";
+	std::cout << output::Paint("-", output::kPurple, app.color) << " " << message << "\n";
 }
 
 void ClearScreen(App& app) {
 	if (app.clear_screen)
-		app.out << "\x1b[H\x1b[2J";
+		std::cout << "\x1b[H\x1b[2J";
 }
 
 void DrawLogo(App& app) {
@@ -80,10 +80,10 @@ void DrawLogo(App& app) {
 	std::string art = big ? logo::kBig : logo::kMini;
 	for (size_t start = 1, end; start < art.size(); start = end + 1) {
 		end = art.find('\n', start);
-		app.out << output::Paint(art.substr(start, end - start), output::kPurple, app.color)
-		        << "\n";
+		std::cout << output::Paint(art.substr(start, end - start), output::kPurple, app.color)
+		          << "\n";
 	}
-	app.out << "\n";
+	std::cout << "\n";
 }
 
 void DrawHeading(App& app, const std::string& heading) {
@@ -101,11 +101,11 @@ void DrawHeading(App& app, const std::string& heading) {
 		start = end + separator.size();
 	}
 	int width = std::min(app.columns, std::max(utf8::Width(heading), logo::kMiniWidth));
-	app.out << drawn << "\n" << output::Rule(width, app.color) << "\n\n";
+	std::cout << drawn << "\n" << output::Rule(width, app.color) << "\n\n";
 }
 
 void DrawOption(App& app, int number, int digits, const std::string& label) {
-	app.out << std::format(
+	std::cout << std::format(
 	    "  {}  {}\n",
 	    output::Paint(std::format("{:>{}}", number, digits), output::kPurple, app.color), label);
 }
@@ -115,7 +115,7 @@ void DrawOptions(App& app, const std::vector<std::string>& items, const std::str
 	for (size_t i = 0; i < items.size(); ++i)
 		DrawOption(app, static_cast<int>(i + 1), digits, items[i]);
 	DrawOption(app, 0, digits, leave);
-	app.out << "\n";
+	std::cout << "\n";
 }
 
 void DrawMenu(App& app, const std::string& heading, const std::vector<std::string>& items) {
@@ -124,8 +124,8 @@ void DrawMenu(App& app, const std::string& heading, const std::vector<std::strin
 }
 
 void CardRow(App& app, const std::string& label, const std::string& value, int width) {
-	app.out << "  " << output::Paint(std::format("{:<{}}", label, width), output::kDim, app.color)
-	        << value << "\n";
+	std::cout << "  " << output::Paint(std::format("{:<{}}", label, width), output::kDim, app.color)
+	          << value << "\n";
 }
 
 const char* StatusColor(WatchStatus status) {

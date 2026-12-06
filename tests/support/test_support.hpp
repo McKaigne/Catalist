@@ -1,7 +1,6 @@
 #ifndef CATALIST_TESTS_SUPPORT_TEST_SUPPORT_HPP_
 #define CATALIST_TESTS_SUPPORT_TEST_SUPPORT_HPP_
 
-#include <ctime>
 #include <filesystem>
 #include <functional>
 #include <map>
@@ -111,7 +110,6 @@ private:
 [[nodiscard]] EntryBuilder MakeEntry();
 
 [[nodiscard]] IsoDate TestToday();
-[[nodiscard]] std::tm TestClock();
 
 [[nodiscard]] Entry FindTitle(const Catalogue& db, MediaType type, const std::string& title);
 

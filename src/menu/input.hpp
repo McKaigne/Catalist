@@ -19,11 +19,11 @@ namespace catalist {
 
 // Shows the prompt and reads a line, without the spaces around it. Nothing
 // when the input has ended.
-[[nodiscard]] std::optional<std::string> ReadLine(App& app, const std::string& prompt);
+[[nodiscard]] std::optional<std::string> ReadLine(const std::string& prompt);
 
 // Like ReadLine, but nothing on an empty answer too, which is how a prompt
 // is left.
-[[nodiscard]] std::optional<std::string> AskText(App& app, const std::string& prompt);
+[[nodiscard]] std::optional<std::string> AskText(const std::string& prompt);
 
 // Asks a yes or no question. Only y or yes, in any case, is yes.
 [[nodiscard]] bool AskYes(App& app, const std::string& question);

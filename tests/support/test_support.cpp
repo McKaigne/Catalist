@@ -55,16 +55,6 @@ IsoDate TestToday() {
 	return RequireDate("2026-10-20");
 }
 
-std::tm TestClock() {
-	std::tm local{};
-	local.tm_year = 2026 - 1900;
-	local.tm_mon = 10 - 1;
-	local.tm_mday = 20;
-	local.tm_hour = 21;
-	local.tm_min = 30;
-	return local;
-}
-
 std::string ReadText(const std::filesystem::path& file) {
 	return ReadFile(file).value_or("");
 }

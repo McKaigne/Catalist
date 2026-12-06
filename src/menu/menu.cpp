@@ -30,9 +30,9 @@ void DrawHome(App& app) {
 	for (const auto* list : {&anime, &manga})
 		open += CountByStatus(*list, WatchStatus::kWatching) +
 		        CountByStatus(*list, WatchStatus::kRewatching);
-	app.out << std::format("  {}    {}    {}\n", Total(app, anime.size(), "anime"),
-	                       Total(app, manga.size(), "manga"), Total(app, open, "in progress"))
-	        << output::Rule(std::min(app.columns, 80), app.color) << "\n\n";
+	std::cout << std::format("  {}    {}    {}\n", Total(app, anime.size(), "anime"),
+	                         Total(app, manga.size(), "manga"), Total(app, open, "in progress"))
+	          << output::Rule(std::min(app.columns, 80), app.color) << "\n\n";
 	if (anime.empty() and manga.empty())
 		Note(app,
 		     "Your lists are empty. Open Anime or Manga and choose 6 to add a title, or "
@@ -61,7 +61,7 @@ int RunMenu(App& app) {
 				break;
 		}
 	} while (choice != 0);
-	app.out << output::Paint("Goodbye!", output::kPink, app.color) << "\n";
+	std::cout << output::Paint("Goodbye!", output::kPink, app.color) << "\n";
 	return 0;
 }
 

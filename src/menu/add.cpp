@@ -14,7 +14,7 @@ namespace {
 
 // Nothing on an empty answer; asks again until the answer is a whole number.
 std::optional<int> AskNumber(App& app, const std::string& text, int highest = 0) {
-	while (auto answer = AskText(app, Prompt(app, text))) {
+	while (auto answer = AskText(Prompt(app, text))) {
 		auto number = ParseTyped(*answer);
 		if (number and (highest == 0 or *number <= highest))
 			return number;
@@ -38,7 +38,7 @@ void AddScreen(App& app, MediaType type) {
 	bool anime = type == MediaType::kAnime;
 	ClearScreen(app);
 	DrawHeading(app, crumb);
-	auto name = AskText(app, Prompt(app, "Title (Enter to go back)"));
+	auto name = AskText(Prompt(app, "Title (Enter to go back)"));
 	if (not name)
 		return;
 	if (auto mine = app.db.FindByName(type, *name)) {

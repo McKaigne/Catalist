@@ -17,14 +17,6 @@ inline constexpr const char* kHeader =
     "id,type,title,english_title,status,score,progress,total_units,volumes,total_volumes,"
     "rewatched,start_date,finish_date,updated_at,changed_at,mal_id,format";
 
-// The headers older versions wrote: with an anilist_id column after mal_id,
-// and the oldest without format. Such a file still loads.
-inline constexpr const char* kHeaderWithAnilist =
-    "id,type,title,english_title,status,score,progress,total_units,volumes,total_volumes,"
-    "rewatched,start_date,finish_date,updated_at,changed_at,mal_id,anilist_id,format";
-inline constexpr const char* kHeaderWithoutFormat =
-    "id,type,title,english_title,status,score,progress,total_units,volumes,total_volumes,"
-    "rewatched,start_date,finish_date,updated_at,changed_at,mal_id,anilist_id";
 
 // A field as CSV writes it: in quotes, with its quotes doubled, when it
 // holds a comma, a quote or a line break.
@@ -42,10 +34,6 @@ inline constexpr const char* kHeaderWithoutFormat =
 // over.
 [[nodiscard]] std::optional<Entry> DecodeEntry(const std::vector<std::string>& fields);
 
-// The fields of a row an older version wrote, in kHeader's layout: the
-// anilist_id field dropped, and an empty format added when it had none.
-[[nodiscard]] std::vector<std::string> UpgradeFields(std::vector<std::string> fields,
-                                                     const std::string& header);
 
 // A title as a row of the CSV file, its fields in kHeader's order.
 [[nodiscard]] std::string EncodeEntry(const Entry& row);

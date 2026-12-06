@@ -123,17 +123,6 @@ std::optional<Entry> DecodeEntry(const std::vector<std::string>& fields) {
 	return row;
 }
 
-std::vector<std::string> UpgradeFields(std::vector<std::string> fields, const std::string& header) {
-	bool with_anilist = header == kHeaderWithAnilist and fields.size() == kFields + 1;
-	bool without_format = header == kHeaderWithoutFormat and fields.size() == kFields;
-	if (not with_anilist and not without_format)
-		return fields;
-	fields.erase(fields.begin() + 16);  // anilist_id
-	if (without_format)
-		fields.push_back("");
-	return fields;
-}
-
 std::string EncodeEntry(const Entry& e) {
 	return std::format("{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}", e.id, TypeKey(e.type),
 	                   EscapeField(e.title), EscapeField(e.english_title), StatusKey(e.status),

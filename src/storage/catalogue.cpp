@@ -148,16 +148,13 @@ bool Catalogue::Load(std::string& error) {
 	}
 
 	auto records = csv_codec::SplitRecords(*text);
-	if (records.empty() or
-	    (records[0] != csv_codec::kHeader and records[0] != csv_codec::kHeaderWithAnilist and
-	     records[0] != csv_codec::kHeaderWithoutFormat)) {
+	if (records.empty() or records[0] != csv_codec::kHeader) {
 		error = std::format("{} is not a Catalist list, or was saved by an older version",
 		                    file_.string());
 		return false;
 	}
 	for (size_t i = 1; i < records.size(); ++i) {
-		auto fields = csv_codec::UpgradeFields(csv_codec::SplitFields(records[i]), records[0]);
-		auto row = csv_codec::DecodeEntry(fields);
+		auto row = csv_codec::DecodeEntry(csv_codec::SplitFields(records[i]));
 		if (not row or FindById(GetList(row->type), row->id)) {
 			error = std::format("{}: row {} is damaged; fix it or restore the file", file_.string(),
 			                    i);

@@ -105,10 +105,12 @@ TEST_CASE_FIXTURE(catalist::test::InTempDir, "Catalogue::Load examples") {
 	Catalogue db("catalist.csv");
 	db.AddEntry({.mal_id = 46102, .title = "Odd Taxi", .status = WatchStatus::kWatching});
 	db.AddEntry({.title = "Dandadan", .status = WatchStatus::kPlanToWatch});
-	EXAMPLE(db.Load(), "false");
+	std::string error;
+	EXAMPLE(db.Load(error), "true");
 	EXAMPLE(db.GetEntries(MediaType::kAnime), "{}");
 	(void)WriteFile("catalist.csv", std::string(csv_codec::kHeader) + "\n1,anime,Odd Taxi\n");
-	EXAMPLE(db.Load(), "error \"catalist.csv: row 1 is damaged; fix it or restore the file\"");
+	EXAMPLE(db.Load(error), "false");
+	EXAMPLE(error, "\"catalist.csv: row 1 is damaged; fix it or restore the file\"");
 }
 
 TEST_CASE_FIXTURE(catalist::test::InTempDir, "Catalogue::Save examples") {
@@ -117,6 +119,7 @@ TEST_CASE_FIXTURE(catalist::test::InTempDir, "Catalogue::Save examples") {
 	db.AddEntry({.mal_id = 46102, .title = "Odd Taxi", .status = WatchStatus::kWatching});
 	db.AddEntry({.title = "Dandadan", .status = WatchStatus::kPlanToWatch});
 	EXAMPLE(db.Save("2026-10-20 21:30:00"), "true");
-	EXAMPLE(db.Load(), "true");
+	std::string error;
+	EXAMPLE(db.Load(error), "true");
 	EXAMPLE(db.GetById(MediaType::kAnime, 2), "{\"Dandadan\" planned 0/?, id 2, changed 2026-10-20 21:30:00}");
 }

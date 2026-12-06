@@ -210,7 +210,8 @@ TEST_CASE_FIXTURE(MenuFixture, "menu shows the English name, and romaji only on 
 	Seed();
 	{
 		catalist::Catalogue db("catalist.csv");
-		REQUIRE(db.Load().value());
+		std::string error;
+		REQUIRE(db.Load(error));
 		auto frieren = *db.GetById(MediaType::kAnime, 1);
 		frieren.english_title = "Frieren: Beyond Journey's End";
 		db.UpdateEntry(frieren);

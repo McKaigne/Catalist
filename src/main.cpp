@@ -36,9 +36,9 @@ int main(int argc, char*[]) {
 	}
 
 	catalist::Catalogue db(ListFile());
-	auto loaded = db.Load();
-	if (not loaded.has_value()) {
-		std::cerr << "Error: " << loaded.error() << "\n";
+	std::string error;
+	if (not db.Load(error)) {
+		std::cerr << "Error: " << error << "\n";
 		return 1;
 	}
 

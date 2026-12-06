@@ -7,7 +7,6 @@
 #include <vector>
 
 #include "core/entry.hpp"
-#include "core/result.hpp"
 
 namespace catalist {
 
@@ -50,9 +49,10 @@ public:
 	// The CSV file.
 	[[nodiscard]] const std::filesystem::path& file() const { return file_; }
 
-	// Reads the file, in place of the lists. False when there is no file yet.
-	// Fails on a damaged file, naming the row.
-	[[nodiscard]] Result<bool> Load();
+	// Reads the file, in place of the lists. With no file yet the lists are
+	// empty, which is not an error. False when the file cannot be read or is
+	// damaged, with the reason, naming the row, in error.
+	[[nodiscard]] bool Load(std::string& error);
 
 	// Writes the CSV, stamping each title changed since the last load or save.
 	// When the write fails, the lists go back to what the file holds.

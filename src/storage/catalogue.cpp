@@ -1,6 +1,5 @@
 #include "storage/catalogue.hpp"
 
-#include <algorithm>
 #include <format>
 #include <utility>
 
@@ -14,9 +13,10 @@ namespace {
 
 // The title with the id, or nullptr.
 const Entry* FindById(const std::vector<Entry>& list, int id) {
-	auto found =
-	    std::find_if(list.begin(), list.end(), [id](const Entry& e) { return e.id == id; });
-	return found == list.end() ? nullptr : &*found;
+	for (const auto& each : list)
+		if (each.id == id)
+			return &each;
+	return nullptr;
 }
 
 // Whether the title or English title folds to folded.
@@ -27,9 +27,11 @@ bool NamedAs(const Entry& existing, const std::string& folded) {
 
 // One more than the highest id, or 1.
 int NextId(const std::vector<Entry>& list) {
-	auto highest = std::max_element(list.begin(), list.end(),
-	                                [](const Entry& a, const Entry& b) { return a.id < b.id; });
-	return highest == list.end() ? 1 : highest->id + 1;
+	int highest = 0;
+	for (const auto& each : list)
+		if (each.id > highest)
+			highest = each.id;
+	return highest + 1;
 }
 
 // Stamps the titles that are new or differ from the saved ones.
@@ -108,46 +110,53 @@ std::optional<Entry> Catalogue::FindByMalId(MediaType type, int mal_id) const {
 }
 
 bool Catalogue::UpdateEntry(const Entry& changed) {
-	auto& list = GetList(changed.type);
-	auto found = std::find_if(list.begin(), list.end(),
-	                          [&changed](const Entry& e) { return e.id == changed.id; });
-	if (found == list.end())
-		return false;
-	*found = changed;
-	return true;
+	for (auto& each : GetList(changed.type)) {
+		if (each.id == changed.id) {
+			each = changed;
+			return true;
+		}
+	}
+	return false;
 }
 
 bool Catalogue::RemoveEntry(MediaType type, int id) {
 	auto& list = GetList(type);
-	auto found =
-	    std::find_if(list.begin(), list.end(), [id](const Entry& e) { return e.id == id; });
-	if (found == list.end())
-		return false;
-	list.erase(found);
-	return true;
+	for (size_t i = 0; i < list.size(); ++i) {
+		if (list[i].id == id) {
+			list.erase(list.begin() + static_cast<long>(i));
+			return true;
+		}
+	}
+	return false;
 }
 
-Result<bool> Catalogue::Load() {
+bool Catalogue::Load(std::string& error) {
 	anime_.clear();
 	manga_.clear();
 	savedAnime_.clear();
 	savedManga_.clear();
 	std::error_code ignored;
 	if (not std::filesystem::exists(file_, ignored))
-		return false;
+		return true;
 	auto text = ReadFile(file_);
-	if (not text)
-		return std::unexpected(std::format("cannot read {}", file_.string()));
+	if (not text) {
+		error = std::format("cannot read {}", file_.string());
+		return false;
+	}
 
 	auto records = csv_codec::SplitRecords(*text);
-	if (records.empty() or records[0] != csv_codec::kHeader)
-		return std::unexpected(std::format(
-		    "{} is not a Catalist list, or was saved by an older version", file_.string()));
+	if (records.empty() or records[0] != csv_codec::kHeader) {
+		error = std::format("{} is not a Catalist list, or was saved by an older version",
+		                    file_.string());
+		return false;
+	}
 	for (size_t i = 1; i < records.size(); ++i) {
 		auto row = csv_codec::DecodeEntry(csv_codec::SplitFields(records[i]));
-		if (not row or FindById(GetList(row->type), row->id))
-			return std::unexpected(std::format("{}: row {} is damaged; fix it or restore the file",
-			                                   file_.string(), i));
+		if (not row or FindById(GetList(row->type), row->id)) {
+			error = std::format("{}: row {} is damaged; fix it or restore the file", file_.string(),
+			                    i);
+			return false;
+		}
 		GetList(row->type).push_back(*row);
 	}
 	savedAnime_ = anime_;

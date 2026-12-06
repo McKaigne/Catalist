@@ -36,7 +36,8 @@ struct MenuFixture : catalist::test::TempDirFixture {
 
 	int Run(const std::string& typed) {
 		catalist::Catalogue db("catalist.csv");
-		REQUIRE(db.Load().has_value());
+		std::string error;
+		REQUIRE(db.Load(error));
 		std::istringstream in_stream(typed);
 		std::ostringstream out_stream;
 		catalist::App app{db, in_stream, out_stream, TestClock};
@@ -48,13 +49,15 @@ struct MenuFixture : catalist::test::TempDirFixture {
 
 	std::vector<catalist::Entry> Saved(MediaType type) {
 		catalist::Catalogue db("catalist.csv");
-		REQUIRE(db.Load().has_value());
+		std::string error;
+		REQUIRE(db.Load(error));
 		return db.GetEntries(type);
 	}
 
 	catalist::Entry SavedTitle(MediaType type, const std::string& title) {
 		catalist::Catalogue db("catalist.csv");
-		REQUIRE(db.Load().has_value());
+		std::string error;
+		REQUIRE(db.Load(error));
 		return catalist::test::FindTitle(db, type, title);
 	}
 

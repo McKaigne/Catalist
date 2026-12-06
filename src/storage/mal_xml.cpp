@@ -9,23 +9,25 @@ namespace catalist::mal_xml {
 
 namespace {
 
+// Replaces every from in text with to.
+void ReplaceAll(std::string& text, const std::string& from, const std::string& to) {
+	size_t pos = text.find(from);
+	while (pos != std::string::npos) {
+		text.replace(pos, from.length(), to);
+		pos = text.find(from, pos + to.length());
+	}
+}
+
 // text with &lt; &gt; &quot; &#039; &apos; and &amp; turned back into what
 // they stand for.
 std::string DecodeXmlEntities(std::string text) {
-	auto replace_all = [&](const std::string& from, const std::string& to) {
-		size_t pos = 0;
-		while ((pos = text.find(from, pos)) != std::string::npos) {
-			text.replace(pos, from.length(), to);
-			pos += to.length();
-		}
-	};
-	replace_all("&lt;", "<");
-	replace_all("&gt;", ">");
-	replace_all("&quot;", "\"");
-	replace_all("&#039;", "'");
-	replace_all("&apos;", "'");
+	ReplaceAll(text, "&lt;", "<");
+	ReplaceAll(text, "&gt;", ">");
+	ReplaceAll(text, "&quot;", "\"");
+	ReplaceAll(text, "&#039;", "'");
+	ReplaceAll(text, "&apos;", "'");
 	// Last, so "&amp;lt;" stays the text "&lt;".
-	replace_all("&amp;", "&");
+	ReplaceAll(text, "&amp;", "&");
 	return text;
 }
 

@@ -17,7 +17,6 @@
 
 #include "core/date.hpp"
 #include "core/entry.hpp"
-#include "core/result.hpp"
 #include "menu/app.hpp"
 #include "storage/catalogue.hpp"
 #include "support/test_support.hpp"
@@ -152,14 +151,12 @@ std::string Show(const std::vector<T>& values) {
 	return shown + "}";
 }
 
-template <typename T>
-std::string Show(const Result<T>& result) {
-	return result ? Show(*result) : "error " + Show(result.error());
-}
-
 // An App on a list in the working folder, given what the user types.
 struct Terminal {
-	explicit Terminal(const std::string& typed = "") : in(typed) { (void)db.Load(); }
+	explicit Terminal(const std::string& typed = "") : in(typed) {
+		std::string error;
+		(void)db.Load(error);
+	}
 
 	// What was printed since the last call.
 	std::string Printed() {

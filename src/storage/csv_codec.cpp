@@ -18,6 +18,25 @@ bool ReadDate(const std::string& field, std::optional<IsoDate>& date) {
 	return field.empty() or date.has_value();
 }
 
+// Reads a number field into number. False when it is not a whole number.
+bool ReadNumber(const std::string& field, int& number) {
+	std::optional<int> parsed = ParseNumber(field);
+	if (not parsed)
+		return false;
+	number = *parsed;
+	return true;
+}
+
+// Adds the record read so far to records, without a \r left by a Windows
+// line ending, and starts the next one. An empty record is skipped.
+void FinishRecord(std::vector<std::string>& records, std::string& record) {
+	if (not record.empty() and record.back() == '\r')
+		record.pop_back();
+	if (not record.empty())
+		records.push_back(record);
+	record.clear();
+}
+
 }  // namespace
 
 std::string EscapeField(const std::string& field) {
@@ -37,22 +56,15 @@ std::vector<std::string> SplitRecords(std::string_view text) {
 	std::vector<std::string> records;
 	std::string record;
 	bool in_quotes = false;
-	auto finish = [&] {
-		if (not record.empty() and record.back() == '\r')
-			record.pop_back();
-		if (not record.empty())
-			records.push_back(record);
-		record.clear();
-	};
 	for (char c : text) {
 		if (c == '"')
 			in_quotes = not in_quotes;
 		if (c == '\n' and not in_quotes)
-			finish();
+			FinishRecord(records, record);
 		else
 			record += c;
 	}
-	finish();
+	FinishRecord(records, record);
 	return records;
 }
 
@@ -96,18 +108,14 @@ std::optional<Entry> DecodeEntry(const std::vector<std::string>& fields) {
 	row.status = *status;
 	row.format = *format;
 	row.changed_at = fields[14];
-	const std::pair<size_t, int*> counts[] = {
-	    {0, &row.id},      {5, &row.score},         {6, &row.progress},   {7, &row.total_units},
-	    {8, &row.volumes}, {9, &row.total_volumes}, {10, &row.rewatched}, {15, &row.mal_id}};
-	for (const auto& [column, value] : counts) {
-		auto number = ParseNumber(fields[column]);
-		if (not number)
-			return std::nullopt;
-		*value = *number;
-	}
+	bool numbers = ReadNumber(fields[0], row.id) and ReadNumber(fields[5], row.score) and
+	               ReadNumber(fields[6], row.progress) and
+	               ReadNumber(fields[7], row.total_units) and ReadNumber(fields[8], row.volumes) and
+	               ReadNumber(fields[9], row.total_volumes) and
+	               ReadNumber(fields[10], row.rewatched) and ReadNumber(fields[15], row.mal_id);
 	bool dates = ReadDate(fields[11], row.start_date) and ReadDate(fields[12], row.finish_date) and
 	             ReadDate(fields[13], row.updated_at);
-	if (not dates or row.id == 0 or row.score > 10)
+	if (not numbers or not dates or row.id == 0 or row.score > 10)
 		return std::nullopt;
 	return row;
 }

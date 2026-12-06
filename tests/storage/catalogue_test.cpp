@@ -28,7 +28,9 @@ bool Has(const std::string& text, const std::string& part) {
 TEST_CASE_FIXTURE(TempDirFixture, "catalogue saves both lists to one csv and reads them back") {
 	auto file = TempDir() / "catalist.csv";
 	Catalogue db(file);
-	CHECK(db.Load().value() == false);
+	std::string error;
+	CHECK(db.Load(error));
+	CHECK(db.GetEntries(MediaType::kAnime).empty());
 	CHECK_FALSE(std::filesystem::exists(file));
 	db.AddEntry(MakeEntry()
 	                .MalId(7)
@@ -50,7 +52,7 @@ TEST_CASE_FIXTURE(TempDirFixture, "catalogue saves both lists to one csv and rea
 	CHECK_FALSE(std::filesystem::exists(TempDir() / "catalist.csv.tmp"));
 
 	Catalogue again(file);
-	CHECK(again.Load().value());
+	CHECK(again.Load(error));
 	CHECK(again.GetEntries(MediaType::kAnime) == db.GetEntries(MediaType::kAnime));
 	CHECK(again.GetEntries(MediaType::kManga) == db.GetEntries(MediaType::kManga));
 	CHECK(again.GetById(MediaType::kAnime, 1)->changed_at == kStamp);
@@ -65,7 +67,9 @@ TEST_CASE_FIXTURE(TempDirFixture, "catalogue refuses a damaged file and leaves i
 	          "\n1,anime,T,,planned,0,0,0,0,0,0,,,,,0,\n1,anime,U,,planned,0,0,0,0,0,0,,,,,0,\n"}) {
 		WriteText(file, text);
 		Catalogue db(file);
-		CHECK_FALSE(db.Load().has_value());
+		std::string error;
+		CHECK_FALSE(db.Load(error));
+		CHECK_FALSE(error.empty());
 		CHECK(ReadText(file) == text);
 	}
 }

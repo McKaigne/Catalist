@@ -1,6 +1,6 @@
-// The rules core/entry.hpp declares, chiefly the status and date rules of
-// DECISIONS.org section 5: a finish date only when completed, counting up to
-// the total, and what changing the status does.
+// The rules core/entry.hpp declares, chiefly the status and date rules: a
+// finish date only when completed, counting up to the total, and what
+// changing the status does.
 
 #include "core/entry.hpp"
 

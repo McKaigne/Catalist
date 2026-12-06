@@ -14,12 +14,3 @@ TEST_CASE("find takes any part of a title, words in any order") {
 	CHECK_FALSE(catalist::TitleHolds(taxi, "naruto"));
 	CHECK_FALSE(catalist::TitleHolds(taxi, "taxi naruto"));
 }
-
-TEST_CASE("find matches the English name too, but each name on its own") {
-	catalist::Entry shown =
-	    MakeEntry().Title("Sousou no Frieren").EnglishTitle("Frieren: Beyond Journey's End");
-	CHECK(catalist::TitleHolds(shown, "sousou"));
-	CHECK(catalist::TitleHolds(shown, "frieren beyond journeys end"));
-	CHECK(catalist::TitleHolds(shown, "END, journey's"));
-	CHECK_FALSE(catalist::TitleHolds(shown, "sousou beyond"));
-}

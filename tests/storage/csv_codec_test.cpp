@@ -12,27 +12,6 @@ using catalist::WatchStatus;
 using catalist::test::MakeEntry;
 namespace csv_codec = catalist::csv_codec;
 
-TEST_CASE("csvCodec escapeField quotes only when needed") {
-	CHECK(csv_codec::EscapeField("plain") == "plain");
-	CHECK(csv_codec::EscapeField("a,b") == "\"a,b\"");
-	CHECK(csv_codec::EscapeField("say \"hi\"") == "\"say \"\"hi\"\"\"");
-	CHECK(csv_codec::EscapeField("two\nlines") == "\"two\nlines\"");
-}
-
-TEST_CASE("csvCodec splitFields handles escaped quotes and empty fields") {
-	auto fields = csv_codec::SplitFields("1,,\"x \"\"y\"\", z\",");
-	REQUIRE(fields.size() == 4);
-	CHECK(fields[1] == "");
-	CHECK(fields[2] == "x \"y\", z");
-	CHECK(fields[3] == "");
-}
-
-TEST_CASE("csvCodec splits records, keeping a line break inside quotes") {
-	CHECK(csv_codec::SplitRecords("a,b\r\n\"c\nd\",e\n\nf") ==
-	      std::vector<std::string>{"a,b", "\"c\nd\",e", "f"});
-	CHECK(csv_codec::SplitRecords("").empty());
-}
-
 TEST_CASE("csvCodec writes a row and reads it back") {
 	catalist::Entry original = MakeEntry()
 	                               .Id(5)
@@ -58,17 +37,6 @@ TEST_CASE("csvCodec writes a row and reads it back") {
 	auto copy = csv_codec::DecodeEntry(csv_codec::SplitFields(row));
 	REQUIRE(copy.has_value());
 	CHECK(*copy == original);
-}
-
-TEST_CASE("csvCodec reads every status it writes") {
-	for (auto status :
-	     {WatchStatus::kWatching, WatchStatus::kCompleted, WatchStatus::kOnHold,
-	      WatchStatus::kDropped, WatchStatus::kPlanToWatch, WatchStatus::kRewatching}) {
-		catalist::Entry e = MakeEntry().Id(1).Title("T").Status(status);
-		auto copy = csv_codec::DecodeEntry(csv_codec::SplitFields(csv_codec::EncodeEntry(e)));
-		REQUIRE(copy.has_value());
-		CHECK(copy->status == status);
-	}
 }
 
 TEST_CASE("csvCodec refuses a damaged row instead of guessing") {

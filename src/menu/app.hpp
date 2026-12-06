@@ -17,9 +17,7 @@
 namespace catalist {
 
 // What the menus run on: the lists, where typing comes from and the screen
-// goes, the clock, and how the terminal draws. The examples run on a
-// Terminal from tests/support/show.hpp, whose typing is given, whose clock
-// reads 2026-10-20 21:30, and whose Printed() is what was drawn.
+// goes, the clock, and how the terminal draws.
 
 struct App {
 	Catalogue& db;

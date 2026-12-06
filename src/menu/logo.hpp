@@ -1,3 +1,6 @@
+// The Catalist logo, in a big and a mini size for narrower terminals. Used
+// by menu/common.cpp.
+
 #ifndef CATALIST_MENU_LOGO_HPP_
 #define CATALIST_MENU_LOGO_HPP_
 

@@ -1,3 +1,6 @@
+// TitleHolds, the search match: every typed word in the name, in any order.
+// Used by menu/list.cpp.
+
 #ifndef CATALIST_MENU_FIND_HPP_
 #define CATALIST_MENU_FIND_HPP_
 

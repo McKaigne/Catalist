@@ -1,3 +1,6 @@
+// Reading and writing a MyAnimeList XML export, anime or manga. Used by
+// menu/transfer.cpp.
+
 #ifndef CATALIST_STORAGE_MAL_XML_HPP_
 #define CATALIST_STORAGE_MAL_XML_HPP_
 

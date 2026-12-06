@@ -1,3 +1,6 @@
+// 6 Add on a list: asks for the name, the total, a status and the
+// progress. A title already in the list is named, and nothing is added.
+
 #include <format>
 
 #include "menu/common.hpp"

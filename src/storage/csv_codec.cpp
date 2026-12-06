@@ -1,3 +1,6 @@
+// Turning titles into CSV rows and back, checking every field as it is
+// read.
+
 #include "storage/csv_codec.hpp"
 
 #include <format>

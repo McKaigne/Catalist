@@ -1,3 +1,5 @@
+// The search match menu/find.hpp declares.
+
 #include "menu/find.hpp"
 
 #include "core/text.hpp"

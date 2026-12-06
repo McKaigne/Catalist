@@ -1,3 +1,6 @@
+// Printing: ANSI colours, stars for a score, bars, rules and aligned
+// tables. Used by the screens and menu/common.cpp and menu/input.cpp.
+
 #ifndef CATALIST_MENU_OUTPUT_HPP_
 #define CATALIST_MENU_OUTPUT_HPP_
 

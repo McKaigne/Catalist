@@ -1,3 +1,6 @@
+// 3 Import & Export: reads a MyAnimeList XML export, asking about each
+// title that clashes with yours, and writes one.
+
 #include <algorithm>
 #include <filesystem>
 #include <format>

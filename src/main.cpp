@@ -1,3 +1,6 @@
+// Where Catalist starts: finds catalist.csv, loads it (exit 1 when it is
+// damaged), works out colour and width, and runs the menu in menu/menu.cpp.
+
 #include <clocale>
 #include <cstdlib>
 #include <filesystem>

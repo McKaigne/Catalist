@@ -1,3 +1,7 @@
+// Entry, one anime or manga title, with its type, status and format, and
+// the rules for changing it: progress, status, score, dates and imports.
+// The base of the program: core, menu and storage all include it.
+
 #ifndef CATALIST_CORE_ENTRY_HPP_
 #define CATALIST_CORE_ENTRY_HPP_
 

@@ -1,3 +1,7 @@
+// IsoDate, one calendar day written YYYY-MM-DD, and StampOf, the time a
+// saved change gets. Used by core/entry.hpp, menu/app.hpp, menu/output.hpp
+// and system.hpp.
+
 #ifndef CATALIST_CORE_DATE_HPP_
 #define CATALIST_CORE_DATE_HPP_
 

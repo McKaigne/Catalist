@@ -1,3 +1,6 @@
+// The file, clock and terminal calls system.hpp declares. A file is written
+// to a .tmp copy first and renamed, so a crash never leaves half a file.
+
 #include "system.hpp"
 
 #include <sys/ioctl.h>

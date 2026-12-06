@@ -1,3 +1,6 @@
+// The printing helpers menu/output.hpp declares, including how table
+// columns share the terminal's width.
+
 #include "menu/output.hpp"
 
 #include <algorithm>

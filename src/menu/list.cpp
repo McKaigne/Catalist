@@ -1,3 +1,7 @@
+// The Anime or Manga list screen: the rows, page by page, and its menu: 1
+// Open a Title, 2 Search, 3 Filter, 4 Sort, 5 Clear Search/Filter, 6 Add,
+// 7 Stats, 8 Next Page, 9 Previous Page, 0 Back.
+
 #include <algorithm>
 #include <format>
 

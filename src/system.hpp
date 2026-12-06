@@ -1,3 +1,7 @@
+// What talks to the operating system: reading and writing files, the home
+// folder, the local time and the terminal. Used by main.cpp,
+// storage/catalogue.cpp and menu/transfer.cpp.
+
 #ifndef CATALIST_SYSTEM_HPP_
 #define CATALIST_SYSTEM_HPP_
 

@@ -1,3 +1,6 @@
+// The MyAnimeList XML reader and writer storage/mal_xml.hpp declares, with
+// the tags each list uses.
+
 #include "storage/mal_xml.hpp"
 
 #include <algorithm>

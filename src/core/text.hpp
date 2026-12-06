@@ -1,3 +1,7 @@
+// Text helpers: UTF-8 characters and how wide they print, cutting a name to
+// fit, folding names so searches ignore case and punctuation, and reading a
+// typed number. Used across core, menu and storage.
+
 #ifndef CATALIST_CORE_TEXT_HPP_
 #define CATALIST_CORE_TEXT_HPP_
 

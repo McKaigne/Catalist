@@ -1,3 +1,6 @@
+// The list operations and the file loading and saving storage/catalogue.hpp
+// declares. A damaged file is reported by row and never saved over.
+
 #include "storage/catalogue.hpp"
 
 #include <format>

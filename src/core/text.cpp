@@ -1,3 +1,6 @@
+// The text helpers core/text.hpp declares, with the Unicode ranges that
+// print as two columns or none.
+
 #include "core/text.hpp"
 
 #include <algorithm>

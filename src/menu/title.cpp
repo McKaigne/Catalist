@@ -1,3 +1,6 @@
+// One title's screen: its card, counting progress, score, status, Edit
+// Details and Remove.
+
 #include <format>
 
 #include "menu/common.hpp"

@@ -1,3 +1,6 @@
+// The home screen and the main menu loop: 1 Anime, 2 Manga, 3 Import &
+// Export, 0 Exit.
+
 #include <algorithm>
 #include <format>
 

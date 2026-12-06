@@ -1,3 +1,6 @@
+// Reading and writing dates: a date must be a real day, so leap years and
+// the length of each month are checked here.
+
 #include "core/date.hpp"
 
 #include <format>

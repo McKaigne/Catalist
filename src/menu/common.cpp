@@ -1,3 +1,6 @@
+// The shared screen parts menu/common.hpp declares: messages, headings,
+// menus and the status prompt.
+
 #include "menu/common.hpp"
 
 #include <algorithm>

@@ -1,3 +1,7 @@
+// Reading what the user types, with validation: a line, a yes or no, a
+// menu choice from 0 to the highest, a number. Used by the screens (add,
+// list, menu, title, transfer.cpp) and menu/common.cpp.
+
 #ifndef CATALIST_MENU_INPUT_HPP_
 #define CATALIST_MENU_INPUT_HPP_
 

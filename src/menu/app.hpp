@@ -1,3 +1,7 @@
+// App, what every screen is given: the lists, where it reads and prints,
+// the clock and the screen settings. RunMenu (menu/menu.cpp) is the main
+// menu. Used by main.cpp and, through common.hpp and input.hpp, every screen.
+
 #ifndef CATALIST_MENU_APP_HPP_
 #define CATALIST_MENU_APP_HPP_
 

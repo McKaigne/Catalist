@@ -1,3 +1,6 @@
+// Catalogue, both lists in memory: add, find, change and remove titles, and
+// Load and Save catalist.csv. Used by main.cpp and menu/app.hpp.
+
 #ifndef CATALIST_STORAGE_CATALOGUE_HPP_
 #define CATALIST_STORAGE_CATALOGUE_HPP_
 

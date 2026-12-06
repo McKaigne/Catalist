@@ -1,3 +1,6 @@
+// The CSV format of catalist.csv: its header, and one title to a row and
+// back, with quoting for commas. Used by storage/catalogue.cpp.
+
 #ifndef CATALIST_STORAGE_CSV_CODEC_HPP_
 #define CATALIST_STORAGE_CSV_CODEC_HPP_
 

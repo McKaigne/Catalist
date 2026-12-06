@@ -1,3 +1,7 @@
+// Whole lists: the six sorts, and the counts Stats shows (by status, mean
+// score, episodes, volumes, rewatches, days spent). Used by menu/list.cpp and
+// menu/menu.cpp.
+
 #ifndef CATALIST_CORE_LISTS_HPP_
 #define CATALIST_CORE_LISTS_HPP_
 

@@ -1,3 +1,7 @@
+// What the screens share: messages (Fail, Done, Warn, Note), headings,
+// numbered menus, card rows and status marks, and the entry point of each
+// screen. Used by the screens: add, list, menu, title and transfer.cpp.
+
 #ifndef CATALIST_MENU_COMMON_HPP_
 #define CATALIST_MENU_COMMON_HPP_
 

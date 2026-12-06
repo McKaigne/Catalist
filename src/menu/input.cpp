@@ -1,3 +1,6 @@
+// The input helpers menu/input.hpp declares. ReadChoice asks again until
+// the answer is on the menu.
+
 #include "menu/input.hpp"
 
 #include <format>

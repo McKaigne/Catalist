@@ -36,7 +36,9 @@ file says at its top what it holds and what uses it.
    was.
 2. Each row is checked by
    [[file:src/storage/csv_codec.cpp::98][DecodeEntry]]: 17 fields, numbers
-   that are numbers, real dates.
+   that are numbers, real dates. A row from an older version, with an
+   =anilist_id= column, is first put in today's layout by
+   [[file:src/storage/csv_codec.cpp::126][UpgradeFields]].
 3. Then [[file:src/menu/menu.cpp::44][RunMenu]] shows the main menu.
 
 ** Main menu (1 Anime, 2 Manga, 3 Import & Export, 0 Exit)
@@ -48,19 +50,20 @@ home screen, reads a choice and =switch=es on it, until the choice is 0.
 out which titles show with [[file:src/menu/list.cpp::56][Shown]], prints 20
 a page, and =switch=es on the choice at
 [[file:src/menu/list.cpp::315][list.cpp:315]].
-- Search: [[file:src/menu/list.cpp::335][case 2]] keeps the search only if
+- Search: [[file:src/menu/list.cpp::333][case 2]] keeps the search only if
   something matches; the match is
   [[file:src/menu/find.cpp::22][TitleHolds]] (every word, any order).
 - Filter: [[file:src/menu/list.cpp::211][AskFilter]].
 - Sort: [[file:src/menu/list.cpp::245][AskSort]], then
-  [[file:src/core/lists.cpp::71][SortEntries]], an insertion sort.
+  [[file:src/core/lists.cpp::106][SortEntries]], an insertion sort.
 - Stats: [[file:src/menu/list.cpp::152][PrintStats]], using the counts in
   [[file:src/core/lists.cpp][core/lists.cpp]].
 
 ** Add (Create)
-[[file:src/menu/add.cpp::40][AddScreen]] asks for the name, total, status
-and progress, stops at a title already in the list, then
-[[file:src/menu/add.cpp::78][add.cpp:78]] adds it and saves.
+[[file:src/menu/add.cpp::36][AddScreen]] asks for the name, total, status
+and progress. A name already in the list asks "Add another with this
+name?", since two works can share one. Then
+[[file:src/menu/add.cpp::79][add.cpp:79]] adds it and saves.
 
 ** A title's page (Read and Update)
 [[file:src/menu/title.cpp::187][TitleScreen]] prints the card and
@@ -80,16 +83,18 @@ Remove.
 [[file:src/storage/catalogue.cpp::125][Catalogue::RemoveEntry]] and a save.
 
 ** Import and Export
-[[file:src/menu/transfer.cpp::250][TransferScreen]] is a =do-while= menu.
-- Import: [[file:src/menu/transfer.cpp::156][ImportFile]] reads the XML with
-  [[file:src/storage/mal_xml.cpp][mal_xml::Parse]], finds clashes with
-  [[file:src/menu/transfer.cpp::45][ClashesOf]], and asks about each: k Keep,
+[[file:src/menu/transfer.cpp::290][TransferScreen]] is a =do-while= menu.
+- Import: [[file:src/menu/transfer.cpp::192][ImportFile]] reads the XML with
+  [[file:src/storage/mal_xml.cpp][mal_xml::Parse]], asks with
+  [[file:src/menu/transfer.cpp::104][AskSameWork]] whether a title matched
+  only by name is the same work, finds clashes with
+  [[file:src/menu/transfer.cpp::46][ClashesOf]], and asks about each: k Keep,
   f File, r Keep Rest, t File Rest, q Quit.
-- Export: [[file:src/menu/transfer.cpp::219][ExportList]] writes it with
+- Export: [[file:src/menu/transfer.cpp::260][ExportList]] writes it with
   =mal_xml::Write=.
 
 ** Saving
-[[file:src/storage/catalogue.cpp::179][Catalogue::Save]] writes the whole
+[[file:src/storage/catalogue.cpp::182][Catalogue::Save]] writes the whole
 list after every change, through
 [[file:src/system.cpp::28][WriteFile]]: to =catalist.csv.tmp= first, then
 renamed, so a crash cannot leave half a file.
@@ -97,16 +102,16 @@ renamed, so a crash cannot leave half a file.
 * CC 202 requirements, where they are
 | Requirement          | Where                                                                |
 |----------------------+----------------------------------------------------------------------|
-| Create               | [[file:src/menu/add.cpp::40][AddScreen]] → [[file:src/storage/catalogue.cpp::63][Catalogue::AddEntry]]                                      |
+| Create               | [[file:src/menu/add.cpp::36][AddScreen]] → [[file:src/storage/catalogue.cpp::63][Catalogue::AddEntry]]                                      |
 | Read                 | [[file:src/menu/list.cpp::96][PrintRows]] (the list), [[file:src/menu/title.cpp::20][PrintCard]] (one title)                          |
 | Update               | [[file:src/menu/common.cpp::190][ChangeTitle]] → [[file:src/storage/catalogue.cpp::115][Catalogue::UpdateEntry]]                                 |
 | Delete               | [[file:src/menu/title.cpp::170][Remove]] → [[file:src/storage/catalogue.cpp::125][Catalogue::RemoveEntry]]                                      |
-| if-else              | [[file:src/menu/list.cpp::345][list.cpp:345]], a search that matches nothing keeps the list as it was |
+| if-else              | [[file:src/menu/list.cpp::341][list.cpp:341]], a search that matches nothing keeps the list as it was |
 | switch-case          | [[file:src/menu/menu.cpp::50][menu.cpp:50]], the main menu                                           |
-| for                  | [[file:src/core/lists.cpp::78][lists.cpp:78]], the insertion sort                                     |
-| while                | [[file:src/menu/input.cpp::51][input.cpp:51]], asking until the choice is on the menu                 |
+| for                  | [[file:src/core/lists.cpp::112][lists.cpp:112]], the insertion sort                                     |
+| while                | [[file:src/menu/input.cpp::55][input.cpp:55]], asking until the choice is on the menu                 |
 | do-while             | [[file:src/menu/menu.cpp::46][menu.cpp:46]], the main menu loop                                      |
-| Input validation     | [[file:src/menu/input.cpp::50][ReadChoice]], [[file:src/menu/input.hpp::36][ParseTyped]], [[file:src/core/date.cpp::35][IsoDate::Parse]]                               |
+| Input validation     | [[file:src/menu/input.cpp::54][ReadChoice]], [[file:src/menu/input.hpp::40][ParseTyped]], [[file:src/core/date.cpp::35][IsoDate::Parse]]                               |
 | Error handling       | [[file:src/main.cpp::43][main.cpp:43]] (damaged file), "could not save" at [[file:src/menu/common.cpp::201][common.cpp:201]]       |
 | Menu interface       | [[file:src/menu/menu.cpp::24][DrawHome]], and the menus drawn by [[file:src/menu/common.cpp][common.cpp]]                          |
 | Exit option          | 0 on the main menu ends the loop at [[file:src/menu/menu.cpp::63][menu.cpp:63]] and prints Goodbye   |
@@ -129,7 +134,9 @@ renamed, so a crash cannot leave half a file.
 - *What is an =enum class=?* A fixed set of named values, such as the six
   statuses at [[file:src/core/entry.hpp::17][entry.hpp:17]].
 - *How does sorting work?* An insertion sort: each title is moved left past
-  the titles it goes before. Titles that tie go by name.
+  the titles it goes before. Titles that tie go by name. What each title is
+  sorted by is worked out once before sorting, so comparing two titles
+  builds no new strings.
 - *How does search work?* The name and the search are both folded: lower
   case, apostrophes gone, other punctuation a space. Then every typed word
   must be in the name. See [[file:src/core/text.hpp::32][Folded]].

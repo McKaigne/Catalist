@@ -118,6 +118,9 @@ std::string Fit(const std::string& text, int columns) {
 	int used = Width(text);
 	if (used <= columns)
 		return text + std::string(static_cast<size_t>(columns - used), ' ');
+	// Too narrow for "...": as many dots as fit.
+	if (columns < 3)
+		return std::string(static_cast<size_t>(std::max(0, columns)), '.');
 	// Leave three columns for the dots.
 	std::string fitted;
 	used = 0;

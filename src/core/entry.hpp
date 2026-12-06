@@ -58,7 +58,8 @@ struct Entry {
 [[nodiscard]] std::string StatusKey(WatchStatus status);
 
 // The status a word names, in any case: a CSV key, a label, or how
-// MyAnimeList writes it.
+// MyAnimeList writes it, as a word or as its number (1 Watching,
+// 2 Completed, 3 On Hold, 4 Dropped, 5 or 6 Plan to Watch).
 [[nodiscard]] std::optional<WatchStatus> ParseStatus(const std::string& str);
 
 // How a format is written on screen; "-" when it is not known.

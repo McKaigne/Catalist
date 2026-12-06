@@ -1,8 +1,9 @@
-// Sorting (an insertion sort; titles that tie go by name) and the counts
-// core/lists.hpp declares, each a loop over the list.
+// Sorting (an insertion sort over keys worked out once; titles that tie go
+// by name) and the counts core/lists.hpp declares, each a loop over the list.
 
 #include "core/lists.hpp"
 
+#include <string>
 #include <utility>
 
 #include "core/text.hpp"
@@ -35,19 +36,37 @@ int StatusRank(WatchStatus status) {
 	return 6;
 }
 
+// What a title is sorted by, worked out once before sorting so that
+// comparing two titles builds no new strings.
+struct SortItem {
+	Entry entry;
+	std::string changed;  // LastChange
+	std::string started;  // the start date as text, "" for none
+	std::string name;     // the name folded: no case, no punctuation
+};
+
+SortItem MakeSortItem(const Entry& e) {
+	SortItem item;
+	item.entry = e;
+	item.changed = LastChange(e);
+	item.started = FormatDate(e.start_date);
+	item.name = utf8::Folded(DisplayName(e));
+	return item;
+}
+
 // Negative when a goes first, positive when b does, 0 for a tie.
-int Compare(const Entry& a, const Entry& b, SortKey key) {
+int Compare(const SortItem& a, const SortItem& b, SortKey key) {
 	switch (key) {
 		case SortKey::kUpdated:
-			return LastChange(b).compare(LastChange(a));
+			return b.changed.compare(a.changed);
 		case SortKey::kStatus:
-			return StatusRank(a.status) - StatusRank(b.status);
+			return StatusRank(a.entry.status) - StatusRank(b.entry.status);
 		case SortKey::kScore:
-			return b.score - a.score;
+			return b.entry.score - a.entry.score;
 		case SortKey::kProgress:
-			return b.progress - a.progress;
+			return b.entry.progress - a.entry.progress;
 		case SortKey::kStartDate:
-			return FormatDate(b.start_date).compare(FormatDate(a.start_date));
+			return b.started.compare(a.started);
 		case SortKey::kTitle:
 			break;
 	}
@@ -55,34 +74,50 @@ int Compare(const Entry& a, const Entry& b, SortKey key) {
 }
 
 // Whether a goes before b: by the key, then by name ignoring case and
-// punctuation (name_a and name_b), then by the name as written.
-bool GoesBefore(const Entry& a, const std::string& name_a, const Entry& b,
-                const std::string& name_b, SortKey key) {
+// punctuation, then by the name as written.
+bool GoesBefore(const SortItem& a, const SortItem& b, SortKey key) {
 	int order = Compare(a, b, key);
 	if (order != 0)
 		return order < 0;
-	if (name_a != name_b)
-		return name_a < name_b;
-	return DisplayName(a) < DisplayName(b);
+	if (a.name != b.name)
+		return a.name < b.name;
+	return DisplayName(a.entry) < DisplayName(b.entry);
+}
+
+// The three totals the stats show.
+enum class Counted { kProgress, kVolumes, kRewatched };
+
+// The sum of one count over the list.
+int Sum(const std::vector<Entry>& list, Counted counted) {
+	int total = 0;
+	for (const auto& e : list) {
+		if (counted == Counted::kProgress)
+			total += e.progress;
+		else if (counted == Counted::kVolumes)
+			total += e.volumes;
+		else
+			total += e.rewatched;
+	}
+	return total;
 }
 
 }  // namespace
 
 void SortEntries(std::vector<Entry>& entries, SortKey key) {
-	// Each name folded once, kept beside its title as they move.
-	std::vector<std::string> names;
+	std::vector<SortItem> items;
 	for (const auto& e : entries)
-		names.push_back(utf8::Folded(DisplayName(e)));
+		items.push_back(MakeSortItem(e));
 	// Insertion sort: each title moves left past the ones it goes before.
 	// Titles that tie keep the order they had.
-	for (size_t i = 1; i < entries.size(); ++i) {
+	for (size_t i = 1; i < items.size(); ++i) {
 		size_t j = i;
-		while (j > 0 and GoesBefore(entries[j], names[j], entries[j - 1], names[j - 1], key)) {
-			std::swap(entries[j], entries[j - 1]);
-			std::swap(names[j], names[j - 1]);
+		while (j > 0 and GoesBefore(items[j], items[j - 1], key)) {
+			std::swap(items[j], items[j - 1]);
 			--j;
 		}
 	}
+	for (size_t i = 0; i < items.size(); ++i)
+		entries[i] = std::move(items[i].entry);
 }
 
 size_t CountByStatus(const std::vector<Entry>& list, WatchStatus status) {
@@ -106,24 +141,15 @@ double AverageScore(const std::vector<Entry>& list) {
 }
 
 int TotalProgress(const std::vector<Entry>& list) {
-	int total = 0;
-	for (const auto& e : list)
-		total += e.progress;
-	return total;
+	return Sum(list, Counted::kProgress);
 }
 
 int TotalVolumes(const std::vector<Entry>& list) {
-	int total = 0;
-	for (const auto& e : list)
-		total += e.volumes;
-	return total;
+	return Sum(list, Counted::kVolumes);
 }
 
 int TotalRewatched(const std::vector<Entry>& list) {
-	int total = 0;
-	for (const auto& e : list)
-		total += e.rewatched;
-	return total;
+	return Sum(list, Counted::kRewatched);
 }
 
 double DaysSpent(const std::vector<Entry>& list) {

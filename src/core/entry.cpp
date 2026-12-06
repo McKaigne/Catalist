@@ -51,20 +51,20 @@ std::string StatusKey(WatchStatus status) {
 std::optional<WatchStatus> ParseStatus(const std::string& str) {
 	std::string lower = utf8::Lowercase(str);
 
-	if (lower.find("plan") != std::string::npos) {
+	if (lower.find("plan") != std::string::npos or lower == "5" or lower == "6") {
 		return WatchStatus::kPlanToWatch;
 	} else if (lower.find("rewatch") != std::string::npos or
 	           lower.find("reread") != std::string::npos or
 	           lower.find("repeat") != std::string::npos) {
 		return WatchStatus::kRewatching;
 	} else if (lower.find("watch") != std::string::npos or
-	           lower.find("read") != std::string::npos) {
+	           lower.find("read") != std::string::npos or lower == "1") {
 		return WatchStatus::kWatching;
-	} else if (lower.find("complete") != std::string::npos) {
+	} else if (lower.find("complete") != std::string::npos or lower == "2") {
 		return WatchStatus::kCompleted;
-	} else if (lower.find("hold") != std::string::npos) {
+	} else if (lower.find("hold") != std::string::npos or lower == "3") {
 		return WatchStatus::kOnHold;
-	} else if (lower.find("drop") != std::string::npos) {
+	} else if (lower.find("drop") != std::string::npos or lower == "4") {
 		return WatchStatus::kDropped;
 	}
 	return std::nullopt;

@@ -320,9 +320,7 @@ void ListScreen(App& app, MediaType type) {
 					notice = "There are no titles to open.";
 					break;
 				}
-				auto text =
-				    AskText(app, std::format("{} Title number (Enter to go back): ",
-					                         output::Paint(">", output::kPink, app.color)));
+				auto text = AskText(app, Prompt(app, "Title number (Enter to go back)"));
 				if (not text)
 					break;
 				auto row = ParseTyped(*text);
@@ -333,10 +331,8 @@ void ListScreen(App& app, MediaType type) {
 				break;
 			}
 			case 2: {
-				auto text =
-				    AskText(app, std::format("{} Search {} (Enter to go back): ",
-					                         output::Paint(">", output::kPink, app.color),
-					                         TypeKey(type)));
+				auto text = AskText(
+				    app, Prompt(app, std::format("Search {} (Enter to go back)", TypeKey(type))));
 				if (not text)
 					break;
 				ListView searched = view;

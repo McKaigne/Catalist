@@ -201,8 +201,20 @@ Entries below that describe them no longer apply.
 *** Fixed
 - Counts read from MyAnimeList XML stop at six digits, like typed ones, so an
   imported list can always be saved and read back. Ids still allow nine.
-- Add completes a title whose progress reaches the total for On Hold and
-  Dropped too, not only Watching, so +1 Episode is never stuck.
+- Add keeps On Hold and Dropped as chosen even when the progress typed is
+  the total; only Watching becomes Completed there.
+- A =catalist.csv= saved by an older version, with an =anilist_id= column,
+  loads again, and the next save writes today's layout.
+- An import reads =my_status= written as MyAnimeList's number (1 to 4, and
+  5 or 6 for Plan to Watch) instead of making every such title Plan to
+  Watch.
+- An import asks before joining a title you added by hand to one in the
+  file that has only its name in common, so a different work with the same
+  name is not merged into yours.
+- Add can add a second title with a name already in the list, after asking,
+  for two works that share a name.
+- Sorting works out each title's sort key once, so a long list redraws
+  quickly.
 - Typed numbers stop at six digits, so a count raised by one episode at a
   time can always be saved and read back, and Stats totals cannot overflow.
 - =+= on a finished title and =-= at zero no longer stamp today's date on

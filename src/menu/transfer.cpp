@@ -1,5 +1,6 @@
-// 3 Import & Export: reads a MyAnimeList XML export, asking about each
-// title that clashes with yours, and writes one.
+// 3 Import & Export: reads a MyAnimeList XML export, asking whether a title
+// matched only by name is the same work and about each title that clashes
+// with yours, and writes one.
 
 #include <algorithm>
 #include <filesystem>
@@ -97,12 +98,47 @@ char AskClash(App& app) {
 	}
 }
 
+// Asks, for each imported title with a MyAnimeList id that would join one of
+// yours by name alone (one added by hand, with no id), whether they are the
+// same work: two works can share a name. Gives the titles to add as new ones.
+std::set<const Entry*> AskSameWork(App& app, const std::vector<Entry>& titles) {
+	std::set<const Entry*> separate;
+	std::set<int> joined;  // ids of your titles a file title already joins
+	for (const auto& title : titles) {
+		if (title.mal_id == 0 or app.db.FindByMalId(title.type, title.mal_id))
+			continue;
+		auto mine = app.db.FindImported(title);
+		if (not mine)
+			continue;
+		if (joined.contains(mine->id)) {
+			separate.insert(&title);
+			continue;
+		}
+		std::string total;
+		if (title.total_units > 0)
+			total = std::format(", {} {}", title.total_units,
+			                    title.type == MediaType::kAnime ? "episodes" : "chapters");
+		if (AskYes(app, std::format("{} ({}) in your list has no MyAnimeList id. Is it the "
+		                            "file's (id {}{})?",
+		                            DisplayName(*mine), TypeKey(mine->type), title.mal_id, total)))
+			joined.insert(mine->id);
+		else
+			separate.insert(&title);
+	}
+	return separate;
+}
+
 // Asks, for each imported title that clashes with yours, whose values to
-// keep. Gives the titles to take from the file, or nothing when the user quits.
-std::optional<std::set<const Entry*>> AskClashes(App& app, const std::vector<Entry>& titles) {
+// keep. The titles in `separate` are added as new ones, so they clash with
+// nothing. Gives the titles to take from the file, or nothing when the user
+// quits.
+std::optional<std::set<const Entry*>> AskClashes(App& app, const std::vector<Entry>& titles,
+                                                 const std::set<const Entry*>& separate) {
 	std::set<const Entry*> take_file;
 	std::optional<char> rest;
 	for (const auto& title : titles) {
+		if (separate.contains(&title))
+			continue;
 		auto mine = app.db.FindImported(title);
 		auto clashes = mine ? ClashesOf(*mine, title) : std::vector<Clash>{};
 		if (clashes.empty())
@@ -161,8 +197,7 @@ bool ImportFile(App& app, MediaType type, const std::string& heading) {
 	    "  If it ends in .xml.gz, unpack it first: gunzip {}.gz\n\n",
 	    TypeKey(type), ExampleFile(type));
 	ShowPathHelp(app, type);
-	auto typed = AskText(app, std::format("{} File to import (Enter to go back): ",
-	                                      output::Paint(">", output::kPink, app.color)));
+	auto typed = AskText(app, Prompt(app, "File to import (Enter to go back)"));
 	if (not typed)
 		return false;
 	std::string path = FullPath(*typed);
@@ -191,7 +226,8 @@ bool ImportFile(App& app, MediaType type, const std::string& heading) {
 		                     : std::format("no {} found in {}", TypeKey(type), path));
 		return true;
 	}
-	auto take_file = AskClashes(app, titles);
+	auto separate = AskSameWork(app, titles);
+	auto take_file = AskClashes(app, titles, separate);
 	if (not take_file) {
 		Note(app, "Cancelled. Nothing was imported.");
 		return true;
@@ -200,6 +236,11 @@ bool ImportFile(App& app, MediaType type, const std::string& heading) {
 	size_t added = 0;
 	for (const auto& title : titles) {
 		size_t before = app.db.GetEntries(title.type).size();
+		if (separate.contains(&title)) {
+			app.db.AddEntry(title);
+			++added;
+			continue;
+		}
 		int id = app.db.ImportEntry(title);
 		added += app.db.GetEntries(title.type).size() - before;
 		if (take_file->contains(&title))
@@ -223,8 +264,7 @@ bool ExportList(App& app, MediaType type, const std::string& heading) {
 	    "  Saves your {} list as MyAnimeList XML, which AniList and MyAnimeList import.\n\n",
 	    TypeKey(type));
 	ShowPathHelp(app, type);
-	auto typed = AskText(app, std::format("{} File to save (Enter to go back): ",
-	                                      output::Paint(">", output::kPink, app.color)));
+	auto typed = AskText(app, Prompt(app, "File to save (Enter to go back)"));
 	if (not typed)
 		return false;
 	std::string path = FullPath(*typed);

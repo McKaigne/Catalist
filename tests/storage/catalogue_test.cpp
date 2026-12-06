@@ -74,6 +74,29 @@ TEST_CASE_FIXTURE(TempDirFixture, "catalogue refuses a damaged file and leaves i
 	}
 }
 
+TEST_CASE_FIXTURE(TempDirFixture, "catalogue loads the layouts older versions saved") {
+	auto file = TempDir() / "catalist.csv";
+	for (const std::string& text :
+	     {std::string(catalist::csv_codec::kHeaderWithAnilist) +
+	          "\n1,anime,Odd Taxi,,watching,8,3,13,0,0,0,,,,,46102,128547,tv\n",
+	      std::string(catalist::csv_codec::kHeaderWithoutFormat) +
+	          "\n1,anime,Odd Taxi,,watching,8,3,13,0,0,0,,,,,46102,128547\n"}) {
+		WriteText(file, text);
+		Catalogue db(file);
+		std::string error;
+		REQUIRE(db.Load(error));
+		auto taxi = db.GetById(MediaType::kAnime, 1);
+		REQUIRE(taxi);
+		CHECK(taxi->title == "Odd Taxi");
+		CHECK(taxi->mal_id == 46102);
+		CHECK(taxi->progress == 3);
+
+		db.AddEntry(MakeEntry().Title("Pluto"));
+		REQUIRE(db.Save(kStamp));
+		CHECK(ReadText(file).starts_with(std::string(catalist::csv_codec::kHeader) + "\n"));
+	}
+}
+
 TEST_CASE_FIXTURE(TempDirFixture, "catalogue goes back to what the file holds when a save fails") {
 	Catalogue db(TempDir() / "no-such-dir" / "catalist.csv");
 	db.AddEntry(MakeEntry().Title("Nowhere to go"));

@@ -47,11 +47,13 @@ bool AskYes(App& app, const std::string& question) {
 	return word == "y" or word == "yes";
 }
 
+std::string Prompt(const App& app, const std::string& text) {
+	return std::format("{} {}: ", output::Paint(">", output::kPink, app.color), text);
+}
+
 int ReadChoice(App& app, int highest) {
 	while (true) {
-		auto answer =
-		    ReadLine(app, std::format("{} Enter choice [0-{}]: ",
-			                          output::Paint(">", output::kPink, app.color), highest));
+		auto answer = ReadLine(app, Prompt(app, std::format("Enter choice [0-{}]", highest)));
 		if (not answer)
 			return 0;
 		auto number = ParseTyped(*answer);

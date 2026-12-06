@@ -49,8 +49,16 @@ TEST_CASE("parseStatus plan spellings") {
 	              WatchStatus::kPlanToWatch);
 }
 
+TEST_CASE("parseStatus MyAnimeList number codes") {
+	CheckAllMapTo({"1"}, WatchStatus::kWatching);
+	CheckAllMapTo({"2"}, WatchStatus::kCompleted);
+	CheckAllMapTo({"3"}, WatchStatus::kOnHold);
+	CheckAllMapTo({"4"}, WatchStatus::kDropped);
+	CheckAllMapTo({"5", "6"}, WatchStatus::kPlanToWatch);
+}
+
 TEST_CASE("parseStatus rejects unknown input") {
-	for (const char* spelling : {"", "xyz", "0", "1", "6", "ptw"}) {
+	for (const char* spelling : {"", "xyz", "0", "7", "12", "ptw"}) {
 		CAPTURE(spelling);
 		CHECK_FALSE(ParseStatus(spelling).has_value());
 	}

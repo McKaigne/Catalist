@@ -327,9 +327,15 @@ TEST_CASE_FIXTURE(MenuFixture, "menu adds a title by hand") {
 	CHECK(catalist::FormatDate(added.start_date) == "2026-10-20");
 	CHECK(Has(LastList(out), "1 of 1 titles"));
 
-	CHECK(Run("1\n6\ndandadan!\n\n0\n0\n") == 0);
+	CHECK(Run("1\n6\ndandadan!\nn\n\n0\n0\n") == 0);
 	CHECK(Has(out, "- Dandadan is in your anime list already (Watching).\n"));
+	CHECK(Has(out, "Add another with this name? (y/n): "));
+	CHECK(Has(out, "- Nothing was added.\n"));
 	CHECK(Saved(MediaType::kAnime).size() == 1);
+
+	CHECK(Run("1\n6\nDandadan\ny\n\n1\n\n0\n0\n") == 0);
+	CHECK(Has(out, "OK Dandadan added as Plan to Watch.\n"));
+	CHECK(Saved(MediaType::kAnime).size() == 2);
 }
 
 TEST_CASE_FIXTURE(MenuFixture, "menu add asks for progress only while it can be partway") {
@@ -345,8 +351,9 @@ TEST_CASE_FIXTURE(MenuFixture, "menu add asks for progress only while it can be 
 
 	CHECK(Run("1\n6\nMushoku Tensei\n12\n4\n12\n\n0\n0\n") == 0);
 	auto held = SavedTitle(MediaType::kAnime, "Mushoku Tensei");
-	CHECK(held.status == WatchStatus::kCompleted);
+	CHECK(held.status == WatchStatus::kOnHold);
 	CHECK(held.progress == 12);
+	CHECK_FALSE(held.finish_date);
 }
 
 TEST_CASE_FIXTURE(MenuFixture, "menu add asks again for a number it cannot use") {
@@ -415,6 +422,25 @@ TEST_CASE_FIXTURE(MenuFixture, "menu import and export say how a path is read") 
 	CHECK(Run("3\n4\n\n0\n0\n") == 0);
 	CHECK(Has(out, "    mangalist.xml\n"));
 	CHECK(Has(out, "> File to save (Enter to go back): "));
+}
+
+TEST_CASE_FIXTURE(MenuFixture, "menu import asks whether a title added by hand is the file's") {
+	REQUIRE(Run("1\n6\nOdd Taxi\n\n1\n\n0\n0\n") == 0);
+	Put("anime.xml", catalist::test::kAnimeXml);
+
+	CHECK(Run("3\n1\nanime.xml\nn\n\n0\n0\n") == 0);
+	CHECK(Has(out,
+	          "Odd Taxi (anime) in your list has no MyAnimeList id. Is it the file's "
+	          "(id 44265, 13 episodes)? (y/n): "));
+	CHECK(Has(out, "2 titles, 2 added, 0 in your anime list already.\n"));
+	CHECK(Saved(MediaType::kAnime).size() == 3);
+
+	std::filesystem::remove("catalist.csv");
+	REQUIRE(Run("1\n6\nOdd Taxi\n\n1\n\n0\n0\n") == 0);
+	CHECK(Run("3\n1\nanime.xml\ny\nk\n\n0\n0\n") == 0);
+	CHECK(Has(out, "2 titles, 1 added, 1 in your anime list already.\n"));
+	REQUIRE(Saved(MediaType::kAnime).size() == 2);
+	CHECK(SavedTitle(MediaType::kAnime, "Odd Taxi").mal_id == 44265);
 }
 
 TEST_CASE_FIXTURE(MenuFixture, "menu import asks title by title where the file differs") {

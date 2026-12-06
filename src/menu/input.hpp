@@ -13,6 +13,10 @@
 
 namespace catalist {
 
+// A question as every screen asks it: a pink > in front and ": " after,
+// as in "> Title (Enter to go back): ".
+[[nodiscard]] std::string Prompt(const App& app, const std::string& text);
+
 // Shows the prompt and reads a line, without the spaces around it. Nothing
 // when the input has ended.
 [[nodiscard]] std::optional<std::string> ReadLine(App& app, const std::string& prompt);

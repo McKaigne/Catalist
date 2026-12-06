@@ -50,7 +50,7 @@ has "reopened" "$shown" "1 in progress"
 grep -q ',Odd Taxi,,watching,0,1,' "$work/catalist.csv" || fail "count reached the file"
 
 printf '%s' '<myanimelist><anime><series_animedb_id>44265</series_animedb_id><series_title>Odd Taxi</series_title><series_episodes>13</series_episodes><my_watched_episodes>1</my_watched_episodes><my_status>Watching</my_status></anime></myanimelist>' >"$work/mal.xml"
-shown=$(menu "3\n1\n$work/mal.xml\n\n0\n0\n")
+shown=$(menu "3\n1\n$work/mal.xml\ny\n\n0\n0\n")
 has "import" "$shown" "1 titles, 0 added"
 grep -q ',Odd Taxi,.*,44265,$' "$work/catalist.csv" || fail "the import gave the id to the title added by hand"
 

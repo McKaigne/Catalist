@@ -104,23 +104,9 @@ void DrawHeading(App& app, const std::string& heading) {
 	std::cout << drawn << "\n" << output::Rule(width, app.color) << "\n\n";
 }
 
-void DrawOption(App& app, int number, int digits, const std::string& label) {
-	std::cout << std::format(
-	    "  {}  {}\n",
-	    output::Paint(std::format("{:>{}}", number, digits), output::kPurple, app.color), label);
-}
-
-void DrawOptions(App& app, const std::vector<std::string>& items, const std::string& leave) {
-	int digits = static_cast<int>(std::to_string(items.size()).size());
-	for (size_t i = 0; i < items.size(); ++i)
-		DrawOption(app, static_cast<int>(i + 1), digits, items[i]);
-	DrawOption(app, 0, digits, leave);
-	std::cout << "\n";
-}
-
-void DrawMenu(App& app, const std::string& heading, const std::vector<std::string>& items) {
-	DrawHeading(app, heading);
-	DrawOptions(app, items);
+std::string Option(App& app, int number, const std::string& label) {
+	return std::format("  {}  {}\n",
+	                   output::Paint(std::to_string(number), output::kPurple, app.color), label);
 }
 
 void CardRow(App& app, const std::string& label, const std::string& value, int width) {
@@ -176,11 +162,16 @@ std::string OutOf(int done, int total) {
 
 std::optional<WatchStatus> AskStatus(App& app, const std::string& heading, int count,
                                      MediaType type) {
-	std::vector<std::string> labels;
-	for (int i = 0; i < count; ++i)
-		labels.push_back(
-		    std::format("{} {}", StatusMark(kStatusOrder[i]), StatusLabel(kStatusOrder[i], type)));
-	DrawMenu(app, heading, labels);
+	bool manga = type == MediaType::kManga;
+	DrawHeading(app, heading);
+	std::cout << Option(app, 1, manga ? "[P] Plan to Read" : "[P] Plan to Watch")
+	          << Option(app, 2, manga ? "[W] Reading" : "[W] Watching")
+	          << Option(app, 3, "[C] Completed")
+	          << Option(app, 4, "[H] On Hold")
+	          << Option(app, 5, "[D] Dropped");
+	if (count == kStatusCount)
+		std::cout << Option(app, 6, manga ? "[R] Rereading" : "[R] Rewatching");
+	std::cout << Option(app, 0, "Back") << "\n";
 	int choice = ReadChoice(app, count);
 	if (choice == 0)
 		return std::nullopt;

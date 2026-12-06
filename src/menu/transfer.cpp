@@ -290,27 +290,29 @@ bool ExportList(App& app, MediaType type, const std::string& heading) {
 
 void TransferScreen(App& app) {
 	const std::string crumb = "Catalist / Import & Export";
-	const std::vector<std::string> options = {"Import Anime XML", "Import Manga XML",
-	                                          "Export Anime XML", "Export Manga XML"};
 	int choice = 0;
 	do {
 		ClearScreen(app);
-		DrawMenu(app, crumb, options);
-		choice = ReadChoice(app, static_cast<int>(options.size()));
-		std::string heading = choice > 0 ? crumb + " / " + options[choice - 1] : "";
+		DrawHeading(app, crumb);
+		std::cout << Option(app, 1, "Import Anime XML")
+		          << Option(app, 2, "Import Manga XML")
+		          << Option(app, 3, "Export Anime XML")
+		          << Option(app, 4, "Export Manga XML")
+		          << Option(app, 0, "Back") << "\n";
+		choice = ReadChoice(app, 4);
 		bool acted = false;
 		switch (choice) {
 			case 1:
-				acted = ImportFile(app, MediaType::kAnime, heading);
+				acted = ImportFile(app, MediaType::kAnime, crumb + " / Import Anime XML");
 				break;
 			case 2:
-				acted = ImportFile(app, MediaType::kManga, heading);
+				acted = ImportFile(app, MediaType::kManga, crumb + " / Import Manga XML");
 				break;
 			case 3:
-				acted = ExportList(app, MediaType::kAnime, heading);
+				acted = ExportList(app, MediaType::kAnime, crumb + " / Export Anime XML");
 				break;
 			case 4:
-				acted = ExportList(app, MediaType::kManga, heading);
+				acted = ExportList(app, MediaType::kManga, crumb + " / Export Manga XML");
 				break;
 			default:
 				break;

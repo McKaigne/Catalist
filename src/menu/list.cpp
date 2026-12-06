@@ -192,11 +192,17 @@ void AskScoreFilter(App& app, ListView& view) {
 // Asks for a format to show only.
 void AskFormatFilter(App& app, ListView& view, const std::string& heading) {
 	ClearScreen(app);
-	std::vector<std::string> labels;
-	for (MediaFormat format : kFormats)
-		labels.push_back(MediaFormatLabel(format));
-	DrawMenu(app, heading, labels);
-	int choice = ReadChoice(app, static_cast<int>(labels.size()));
+	DrawHeading(app, heading);
+	std::cout << Option(app, 1, "TV")
+	          << Option(app, 2, "TV Short")
+	          << Option(app, 3, "TV Special")
+	          << Option(app, 4, "Movie")
+	          << Option(app, 5, "Special")
+	          << Option(app, 6, "OVA")
+	          << Option(app, 7, "ONA")
+	          << Option(app, 8, "Music")
+	          << Option(app, 0, "Back") << "\n";
+	int choice = ReadChoice(app, 8);
 	if (choice > 0)
 		view.format = kFormats[choice - 1];
 }
@@ -213,12 +219,18 @@ void AskFilter(App& app, ListView& view, const std::string& crumb) {
 	bool anime = view.type == MediaType::kAnime;
 	std::string heading = crumb + " / Filter";
 	ClearScreen(app);
-	std::vector<std::string> options = {"By Status", "By Score"};
+	DrawHeading(app, heading);
 	if (anime)
-		options.push_back("By Format");
-	options.push_back("Clear Filters");
-	DrawMenu(app, heading, options);
-	int choice = ReadChoice(app, static_cast<int>(options.size()));
+		std::cout << Option(app, 1, "By Status")
+		          << Option(app, 2, "By Score")
+		          << Option(app, 3, "By Format")
+		          << Option(app, 4, "Clear Filters");
+	else
+		std::cout << Option(app, 1, "By Status")
+		          << Option(app, 2, "By Score")
+		          << Option(app, 3, "Clear Filters");
+	std::cout << Option(app, 0, "Back") << "\n";
+	int choice = ReadChoice(app, anime ? 4 : 3);
 	if (not anime and choice == 3)
 		choice = 4;
 	switch (choice) {
@@ -245,15 +257,19 @@ void AskFilter(App& app, ListView& view, const std::string& crumb) {
 // The sort menu: each sort, or the current one reversed.
 void AskSort(App& app, ListView& view, const std::string& crumb) {
 	ClearScreen(app);
-	std::vector<std::string> options;
-	for (const auto& each : kSorts)
-		options.push_back(each.label);
-	options.push_back("Reverse Order");
-	DrawMenu(app, crumb + " / Sort", options);
-	int choice = ReadChoice(app, static_cast<int>(options.size()));
+	DrawHeading(app, crumb + " / Sort");
+	std::cout << Option(app, 1, "Last Updated")
+	          << Option(app, 2, "Title")
+	          << Option(app, 3, "Status")
+	          << Option(app, 4, "Score")
+	          << Option(app, 5, "Progress")
+	          << Option(app, 6, "Start Date")
+	          << Option(app, 7, "Reverse Order")
+	          << Option(app, 0, "Back") << "\n";
+	int choice = ReadChoice(app, 7);
 	if (choice == 0)
 		return;
-	if (choice == static_cast<int>(options.size())) {
+	if (choice == 7) {
 		view.reversed = not view.reversed;
 	} else {
 		view.sort = kSorts[choice - 1].key;

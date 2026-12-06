@@ -45,7 +45,10 @@ int RunMenu(App& app) {
 	int choice = 0;
 	do {
 		DrawHome(app);
-		DrawOptions(app, {"Anime", "Manga", "Import & Export"}, "Exit");
+		std::cout << Option(app, 1, "Anime")
+		          << Option(app, 2, "Manga")
+		          << Option(app, 3, "Import & Export")
+		          << Option(app, 0, "Exit") << "\n";
 		choice = ReadChoice(app, 3);
 		switch (choice) {
 			case 1:

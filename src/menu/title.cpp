@@ -128,19 +128,25 @@ void AskName(App& app, const Entry& title) {
 // Manga have one more option, Set Volumes Read, as 2.
 void EditDetails(App& app, const Entry& title, const std::string& crumb) {
 	bool manga = title.type == MediaType::kManga;
-	std::vector<std::string> options = {"Set Total"};
-	if (manga)
-		options.push_back("Set Volumes Read");
-	for (const char* each : {"Set Start Date", "Set Finish Date", "Rename"})
-		options.push_back(each);
-
 	while (true) {
 		auto current = app.db.GetById(title.type, title.id);
 		if (not current)
 			return;
 		ClearScreen(app);
-		DrawMenu(app, crumb + " / Edit Details", options);
-		int choice = ReadChoice(app, static_cast<int>(options.size()));
+		DrawHeading(app, crumb + " / Edit Details");
+		if (manga)
+			std::cout << Option(app, 1, "Set Total")
+			          << Option(app, 2, "Set Volumes Read")
+			          << Option(app, 3, "Set Start Date")
+			          << Option(app, 4, "Set Finish Date")
+			          << Option(app, 5, "Rename");
+		else
+			std::cout << Option(app, 1, "Set Total")
+			          << Option(app, 2, "Set Start Date")
+			          << Option(app, 3, "Set Finish Date")
+			          << Option(app, 4, "Rename");
+		std::cout << Option(app, 0, "Back") << "\n";
+		int choice = ReadChoice(app, manga ? 5 : 4);
 		if (not manga and choice >= 2)
 			++choice;
 		switch (choice) {
@@ -185,7 +191,6 @@ bool Remove(App& app, const Entry& title) {
 }  // namespace
 
 void TitleScreen(App& app, const Entry& title) {
-	std::string one = title.type == MediaType::kAnime ? "+1 Episode" : "+1 Chapter";
 	while (true) {
 		auto current = app.db.GetById(title.type, title.id);
 		if (not current)
@@ -196,8 +201,13 @@ void TitleScreen(App& app, const Entry& title) {
 		DrawHeading(app, crumb);
 		PrintCard(app, *current);
 		std::cout << "\n";
-		DrawOptions(app,
-		            {one, "Set Progress", "Set Status", "Set Score", "Edit Details", "Remove"});
+		std::cout << Option(app, 1, title.type == MediaType::kAnime ? "+1 Episode" : "+1 Chapter")
+		          << Option(app, 2, "Set Progress")
+		          << Option(app, 3, "Set Status")
+		          << Option(app, 4, "Set Score")
+		          << Option(app, 5, "Edit Details")
+		          << Option(app, 6, "Remove")
+		          << Option(app, 0, "Back") << "\n";
 		switch (ReadChoice(app, 6)) {
 			case 1:
 				CountOne(app, *current);

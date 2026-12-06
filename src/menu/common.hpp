@@ -41,15 +41,8 @@ void DrawLogo(App& app);
 // as wide as the terminal or the small logo, whichever is less.
 void DrawHeading(App& app, const std::string& heading);
 
-// A menu line, its number right-aligned in `digits` columns.
-void DrawOption(App& app, int number, int digits, const std::string& label);
-
-// Menu lines numbered from 1, then 0 for `leave`.
-void DrawOptions(App& app, const std::vector<std::string>& items,
-                 const std::string& leave = "Back");
-
-// A heading, then its options and 0 Back.
-void DrawMenu(App& app, const std::string& heading, const std::vector<std::string>& items);
+// A menu line: its number in purple, then the label.
+[[nodiscard]] std::string Option(App& app, int number, const std::string& label);
 
 // A label in a dim column `width` wide, then the value.
 void CardRow(App& app, const std::string& label, const std::string& value, int width = 14);

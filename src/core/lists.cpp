@@ -1,10 +1,10 @@
-// Sorting (an insertion sort over keys worked out once; titles that tie go
-// by name) and the counts core/lists.hpp declares, each a loop over the list.
+// Sorting (std::stable_sort; titles that tie go by name) and the counts
+// core/lists.hpp declares, each a loop over the list.
 
 #include "core/lists.hpp"
 
+#include <algorithm>
 #include <string>
-#include <utility>
 
 #include "core/text.hpp"
 
@@ -36,37 +36,19 @@ int StatusRank(WatchStatus status) {
 	return 6;
 }
 
-// What a title is sorted by, worked out once before sorting so that
-// comparing two titles builds no new strings.
-struct SortItem {
-	Entry entry;
-	std::string changed;  // LastChange
-	std::string started;  // the start date as text, "" for none
-	std::string name;     // the name folded: no case, no punctuation
-};
-
-SortItem MakeSortItem(const Entry& e) {
-	SortItem item;
-	item.entry = e;
-	item.changed = LastChange(e);
-	item.started = FormatDate(e.start_date);
-	item.name = utf8::Folded(DisplayName(e));
-	return item;
-}
-
 // Negative when a goes first, positive when b does, 0 for a tie.
-int Compare(const SortItem& a, const SortItem& b, SortKey key) {
+int Compare(const Entry& a, const Entry& b, SortKey key) {
 	switch (key) {
 		case SortKey::kUpdated:
-			return b.changed.compare(a.changed);
+			return LastChange(b).compare(LastChange(a));
 		case SortKey::kStatus:
-			return StatusRank(a.entry.status) - StatusRank(b.entry.status);
+			return StatusRank(a.status) - StatusRank(b.status);
 		case SortKey::kScore:
-			return b.entry.score - a.entry.score;
+			return b.score - a.score;
 		case SortKey::kProgress:
-			return b.entry.progress - a.entry.progress;
+			return b.progress - a.progress;
 		case SortKey::kStartDate:
-			return b.started.compare(a.started);
+			return FormatDate(b.start_date).compare(FormatDate(a.start_date));
 		case SortKey::kTitle:
 			break;
 	}
@@ -75,13 +57,15 @@ int Compare(const SortItem& a, const SortItem& b, SortKey key) {
 
 // Whether a goes before b: by the key, then by name ignoring case and
 // punctuation, then by the name as written.
-bool GoesBefore(const SortItem& a, const SortItem& b, SortKey key) {
+bool GoesBefore(const Entry& a, const Entry& b, SortKey key) {
 	int order = Compare(a, b, key);
 	if (order != 0)
 		return order < 0;
-	if (a.name != b.name)
-		return a.name < b.name;
-	return DisplayName(a.entry) < DisplayName(b.entry);
+	std::string a_name = utf8::Folded(DisplayName(a));
+	std::string b_name = utf8::Folded(DisplayName(b));
+	if (a_name != b_name)
+		return a_name < b_name;
+	return DisplayName(a) < DisplayName(b);
 }
 
 // The three totals the stats show.
@@ -104,20 +88,9 @@ int Sum(const std::vector<Entry>& list, Counted counted) {
 }  // namespace
 
 void SortEntries(std::vector<Entry>& entries, SortKey key) {
-	std::vector<SortItem> items;
-	for (const auto& e : entries)
-		items.push_back(MakeSortItem(e));
-	// Insertion sort: each title moves left past the ones it goes before.
-	// Titles that tie keep the order they had.
-	for (size_t i = 1; i < items.size(); ++i) {
-		size_t j = i;
-		while (j > 0 and GoesBefore(items[j], items[j - 1], key)) {
-			std::swap(items[j], items[j - 1]);
-			--j;
-		}
-	}
-	for (size_t i = 0; i < items.size(); ++i)
-		entries[i] = std::move(items[i].entry);
+	// stable_sort keeps titles that tie in the order they had.
+	std::stable_sort(entries.begin(), entries.end(),
+	                 [key](const Entry& a, const Entry& b) { return GoesBefore(a, b, key); });
 }
 
 size_t CountByStatus(const std::vector<Entry>& list, WatchStatus status) {

@@ -1,5 +1,5 @@
-// Sorting (an insertion sort, so titles that tie keep their order) and the
-// counts core/lists.hpp declares, each a loop over the list.
+// Sorting (an insertion sort; titles that tie go by name) and the counts
+// core/lists.hpp declares, each a loop over the list.
 
 #include "core/lists.hpp"
 

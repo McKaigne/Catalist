@@ -2,6 +2,8 @@
 A menu-driven anime and manga tracker for the console, written in *C++23*.
 Run it, choose a number, and press =0= to exit.
 
+Presenting it? [[file:TOUR.org][TOUR.org]] walks through the code feature by feature.
+
 Your lists live in one file, =catalist.csv=, in the Catalist project
 folder. Catalist works fully offline, with no account: titles are added by
 typing their name. Lists move in and out as MyAnimeList XML, which
@@ -112,7 +114,7 @@ file is damaged, Catalist says which row and stops without changing it.
 #+begin_example
 src/main.cpp      starts the program
 src/system.*      files, the clock and the terminal
-src/core/         a title and its rules, dates, results, UTF-8 text
+src/core/         a title and its rules, dates, whole lists, UTF-8 text
 src/storage/      the lists in CSV, and MyAnimeList XML
 src/menu/         the menus and their screens
 tests/            unit tests, one folder per source folder, and a smoke test

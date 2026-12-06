@@ -90,7 +90,7 @@ Each decision below is followed by the code that makes it happen.
 *** 1.1 A numbered main menu with Exit
 Running =catalist= opens the main menu: Anime, Manga, Import & Export, and =0= for Exit. The loop is a =do-while= around a =switch=.
 
-Source: =src/menu/menu.cpp:37-59=
+Source: =src/menu/menu.cpp:41-63=
 #+begin_src cpp
 int RunMenu(App& app) {
 	int choice = 0;
@@ -120,7 +120,7 @@ int RunMenu(App& app) {
 *** 1.2 Every menu is drawn the same way
 Each screen starts with its breadcrumb heading over a line of dashes. Each menu numbers its options from 1, and =0= goes back or exits.
 
-Source: =src/menu/common.cpp:84-100=
+Source: =src/menu/common.cpp:86-102=
 #+begin_src cpp
 void DrawHeading(App& app, const std::string& heading) {
 	const std::string separator = " / ";
@@ -141,7 +141,7 @@ void DrawHeading(App& app, const std::string& heading) {
 }
 #+end_src
 
-Source: =src/menu/common.cpp:102-106=
+Source: =src/menu/common.cpp:104-108=
 #+begin_src cpp
 void DrawOption(App& app, int number, int digits, const std::string& label) {
 	app.out << std::format(
@@ -150,7 +150,7 @@ void DrawOption(App& app, int number, int digits, const std::string& label) {
 }
 #+end_src
 
-Source: =src/menu/common.cpp:108-114=
+Source: =src/menu/common.cpp:110-116=
 #+begin_src cpp
 void DrawOptions(App& app, const std::vector<std::string>& items, const std::string& leave) {
 	int digits = static_cast<int>(std::to_string(items.size()).size());
@@ -161,7 +161,7 @@ void DrawOptions(App& app, const std::vector<std::string>& items, const std::str
 }
 #+end_src
 
-Source: =src/menu/common.cpp:116-119=
+Source: =src/menu/common.cpp:118-121=
 #+begin_src cpp
 void DrawMenu(App& app, const std::string& heading, const std::vector<std::string>& items) {
 	DrawHeading(app, heading);
@@ -172,7 +172,7 @@ void DrawMenu(App& app, const std::string& heading, const std::vector<std::strin
 *** 1.3 Choices are validated
 The program asks again until the answer is a number on the menu. If the input ends, that counts as =0=, so the program can always leave.
 
-Source: =src/menu/input.cpp:46-59=
+Source: =src/menu/input.cpp:47-60=
 #+begin_src cpp
 int ReadChoice(App& app, int highest) {
 	while (true) {
@@ -193,7 +193,7 @@ int ReadChoice(App& app, int highest) {
 *** 1.4 The program takes no command-line arguments
 It is an interactive menu program, not a command-line tool.
 
-Source: =src/main.cpp:29-32=
+Source: =src/main.cpp:33-36=
 #+begin_src cpp
 if (argc > 1) {
 	std::cerr << "Catalist takes no arguments. Run it and use the menu.\n";
@@ -204,7 +204,7 @@ if (argc > 1) {
 *** 1.5 The home screen shows the logo and the totals
 The home screen opens with the big Catalist logo, in the Aura theme's purple. A terminal narrower than the big logo gets the small one, and one narrower than that gets no logo. Below it are the numbers of anime, manga and titles in progress. With empty lists it says what to do first. Only the home screen has a logo, so the other screens have room for a full page of titles.
 
-Source: =src/menu/common.cpp:71-82=
+Source: =src/menu/common.cpp:73-84=
 #+begin_src cpp
 void DrawLogo(App& app) {
 	bool big = app.columns >= logo::kBigWidth;
@@ -220,7 +220,7 @@ void DrawLogo(App& app) {
 }
 #+end_src
 
-Source: =src/menu/menu.cpp:13-33=
+Source: =src/menu/menu.cpp:21-37=
 #+begin_src cpp
 void DrawHome(App& app) {
 	ClearScreen(app);
@@ -231,12 +231,8 @@ void DrawHome(App& app) {
 	for (const auto* list : {&anime, &manga})
 		open += CountByStatus(*list, WatchStatus::kWatching) +
 		        CountByStatus(*list, WatchStatus::kRewatching);
-	auto total = [&app](size_t count, const char* label) {
-		return std::format("{} {}", output::Paint(std::to_string(count), output::kBold, app.color),
-		                   label);
-	};
-	app.out << std::format("  {}    {}    {}\n", total(anime.size(), "anime"),
-	                       total(manga.size(), "manga"), total(open, "in progress"))
+	app.out << std::format("  {}    {}    {}\n", Total(app, anime.size(), "anime"),
+	                       Total(app, manga.size(), "manga"), Total(app, open, "in progress"))
 	        << output::Rule(std::min(app.columns, 80), app.color) << "\n\n";
 	if (anime.empty() and manga.empty())
 		Note(app,
@@ -263,7 +259,7 @@ Source: =src/menu/list.cpp:252=
 std::string crumb = std::format("Catalist / {}", TypeToString(type));
 #+end_src
 
-Source: =src/menu/title.cpp:177-178=
+Source: =src/menu/title.cpp:190-191=
 #+begin_src cpp
 std::string crumb =
     std::format("Catalist / {} / {}", TypeToString(title.type), DisplayName(*current));
@@ -272,7 +268,7 @@ std::string crumb =
 *** 2.3 Everything is plain ASCII
 Every character Catalist draws is plain ASCII, so it looks the same in any terminal, any font and a PDF. Statuses are bracketed letters in their own colours: =[W]= Watching or Reading, =[C]= Completed, =[H]= On Hold, =[D]= Dropped, =[P]= Planned and =[R]= Rewatching or Rereading. Messages start with =OK=, =Error:=, =!= for a warning, or =-= for a note.
 
-Source: =src/menu/common.cpp:144-160=
+Source: =src/menu/common.cpp:146-162=
 #+begin_src cpp
 std::string StatusMark(WatchStatus status) {
 	switch (status) {
@@ -293,7 +289,7 @@ std::string StatusMark(WatchStatus status) {
 }
 #+end_src
 
-Source: =src/menu/common.cpp:54-56=
+Source: =src/menu/common.cpp:56-58=
 #+begin_src cpp
 void Done(App& app, const std::string& message) {
 	app.out << output::Paint("OK", output::kGreen, app.color) << " " << message << "\n";
@@ -303,7 +299,7 @@ void Done(App& app, const std::string& message) {
 *** 2.4 The menu prompt
 Every menu asks => Enter choice [0-3]:= with its own range.
 
-Source: =src/menu/input.cpp:48-50=
+Source: =src/menu/input.cpp:49-51=
 #+begin_src cpp
 auto answer =
     ReadLine(app, std::format("{} Enter choice [0-{}]: ",
@@ -313,25 +309,27 @@ auto answer =
 *** 2.5 The list menu
 Under a list is a numbered menu like every other: 1 Open a Title, 2 Search, 3 Filter, 4 Sort, 5 Clear Search/Filter, 6 Add, 7 Stats, 8 Next Page, 9 Previous Page and 0 Back. Open a Title and Search each ask their own question next, so a search is never mistaken for a choice. The numbers stay the same on every list, even with one page, and Next or Previous past the end says so. The choices sit in two columns of five, 1 to 5 and then 6 to 9 and 0 Back, so the titles keep the room.
 
-Source: =src/menu/list.cpp:107-127=
+Source: =src/menu/list.cpp:117-139=
 #+begin_src cpp
 constexpr const char* kListOptions[] = {
     "Open a Title", "Search", "Filter",    "Sort",          "Clear Search/Filter",
     "Add",          "Stats",  "Next Page", "Previous Page",
 };
 
+// A menu number, in purple.
+std::string MenuNumber(const App& app, int n) {
+	return output::Paint(std::to_string(n), output::kPurple, app.color);
+}
+
 // Two columns: 1 to 5, and 6 to 9 then 0 Back.
 void PrintListMenu(App& app) {
 	constexpr int kRows = 5;
 	constexpr int kLabelWidth = 19;
-	auto number = [&app](int n) {
-		return output::Paint(std::to_string(n), output::kPurple, app.color);
-	};
 	app.out << "\n";
 	for (int row = 1; row <= kRows; ++row) {
 		int right = row < kRows ? row + kRows : 0;
-		app.out << std::format("  {}  {:<{}}  {}  {}\n", number(row), kListOptions[row - 1],
-		                       kLabelWidth, number(right),
+		app.out << std::format("  {}  {:<{}}  {}  {}\n", MenuNumber(app, row), kListOptions[row - 1],
+		                       kLabelWidth, MenuNumber(app, right),
 		                       right == 0 ? "Back" : kListOptions[right - 1]);
 	}
 	app.out << "\n";
@@ -341,7 +339,7 @@ void PrintListMenu(App& app) {
 *** 2.6 Title page options
 +1 Episode (or +1 Chapter), Set Progress, Set Status, Set Score, Edit Details and Remove.
 
-Source: =src/menu/title.cpp:183-184=
+Source: =src/menu/title.cpp:196-197=
 #+begin_src cpp
 DrawOptions(app,
             {one, "Set Progress", "Set Status", "Set Score", "Edit Details", "Remove"});
@@ -350,7 +348,7 @@ DrawOptions(app,
 *** 2.7 Edit Details options
 Set Total, Set Volumes Read for manga only, Set Start Date, Set Finish Date and Rename. They change less often, so they sit one menu deeper.
 
-Source: =src/menu/title.cpp:113-120=
+Source: =src/menu/title.cpp:125-132=
 #+begin_src cpp
 // Manga have one more option, Set Volumes Read, as 2.
 void EditDetails(App& app, const Entry& title, const std::string& crumb) {
@@ -390,7 +388,7 @@ std::string StatusLabel(WatchStatus status, MediaType type) {
 *** 2.9 Import & Export options
 Import Anime XML, Import Manga XML, Export Anime XML and Export Manga XML. Each kind has its own import, like the Anime and Manga lists, and a file holding the other kind is refused with the choice to use instead.
 
-Source: =src/menu/transfer.cpp:226-227=
+Source: =src/menu/transfer.cpp:249-250=
 #+begin_src cpp
 const std::vector<std::string> options = {"Import Anime XML", "Import Manga XML",
                                           "Export Anime XML", "Export Manga XML"};
@@ -399,17 +397,14 @@ const std::vector<std::string> options = {"Import Anime XML", "Import Manga XML"
 **** 2.9.1 Each file prompt says how a path is read
 Before asking for a file, import and export say what file they want and how a path is read: a name alone is in the folder Catalist runs in, shown in full, =~= is the home folder, also shown, and three example paths that would all work. Messages name the file by its full path, so it is clear where Catalist looked. Enter goes back without the pause.
 
-Source: =src/menu/transfer.cpp:117-130=
+Source: =src/menu/transfer.cpp:133-143=
 #+begin_src cpp
 void ShowPathHelp(App& app, MediaType type) {
 	std::error_code ignored;
 	std::string name = ExampleFile(type);
-	auto gray = [&app](const std::string& text) {
-		return output::Paint(text, output::kGray, app.color);
-	};
 	app.out << std::format("  A name alone means this folder: {}\n",
-	                       gray(std::filesystem::current_path(ignored).string()))
-	        << std::format("  ~ means your home folder: {}\n\n", gray(ExpandHome("~")))
+	                       Gray(app, std::filesystem::current_path(ignored).string()))
+	        << std::format("  ~ means your home folder: {}\n\n", Gray(app, ExpandHome("~")))
 	        << "  For example:\n";
 	for (const auto& path : {name, "~/Downloads/" + name, ExpandHome("~/Downloads/" + name)})
 		app.out << "    " << output::Paint(path, output::kPurple, app.color) << "\n";
@@ -420,7 +415,7 @@ void ShowPathHelp(App& app, MediaType type) {
 *** 2.10 The pause
 After an action the program waits at =Press Enter to continue...=, so its message can be read before the screen is drawn again.
 
-Source: =src/menu/input.cpp:61-63=
+Source: =src/menu/input.cpp:62-64=
 #+begin_src cpp
 void Pause(App& app) {
 	(void)ReadLine(app, output::Paint("\nPress Enter to continue...", output::kGray, app.color));
@@ -438,7 +433,7 @@ app.out << output::Paint("Goodbye!", output::kPink, app.color) << "\n";
 *** 2.12 Scores are stars and progress is a bar
 A score is five stars, each worth two points: =*= full, =+= half and =-= empty, so 7 is =***+-=. The title card draws a progress bar of =#= and =-= when the total is known, and Stats draws one for each status against the number of titles.
 
-Source: =src/menu/output.cpp:63-73=
+Source: =src/menu/output.cpp:65-75=
 #+begin_src cpp
 std::string Stars(double out_of_ten) {
 	int halves = std::clamp(static_cast<int>(std::lround(out_of_ten)), 0, 10);
@@ -453,7 +448,7 @@ std::string Stars(double out_of_ten) {
 }
 #+end_src
 
-Source: =src/menu/output.cpp:75-82=
+Source: =src/menu/output.cpp:77-84=
 #+begin_src cpp
 std::string Bar(int done, int total, int width, bool color) {
 	if (total <= 0 or width <= 0)
@@ -470,7 +465,7 @@ std::string Bar(int done, int total, int width, bool color) {
 *** 3.1 One list per kind
 Anime and manga are listed apart, because episodes and chapters are different units. Each row has its number, status, name, format for anime, score and progress.
 
-Source: =src/menu/list.cpp:82-105=
+Source: =src/menu/list.cpp:92-115=
 #+begin_src cpp
 void PrintRows(App& app, const ListView& view, const std::vector<Entry>& shown, size_t first,
                size_t last) {
@@ -501,38 +496,30 @@ void PrintRows(App& app, const ListView& view, const std::vector<Entry>& shown, 
 *** 3.2 Searching the list
 2 Search asks for any part of the English or romaji name. Words can be in any order, and capitals and punctuation are ignored, so =frieren beyond journeys end= finds "Frieren: Beyond Journey's End". A search stays until it is cleared or replaced.
 
-Source: =src/menu/find.cpp:9-17=
+Source: =src/menu/find.cpp:20-24=
 #+begin_src cpp
 bool TitleHolds(const Entry& shown, const std::string& text) {
-	auto words = utf8::Words(text);
-	auto holds = [&words](const std::string& name) {
-		std::string folded = utf8::Folded(name);
-		return std::ranges::all_of(words,
-		                           [&folded](const auto& word) { return folded.contains(word); });
-	};
-	return holds(shown.title) or (not shown.english_title.empty() and holds(shown.english_title));
+	std::vector<std::string> words = utf8::Words(text);
+	return HoldsAll(shown.title, words) or
+	       (not shown.english_title.empty() and HoldsAll(shown.english_title, words));
 }
 #+end_src
 
-Source: =src/core/text.cpp:125-149=
+Source: =src/core/text.cpp:139-159=
 #+begin_src cpp
 std::string Folded(const std::string& text) {
 	std::string folded;
-	auto gap = [&folded] {
-		if (not folded.empty() and folded.back() != ' ')
-			folded += ' ';
-	};
 	for (const auto& glyph : SplitGlyphs(text)) {
 		std::uint32_t point = CodePoint(glyph);
 		if (point == '\'' or point == '`' or point == 0x2018 or point == 0x2019)
 			continue;
 		// Some sites write the x of HUNTER x HUNTER as a multiplication sign.
 		if (point == 0xD7) {
-			gap();
+			AddGap(folded);
 			folded += "x ";
 		} else if ((point < 0x80 and not std::isalnum(static_cast<unsigned char>(point))) or
 		           InRanges(point, kPunctuation, std::size(kPunctuation))) {
-			gap();
+			AddGap(folded);
 		} else {
 			folded += Lowercase(glyph);
 		}
@@ -546,7 +533,7 @@ std::string Folded(const std::string& text) {
 *** 3.3 A search that finds nothing says so
 A search that finds nothing leaves the list as it was and says so, such as "Nothing matches 'freiren'.". Catalist does not guess what was meant; the user searches again.
 
-Source: =src/menu/list.cpp:317-323=
+Source: =src/menu/list.cpp:338-344=
 #+begin_src cpp
 ListView searched = view;
 searched.search = *text;
@@ -560,7 +547,7 @@ else
 *** 3.4 Filters by status, score and format
 3 Filter opens a menu: By Status, By Score (=0= for no score), By Format for anime only, and Clear Filters. Each filter keeps one value, and choosing it again replaces that value. Filters of different kinds and the search all apply together. Clear Filters removes the filters and keeps the search; 5 Clear Search/Filter on the list removes both.
 
-Source: =src/menu/list.cpp:42-47=
+Source: =src/menu/list.cpp:44-49=
 #+begin_src cpp
 bool Shows(const ListView& view, const Entry& e) {
 	return (not view.status or e.status == *view.status) and
@@ -570,7 +557,7 @@ bool Shows(const ListView& view, const Entry& e) {
 }
 #+end_src
 
-Source: =src/menu/list.cpp:188-219=
+Source: =src/menu/list.cpp:207-238=
 #+begin_src cpp
 void AskFilter(App& app, ListView& view, const std::string& crumb) {
 	bool anime = view.type == MediaType::kAnime;
@@ -609,7 +596,7 @@ void AskFilter(App& app, ListView& view, const std::string& crumb) {
 *** 3.5 Six sorts, and reverse
 4 Sort sorts by Last Updated, Title, Status, Score, Progress or Start Date. The latest change, the highest score, the most progress and the latest start come first; titles go A to Z; statuses go from in progress to planned. Reverse Order flips any of them. Ties go by name.
 
-Source: =src/core/lists.cpp:41-57=
+Source: =src/core/lists.cpp:36-52=
 #+begin_src cpp
 int Compare(const Entry& a, const Entry& b, SortKey key) {
 	switch (key) {
@@ -630,7 +617,7 @@ int Compare(const Entry& a, const Entry& b, SortKey key) {
 }
 #+end_src
 
-Source: =src/menu/list.cpp:221-238=
+Source: =src/menu/list.cpp:241-258=
 #+begin_src cpp
 void AskSort(App& app, ListView& view, const std::string& crumb) {
 	ClearScreen(app);
@@ -655,19 +642,18 @@ void AskSort(App& app, ListView& view, const std::string& crumb) {
 *** 3.6 The list says what it shows
 The line over the list gives how many titles are shown out of the whole list, the search and filters, and the sort, such as =1 of 2 titles: 'taxi', Watching   Sorted by Title=.
 
-Source: =src/menu/list.cpp:68-80=
+Source: =src/menu/list.cpp:79-90=
 #+begin_src cpp
 std::string Narrowed(const ListView& view) {
 	std::string text;
-	auto add = [&text](const std::string& part) { text += (text.empty() ? "" : ", ") + part; };
 	if (not view.search.empty())
-		add(std::format("'{}'", view.search));
+		AddPart(text, std::format("'{}'", view.search));
 	if (view.status)
-		add(StatusLabel(*view.status, view.type));
+		AddPart(text, StatusLabel(*view.status, view.type));
 	if (view.score)
-		add(*view.score == 0 ? "no score" : std::format("score {}", *view.score));
+		AddPart(text, *view.score == 0 ? "no score" : std::format("score {}", *view.score));
 	if (view.format)
-		add(MediaFormatLabel(*view.format));
+		AddPart(text, MediaFormatLabel(*view.format));
 	return text;
 }
 #+end_src
@@ -675,7 +661,7 @@ std::string Narrowed(const ListView& view) {
 *** 3.7 Long lists are paged
 A list shows 20 titles a page, numbered from 1 on each page. 8 and 9 move between pages. 1 Open a Title asks for a title number, and one that is not on the page is refused with a note.
 
-Source: =src/menu/list.cpp:294-308=
+Source: =src/menu/list.cpp:315-329=
 #+begin_src cpp
 if (shown.empty()) {
 	notice = "There are no titles to open.";
@@ -694,7 +680,7 @@ else
 break;
 #+end_src
 
-Source: =src/menu/list.cpp:343-354=
+Source: =src/menu/list.cpp:364-375=
 #+begin_src cpp
 case 8:
 	if (view.page + 1 < pages)
@@ -722,7 +708,7 @@ const std::string& DisplayName(const Entry& shown) {
 }
 #+end_src
 
-Source: =src/menu/title.cpp:15-16=
+Source: =src/menu/title.cpp:20-21=
 #+begin_src cpp
 if (not e.english_title.empty())
 	CardRow(app, "Romaji", e.title);
@@ -731,7 +717,7 @@ if (not e.english_title.empty())
 *** 4.2 A title opens on its own page
 The page shows the title's card and every action on it, so viewing and editing happen in one place. It stays on the title after each change, and goes back to the list after Remove.
 
-Source: =src/menu/title.cpp:171-212=
+Source: =src/menu/title.cpp:184-225=
 #+begin_src cpp
 void TitleScreen(App& app, const Entry& title) {
 	std::string one = title.type == MediaType::kAnime ? "+1 Episode" : "+1 Chapter";
@@ -780,7 +766,7 @@ void TitleScreen(App& app, const Entry& title) {
 *** 4.3 Recent order uses the exact time
 Each change stores its date and time, so the title you just updated comes first under Last Updated. Titles not changed yet fall back to their day.
 
-Source: =src/storage/catalogue.cpp:32-39=
+Source: =src/storage/catalogue.cpp:38-45=
 #+begin_src cpp
 void StampChanged(std::vector<Entry>& list, const std::vector<Entry>& saved,
                   const std::string& stamp) {
@@ -792,7 +778,7 @@ void StampChanged(std::vector<Entry>& list, const std::vector<Entry>& saved,
 }
 #+end_src
 
-Source: =src/core/lists.cpp:18-20=
+Source: =src/core/lists.cpp:12-14=
 #+begin_src cpp
 std::string LastChange(const Entry& e) {
 	return e.changed_at.empty() ? FormatDate(e.updated_at) : e.changed_at;
@@ -811,42 +797,38 @@ if (columns[i].flexible and total > width)
 *** 4.5 Stats belong to each list
 7 Stats on the Anime or Manga list counts that kind: titles by status, mean score, episodes or chapters, rewatches and days spent.
 
-Source: =src/menu/list.cpp:129-156=
+Source: =src/menu/list.cpp:148-171=
 #+begin_src cpp
 void PrintStats(App& app, MediaType type) {
-	constexpr int kLabelWidth = 22;
 	constexpr int kBarWidth = 20;
 	const auto& list = app.db.GetEntries(type);
 	bool anime = type == MediaType::kAnime;
 	double mean = AverageScore(list);
 	int count = static_cast<int>(list.size());
-	auto row = [&app](const std::string& label, const std::string& value) {
-		CardRow(app, label, value, kLabelWidth);
-	};
-	row("Titles", std::to_string(count));
+	StatsRow(app, "Titles", std::to_string(count));
 	for (WatchStatus status :
 	     {WatchStatus::kWatching, WatchStatus::kCompleted, WatchStatus::kOnHold,
 	      WatchStatus::kDropped, WatchStatus::kPlanToWatch, WatchStatus::kRewatching}) {
 		int some = static_cast<int>(CountByStatus(list, status));
-		row(std::format("{} {}", StatusMark(status), StatusLabel(status, type)),
+		StatsRow(app, std::format("{} {}", StatusMark(status), StatusLabel(status, type)),
 		    std::format("{:<7}{}", some, output::Bar(some, count, kBarWidth, app.color)));
 	}
-	row("Mean score",
+	StatsRow(app, "Mean score",
 	    mean > 0.0 ? std::format("{:.2f}  {}", mean,
 	                             output::Paint(output::Stars(mean), output::kOrange, app.color))
 	               : "-");
-	row(anime ? "Episodes" : "Chapters", std::to_string(TotalProgress(list)));
+	StatsRow(app, anime ? "Episodes" : "Chapters", std::to_string(TotalProgress(list)));
 	if (not anime)
-		row("Volumes", std::to_string(TotalVolumes(list)));
-	row(anime ? "Rewatched" : "Reread", std::to_string(TotalRewatched(list)));
-	row("Days spent", std::format("{:.1f}", DaysSpent(list)));
+		StatsRow(app, "Volumes", std::to_string(TotalVolumes(list)));
+	StatsRow(app, anime ? "Rewatched" : "Reread", std::to_string(TotalRewatched(list)));
+	StatsRow(app, "Days spent", std::format("{:.1f}", DaysSpent(list)));
 }
 #+end_src
 
 *** 4.6 Days spent stays an estimate
 24 minutes an episode and 5 minutes a chapter.
 
-Source: =src/core/lists.cpp:100-106=
+Source: =src/core/lists.cpp:126-132=
 #+begin_src cpp
 double DaysSpent(const std::vector<Entry>& list) {
 	constexpr double kMinutesPerDay = 1440.0;
@@ -860,7 +842,7 @@ double DaysSpent(const std::vector<Entry>& list) {
 *** 4.7 Scores are whole numbers from 0 to 10
 They match MyAnimeList exports.
 
-Source: =src/menu/title.cpp:64-74=
+Source: =src/menu/title.cpp:72-82=
 #+begin_src cpp
 void AskScore(App& app, const Entry& title) {
 	auto text = AskText(app, "Score from 0 to 10 (Enter to go back): ");
@@ -880,7 +862,7 @@ void AskScore(App& app, const Entry& title) {
 *** 5.1 Only completed titles have a finish date
 On hold and dropped set no finish date, and resuming leaves none behind. A title being rewatched keeps its first one.
 
-Source: =src/core/entry.cpp:159-189=
+Source: =src/core/entry.cpp:162-192=
 #+begin_src cpp
 Entry ApplyStatusDates(Entry target, WatchStatus previous, const IsoDate& today) {
 	switch (target.status) {
@@ -918,7 +900,7 @@ Entry ApplyStatusDates(Entry target, WatchStatus previous, const IsoDate& today)
 *** 5.2 A finished rewatch keeps the first date
 The rewatch count goes up by one, and the original finish date stays.
 
-Source: =src/core/entry.cpp:169-170=
+Source: =src/core/entry.cpp:172-173=
 #+begin_src cpp
 if (previous != WatchStatus::kRewatching or not target.finish_date)
 	target.finish_date = today;
@@ -927,7 +909,7 @@ if (previous != WatchStatus::kRewatching or not target.finish_date)
 *** 5.3 Stopping a rewatch returns to completed
 On hold, dropped or planned during a rewatch puts the title back at completed with full progress, and the count does not go up. Watching changes nothing. With an unknown total, the progress stays where the rewatch left it.
 
-Source: =src/core/entry.cpp:253-272=
+Source: =src/core/entry.cpp:259-278=
 #+begin_src cpp
 Entry SetStatus(Entry target, WatchStatus status, const IsoDate& today) {
 	if (status == target.status)
@@ -954,7 +936,7 @@ Entry SetStatus(Entry target, WatchStatus status, const IsoDate& today) {
 *** 5.4 A status that makes no sense is refused
 A completed title cannot go back to watching, and an unfinished title cannot be rewatched. Nothing changes.
 
-Source: =src/core/entry.cpp:233-243=
+Source: =src/core/entry.cpp:239-249=
 #+begin_src cpp
 std::optional<std::string> StatusRefusal(const Entry& target, WatchStatus status) {
 	if (status == WatchStatus::kWatching and target.status == WatchStatus::kCompleted)
@@ -969,7 +951,7 @@ std::optional<std::string> StatusRefusal(const Entry& target, WatchStatus status
 }
 #+end_src
 
-Source: =src/menu/title.cpp:76-86=
+Source: =src/menu/title.cpp:86-96=
 #+begin_src cpp
 void AskNewStatus(App& app, const Entry& title, const std::string& crumb) {
 	ClearScreen(app);
@@ -987,7 +969,7 @@ void AskNewStatus(App& app, const Entry& title, const std::string& crumb) {
 *** 5.5 Counting stops at a known total and explains
 It says the title is at its total and points to Edit Details, where the total is set.
 
-Source: =src/menu/title.cpp:41-50=
+Source: =src/menu/title.cpp:47-56=
 #+begin_src cpp
 void CountOne(App& app, const Entry& title) {
 	if (AtTotal(title)) {
@@ -1004,7 +986,7 @@ void CountOne(App& app, const Entry& title) {
 *** 5.6 Counting resumes a paused title
 Counting an episode moves a planned, on-hold or dropped title to watching.
 
-Source: =src/core/entry.cpp:207-210=
+Source: =src/core/entry.cpp:212-215=
 #+begin_src cpp
 if (IsPaused(target.status)) {
 	target.status = WatchStatus::kWatching;
@@ -1015,7 +997,7 @@ if (IsPaused(target.status)) {
 *** 5.7 The last episode completes the title
 The status becomes completed and the finish date is today.
 
-Source: =src/core/entry.cpp:191-201=
+Source: =src/core/entry.cpp:195-205=
 #+begin_src cpp
 Entry WithProgress(Entry target, int progress, const IsoDate& today) {
 	target.progress = progress;
@@ -1033,7 +1015,7 @@ Entry WithProgress(Entry target, int progress, const IsoDate& today) {
 *** 5.8 Counting back reopens a completed title
 It goes back to watching or reading and its finish date is cleared.
 
-Source: =src/core/entry.cpp:217-225=
+Source: =src/core/entry.cpp:223-231=
 #+begin_src cpp
 Entry StepBackward(Entry target, int new_progress, const IsoDate& today) {
 	if (target.status == WatchStatus::kCompleted) {
@@ -1049,7 +1031,7 @@ Entry StepBackward(Entry target, int new_progress, const IsoDate& today) {
 *** 5.9 Planned keeps progress
 Only the status changes and the finish date clears, so your place is not lost.
 
-Source: =src/core/entry.cpp:178-179=
+Source: =src/core/entry.cpp:181-182=
 #+begin_src cpp
 case WatchStatus::kPlanToWatch:
 	target.finish_date.reset();
@@ -1058,7 +1040,7 @@ case WatchStatus::kPlanToWatch:
 *** 5.10 Totals and volumes are edited by hand
 Catalist has no online source for totals, so an airing show's total is kept up to date from Edit Details.
 
-Source: =src/menu/title.cpp:132-137=
+Source: =src/menu/title.cpp:144-149=
 #+begin_src cpp
 case 1:
 	AskCount(app, *current, "New total", CountField::kTotalUnits);
@@ -1073,14 +1055,14 @@ case 2:
 *** 6.1 Add asks for the name, the total and a status
 6 Add on the Anime list adds an anime, and on the Manga list a manga. It asks three things in turn: the name, the number of episodes or chapters in all, and the status. Everything else is set from Edit Details later. Nothing goes online.
 
-Source: =src/menu/add.cpp:40-42=
+Source: =src/menu/add.cpp:42-44=
 #+begin_src cpp
 auto name = AskText(app, Prompt(app, "Title (Enter to go back)"));
 if (not name)
 	return;
 #+end_src
 
-Source: =src/menu/add.cpp:49-55=
+Source: =src/menu/add.cpp:51-57=
 #+begin_src cpp
 Entry added;
 added.type = type;
@@ -1094,7 +1076,7 @@ added.total_units =
 *** 6.2 An unknown total is left blank
 Enter skips the total, as for a show still airing. Anything that is not a whole number is asked again, so a typo cannot add a wrong total.
 
-Source: =src/menu/add.cpp:15-26=
+Source: =src/menu/add.cpp:16-27=
 #+begin_src cpp
 // Nothing on an empty answer; asks again until the answer is a whole number.
 std::optional<int> AskCount(App& app, const std::string& text, int highest = 0) {
@@ -1113,7 +1095,7 @@ std::optional<int> AskCount(App& app, const std::string& text, int highest = 0) 
 *** 6.3 Progress is asked only while a title can be partway
 Watching, On Hold and Dropped ask how far you are, up to the total. Plan to Watch starts at 0, and Completed fills in the total (5.7). A title whose progress reaches the total is added as Completed, whether Watching, On Hold or Dropped was chosen.
 
-Source: =src/menu/add.cpp:28-31=
+Source: =src/menu/add.cpp:30-33=
 #+begin_src cpp
 bool AsksProgress(WatchStatus status) {
 	return status == WatchStatus::kWatching or status == WatchStatus::kOnHold or
@@ -1121,7 +1103,7 @@ bool AsksProgress(WatchStatus status) {
 }
 #+end_src
 
-Source: =src/menu/add.cpp:61-68=
+Source: =src/menu/add.cpp:63-70=
 #+begin_src cpp
 if (AsksProgress(*status))
 	added.progress = AskCount(app,
@@ -1136,7 +1118,7 @@ if (AsksProgress(*status) and AtTotal(added))
 *** 6.4 You choose the new title's status
 Plan to Watch or Plan to Read is the first option, and the status rules of section 5 set the dates.
 
-Source: =src/menu/add.cpp:70-73=
+Source: =src/menu/add.cpp:72-75=
 #+begin_src cpp
 IsoDate today = app.Today();
 added.updated_at = today;
@@ -1147,7 +1129,7 @@ app.db.AddEntry(added);
 *** 6.5 A tracked title is left alone
 A name already in the list, ignoring capitals and punctuation, is reported with its status, and nothing is added.
 
-Source: =src/menu/add.cpp:43-47=
+Source: =src/menu/add.cpp:45-49=
 #+begin_src cpp
 if (auto mine = app.db.FindByName(type, *name)) {
 	Note(app, std::format("{} is in your {} list already ({}).", DisplayName(*mine),
@@ -1156,7 +1138,7 @@ if (auto mine = app.db.FindByName(type, *name)) {
 	return;
 #+end_src
 
-Source: =src/storage/catalogue.cpp:21-24=
+Source: =src/storage/catalogue.cpp:23-26=
 #+begin_src cpp
 bool NamedAs(const Entry& existing, const std::string& folded) {
 	return utf8::Folded(existing.title) == folded or
@@ -1167,7 +1149,7 @@ bool NamedAs(const Entry& existing, const std::string& folded) {
 *** 6.6 An import gives a title added by hand its id
 An imported title is matched by its MyAnimeList id first, and then by name among the titles that have no id. A title added by hand is then filled in from the file and gains the id, so it is not added twice and later exports include it.
 
-Source: =src/storage/catalogue.cpp:68-78=
+Source: =src/storage/catalogue.cpp:75-85=
 #+begin_src cpp
 // By the MyAnimeList id, or else by name among the titles that have no id,
 // such as those added by hand.
@@ -1187,35 +1169,28 @@ std::optional<Entry> Catalogue::FindImported(const Entry& incoming) const {
 *** 7.1 An import asks title by title
 Where the file and your lists differ, you choose k (keep yours), f (take the file's), r (keep yours for every title left), t (take the file's for every title left) or q (quit). Quit changes nothing.
 
-Source: =src/menu/transfer.cpp:27-50=
+Source: =src/menu/transfer.cpp:42-58=
 #+begin_src cpp
 std::vector<Clash> ClashesOf(const Entry& mine, const Entry& file) {
 	std::vector<Clash> clashes;
 	int total = file.total_units > 0 ? file.total_units : mine.total_units;
 	if (mine.status != file.status)
 		clashes.push_back({"status", StatusKey(mine.status), StatusKey(file.status)});
-	auto count = [&](const char* field, int Entry::* value, bool out_of_total = false) {
-		if (mine.*value == 0 or file.*value == 0 or mine.*value == file.*value)
-			return;
-		clashes.push_back({field,
-		                   out_of_total ? OutOf(mine.*value, total) : std::to_string(mine.*value),
-		                   out_of_total ? OutOf(file.*value, total) : std::to_string(file.*value)});
-	};
-	auto date = [&](const char* field, std::optional<IsoDate> Entry::* value) {
-		if (mine.*value and file.*value and mine.*value != file.*value)
-			clashes.push_back({field, FormatDate(mine.*value), FormatDate(file.*value)});
-	};
-	count("score", &Entry::score);
-	count("progress", &Entry::progress, true);
-	count("volumes", &Entry::volumes);
-	count("rewatched", &Entry::rewatched);
-	date("started", &Entry::start_date);
-	date("finished", &Entry::finish_date);
+	AddCountClash(clashes, "score", mine.score, file.score, std::to_string(mine.score),
+	              std::to_string(file.score));
+	AddCountClash(clashes, "progress", mine.progress, file.progress, OutOf(mine.progress, total),
+	              OutOf(file.progress, total));
+	AddCountClash(clashes, "volumes", mine.volumes, file.volumes, std::to_string(mine.volumes),
+	              std::to_string(file.volumes));
+	AddCountClash(clashes, "rewatched", mine.rewatched, file.rewatched,
+	              std::to_string(mine.rewatched), std::to_string(file.rewatched));
+	AddDateClash(clashes, "started", mine.start_date, file.start_date);
+	AddDateClash(clashes, "finished", mine.finish_date, file.finish_date);
 	return clashes;
 }
 #+end_src
 
-Source: =src/menu/transfer.cpp:69-86=
+Source: =src/menu/transfer.cpp:78-95=
 #+begin_src cpp
 char AskClash(App& app) {
 	std::string keys;
@@ -1237,7 +1212,7 @@ char AskClash(App& app) {
 }
 #+end_src
 
-Source: =src/menu/transfer.cpp:88-109=
+Source: =src/menu/transfer.cpp:99-120=
 #+begin_src cpp
 std::optional<std::set<const Entry*>> AskClashes(App& app, const std::vector<Entry>& titles) {
 	std::set<const Entry*> take_file;
@@ -1266,14 +1241,19 @@ std::optional<std::set<const Entry*>> AskClashes(App& app, const std::vector<Ent
 *** 7.2 Choosing the file replaces your values
 Its status and every count or date it holds replace yours.
 
-Source: =src/core/entry.cpp:361-374=
+Source: =src/core/entry.cpp:367-385=
 #+begin_src cpp
 Entry TakeImported(Entry existing, const Entry& incoming) {
 	existing = MergeImported(existing, incoming);
 	existing.status = incoming.status;
-	for (int Entry::* count : {&Entry::score, &Entry::progress, &Entry::volumes, &Entry::rewatched})
-		if (incoming.*count > 0)
-			existing.*count = incoming.*count;
+	if (incoming.score > 0)
+		existing.score = incoming.score;
+	if (incoming.progress > 0)
+		existing.progress = incoming.progress;
+	if (incoming.volumes > 0)
+		existing.volumes = incoming.volumes;
+	if (incoming.rewatched > 0)
+		existing.rewatched = incoming.rewatched;
 	if (incoming.start_date)
 		existing.start_date = incoming.start_date;
 	if (incoming.finish_date)
@@ -1287,7 +1267,7 @@ Entry TakeImported(Entry existing, const Entry& incoming) {
 *** 7.3 Export writes one list to a file
 It asks before replacing a file that exists.
 
-Source: =src/menu/transfer.cpp:193-220=
+Source: =src/menu/transfer.cpp:216-243=
 #+begin_src cpp
 bool ExportList(App& app, MediaType type, const std::string& heading) {
 	ClearScreen(app);
@@ -1322,7 +1302,7 @@ bool ExportList(App& app, MediaType type, const std::string& heading) {
 *** 7.4 Remove always asks
 Remove is on the title's page, and the title is removed only after a yes.
 
-Source: =src/menu/title.cpp:154-167=
+Source: =src/menu/title.cpp:167-180=
 #+begin_src cpp
 bool Remove(App& app, const Entry& title) {
 	if (not AskYes(app, std::format("Remove {} from your {} list?", DisplayName(title),
@@ -1359,7 +1339,7 @@ enum class MediaFormat {
 };
 #+end_src
 
-Source: =src/storage/mal_xml.cpp:68-72=
+Source: =src/storage/mal_xml.cpp:74-78=
 #+begin_src cpp
 // my_rewatching holds 1 or 0 for anime, my_rereading YES or NO for manga.
 bool IsYes(const std::string& text) {
@@ -1368,7 +1348,7 @@ bool IsYes(const std::string& text) {
 }
 #+end_src
 
-Source: =src/storage/mal_xml.cpp:81-92=
+Source: =src/storage/mal_xml.cpp:89-100=
 #+begin_src cpp
 // series_type also holds CM, PV and Unknown, which Catalist has no format for.
 MediaFormat ParseSeriesType(const std::string& text) {
@@ -1384,7 +1364,7 @@ MediaFormat ParseSeriesType(const std::string& text) {
 }
 #+end_src
 
-Source: =src/storage/mal_xml.cpp:147-150=
+Source: =src/storage/mal_xml.cpp:157-160=
 #+begin_src cpp
 if (IsYes(TagText(block, tags.again)))
 	item.status = WatchStatus::kRewatching;
@@ -1395,7 +1375,7 @@ if (tags.type == MediaType::kAnime)
 *** 7.6 Only what MyAnimeList XML gives is kept
 A title's details are those MyAnimeList XML can carry: the MyAnimeList id, the name, the episode, chapter and volume totals, and an anime's format. Manga keep no format, because the XML has none for them. The rewatch value was dropped earlier, and the AniList id went with the online search. Rename sets the English name, and lists that already had one keep it. The title card shows an anime's format, and an import fills it in.
 
-Source: =src/core/entry.cpp:346-347=
+Source: =src/core/entry.cpp:352-353=
 #+begin_src cpp
 if (incoming.format != MediaFormat::kUnknown)
 	existing.format = incoming.format;
@@ -1406,7 +1386,7 @@ if (incoming.format != MediaFormat::kUnknown)
 *** 8.1 One CSV file in the Catalist folder
 Both lists are in =catalist.csv= in the project folder, wherever the program is run from. The program itself is built in =build/=. A copy installed elsewhere uses the folder it is run from. SQLite was removed.
 
-Source: =src/main.cpp:13-23=
+Source: =src/main.cpp:15-25=
 #+begin_src cpp
 std::filesystem::path ListFile() {
 	// The tests point this at a temporary file, away from the real list.
@@ -1431,7 +1411,7 @@ inline constexpr const char* kHeader =
     "rewatched,start_date,finish_date,updated_at,changed_at,mal_id,format";
 #+end_src
 
-Source: =src/storage/csv_codec.cpp:113-119=
+Source: =src/storage/csv_codec.cpp:123-129=
 #+begin_src cpp
 std::string EncodeEntry(const Entry& e) {
 	return std::format("{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}", e.id, TypeKey(e.type),
@@ -1467,29 +1447,35 @@ bool WriteFile(const std::filesystem::path& file, const std::string& text) {
 *** 8.4 A damaged file is never saved over
 Catalist names the bad row and stops.
 
-Source: =src/storage/catalogue.cpp:125-151=
+Source: =src/storage/catalogue.cpp:133-165=
 #+begin_src cpp
-Result<bool> Catalogue::Load() {
+bool Catalogue::Load(std::string& error) {
 	anime_.clear();
 	manga_.clear();
 	savedAnime_.clear();
 	savedManga_.clear();
 	std::error_code ignored;
 	if (not std::filesystem::exists(file_, ignored))
-		return false;
+		return true;
 	auto text = ReadFile(file_);
-	if (not text)
-		return std::unexpected(std::format("cannot read {}", file_.string()));
+	if (not text) {
+		error = std::format("cannot read {}", file_.string());
+		return false;
+	}
 
 	auto records = csv_codec::SplitRecords(*text);
-	if (records.empty() or records[0] != csv_codec::kHeader)
-		return std::unexpected(std::format(
-		    "{} is not a Catalist list, or was saved by an older version", file_.string()));
+	if (records.empty() or records[0] != csv_codec::kHeader) {
+		error = std::format("{} is not a Catalist list, or was saved by an older version",
+		                    file_.string());
+		return false;
+	}
 	for (size_t i = 1; i < records.size(); ++i) {
 		auto row = csv_codec::DecodeEntry(csv_codec::SplitFields(records[i]));
-		if (not row or FindById(GetList(row->type), row->id))
-			return std::unexpected(std::format("{}: row {} is damaged; fix it or restore the file",
-			                                   file_.string(), i));
+		if (not row or FindById(GetList(row->type), row->id)) {
+			error = std::format("{}: row {} is damaged; fix it or restore the file", file_.string(),
+			                    i);
+			return false;
+		}
 		GetList(row->type).push_back(*row);
 	}
 	savedAnime_ = anime_;
@@ -1498,7 +1484,7 @@ Result<bool> Catalogue::Load() {
 }
 #+end_src
 
-Source: =src/storage/csv_codec.cpp:81-111=
+Source: =src/storage/csv_codec.cpp:95-121=
 #+begin_src cpp
 std::optional<Entry> DecodeEntry(const std::vector<std::string>& fields) {
 	if (fields.size() != kFields or (fields[1] != "anime" and fields[1] != "manga") or
@@ -1516,18 +1502,14 @@ std::optional<Entry> DecodeEntry(const std::vector<std::string>& fields) {
 	row.status = *status;
 	row.format = *format;
 	row.changed_at = fields[14];
-	const std::pair<size_t, int*> counts[] = {
-	    {0, &row.id},      {5, &row.score},         {6, &row.progress},   {7, &row.total_units},
-	    {8, &row.volumes}, {9, &row.total_volumes}, {10, &row.rewatched}, {15, &row.mal_id}};
-	for (const auto& [column, value] : counts) {
-		auto number = ParseNumber(fields[column]);
-		if (not number)
-			return std::nullopt;
-		*value = *number;
-	}
+	bool numbers = ReadNumber(fields[0], row.id) and ReadNumber(fields[5], row.score) and
+	               ReadNumber(fields[6], row.progress) and
+	               ReadNumber(fields[7], row.total_units) and ReadNumber(fields[8], row.volumes) and
+	               ReadNumber(fields[9], row.total_volumes) and
+	               ReadNumber(fields[10], row.rewatched) and ReadNumber(fields[15], row.mal_id);
 	bool dates = ReadDate(fields[11], row.start_date) and ReadDate(fields[12], row.finish_date) and
 	             ReadDate(fields[13], row.updated_at);
-	if (not dates or row.id == 0 or row.score > 10)
+	if (not numbers or not dates or row.id == 0 or row.score > 10)
 		return std::nullopt;
 	return row;
 }

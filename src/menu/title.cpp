@@ -108,7 +108,7 @@ void AskDate(App& app, const Entry& title, bool start) {
 	if (*text == "today")
 		day = today;
 	else if (*text != "none")
-		day = IsoDate::Parse(*text);
+		day = ParseDate(*text);
 	if (*text != "none" and not day) {
 		Warn(app, "Enter a real date such as 2026-10-20.");
 		return;

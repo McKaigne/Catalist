@@ -23,7 +23,7 @@ struct App {
 	bool clear_screen = false;
 
 	// Today, by the computer's clock.
-	[[nodiscard]] IsoDate Today() const { return IsoDate::FromLocalTm(LocalTime()); }
+	[[nodiscard]] IsoDate Today() const { return DateOf(LocalTime()); }
 
 	// Now, as a saved change is stamped.
 	[[nodiscard]] std::string Stamp() const { return StampOf(LocalTime()); }

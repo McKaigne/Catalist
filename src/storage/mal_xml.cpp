@@ -162,9 +162,9 @@ void ParseBlocks(const std::string& xml, const BlockTags& tags, std::vector<Entr
 		if (tags.type == MediaType::kAnime)
 			item.format = ParseSeriesType(TagText(block, "series_type"));
 		// MyAnimeList writes 0000-00-00 for "no date", which parses as absent.
-		item.start_date = IsoDate::Parse(TagText(block, "my_start_date"));
+		item.start_date = ParseDate(TagText(block, "my_start_date"));
 		if (item.status == WatchStatus::kCompleted or item.status == WatchStatus::kRewatching)
-			item.finish_date = IsoDate::Parse(TagText(block, "my_finish_date"));
+			item.finish_date = ParseDate(TagText(block, "my_finish_date"));
 		found.push_back(item);
 	}
 }
@@ -227,9 +227,9 @@ std::string EntryBlock(const Entry& item) {
 	bool anime = item.type == MediaType::kAnime;
 	std::string block = anime ? AnimeBlock(item) : MangaBlock(item);
 	if (item.start_date)
-		block += XmlTag("my_start_date", item.start_date->ToString());
+		block += XmlTag("my_start_date", FormatDate(item.start_date));
 	if (item.finish_date)
-		block += XmlTag("my_finish_date", item.finish_date->ToString());
+		block += XmlTag("my_finish_date", FormatDate(item.finish_date));
 	block += XmlTag("my_score", std::to_string(item.score));
 	block += XmlTag("my_status", XmlStatus(item));
 	block += XmlTag("update_on_import", "1");

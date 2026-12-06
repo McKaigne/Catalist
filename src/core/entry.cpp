@@ -145,10 +145,6 @@ std::string TypeKey(MediaType type) {
 	return type == MediaType::kAnime ? "anime" : "manga";
 }
 
-std::string FormatDate(const std::optional<IsoDate>& date) {
-	return date ? date->ToString() : "";
-}
-
 namespace {
 
 // Whether the total is known.

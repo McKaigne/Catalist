@@ -32,37 +32,27 @@ bool HasDateShape(std::string_view text) {
 
 }  // namespace
 
-std::optional<IsoDate> IsoDate::Parse(std::string_view date_str) {
-	if (not HasDateShape(date_str))
+std::optional<IsoDate> ParseDate(std::string_view text) {
+	if (not HasDateShape(text))
 		return std::nullopt;
-	auto year = ParseNumber(date_str.substr(0, 4));
-	auto month = ParseNumber(date_str.substr(5, 2));
-	auto day = ParseNumber(date_str.substr(8, 2));
+	auto year = ParseNumber(text.substr(0, 4));
+	auto month = ParseNumber(text.substr(5, 2));
+	auto day = ParseNumber(text.substr(8, 2));
 	if (not year or not month or not day)
 		return std::nullopt;
-	return FromParts(*year, *month, *day);
-}
-
-std::optional<IsoDate> IsoDate::FromParts(int year, int month, int day) {
-	if (year <= 0 or month < 1 or month > 12 or day < 1 or day > DaysInMonth(year, month))
+	if (*year <= 0 or *month < 1 or *month > 12 or *day < 1 or *day > DaysInMonth(*year, *month))
 		return std::nullopt;
-	IsoDate date;
-	date.year_ = year;
-	date.month_ = month;
-	date.day_ = day;
-	return date;
+	return IsoDate{*year, *month, *day};
 }
 
-IsoDate IsoDate::FromLocalTm(const std::tm& local) {
-	IsoDate date;
-	date.year_ = local.tm_year + 1900;
-	date.month_ = local.tm_mon + 1;
-	date.day_ = local.tm_mday;
-	return date;
+IsoDate DateOf(const std::tm& local) {
+	return IsoDate{local.tm_year + 1900, local.tm_mon + 1, local.tm_mday};
 }
 
-std::string IsoDate::ToString() const {
-	return std::format("{:04}-{:02}-{:02}", year_, month_, day_);
+std::string FormatDate(const std::optional<IsoDate>& date) {
+	if (not date)
+		return "";
+	return std::format("{:04}-{:02}-{:02}", date->year, date->month, date->day);
 }
 
 std::string StampOf(const std::tm& local) {

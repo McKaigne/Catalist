@@ -41,7 +41,7 @@ TempDirFixture::~TempDirFixture() {
 }
 
 IsoDate RequireDate(const std::string& text) {
-	auto parsed = IsoDate::Parse(text);
+	auto parsed = ParseDate(text);
 	if (not parsed)
 		throw std::invalid_argument("bad test date: " + text);
 	return *parsed;

@@ -80,9 +80,6 @@ std::string TypeToString(MediaType type);
 // The English title when there is one, else the title.
 [[nodiscard]] const std::string& DisplayName(const Entry& shown);
 
-// YYYY-MM-DD, or empty for no date, as the CSV file holds it.
-[[nodiscard]] std::string FormatDate(const std::optional<IsoDate>& date);
-
 }  // namespace catalist
 
 namespace catalist {

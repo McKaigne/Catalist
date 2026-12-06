@@ -1,4 +1,4 @@
-// IsoDate, one calendar day written YYYY-MM-DD, and StampOf, the time a
+// IsoDate, one calendar day, read and written YYYY-MM-DD, and StampOf, the time a
 // saved change gets. Used by core/entry.hpp, menu/app.hpp, menu/output.hpp
 // and system.hpp.
 
@@ -12,35 +12,27 @@
 
 namespace catalist {
 
-class IsoDate {
-public:
-	// The date at the start of text written YYYY-MM-DD, alone or followed by
-	// a time, if it is a real day.
-	static std::optional<IsoDate> Parse(std::string_view date_str);
+// One calendar day.
+struct IsoDate {
+	int year = 0;
+	int month = 0;
+	int day = 0;
 
-	// The day, if there is one.
-	static std::optional<IsoDate> FromParts(int year, int month, int day);
-
-	// The day of a local time.
-	static IsoDate FromLocalTm(const std::tm& local);
-
-	// YYYY-MM-DD.
-	[[nodiscard]] std::string ToString() const;
-
-	bool operator==(const IsoDate& other) const {
-		return year_ == other.year_ and month_ == other.month_ and day_ == other.day_;
-	}
-
-private:
-	IsoDate() = default;
-
-	int year_ = 0;
-	int month_ = 0;
-	int day_ = 0;
+	bool operator==(const IsoDate&) const = default;
 };
 
+// The date at the start of text written YYYY-MM-DD, alone or followed by a
+// time, if it is a real day.
+std::optional<IsoDate> ParseDate(std::string_view text);
+
+// The day of a local time.
+IsoDate DateOf(const std::tm& local);
+
+// YYYY-MM-DD, or empty for no date, as the CSV file holds it.
+std::string FormatDate(const std::optional<IsoDate>& date);
+
 // A local time as YYYY-MM-DD HH:MM:SS, the stamp a saved change gets.
-[[nodiscard]] std::string StampOf(const std::tm& local);
+std::string StampOf(const std::tm& local);
 
 }  // namespace catalist
 

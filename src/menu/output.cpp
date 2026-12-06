@@ -62,7 +62,7 @@ std::string TableLine(const std::vector<TableColumn>& columns, const std::vector
 }  // namespace
 
 std::string DateText(const std::optional<IsoDate>& value) {
-	return value ? value->ToString() : "-";
+	return value ? FormatDate(value) : "-";
 }
 
 std::string Stars(double out_of_ten) {

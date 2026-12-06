@@ -17,7 +17,7 @@ constexpr size_t kFields = 17;
 // Reads a date field into date. False when it holds something that is not
 // a date; empty is no date.
 bool ReadDate(const std::string& field, std::optional<IsoDate>& date) {
-	date = IsoDate::Parse(field);
+	date = ParseDate(field);
 	return field.empty() or date.has_value();
 }
 

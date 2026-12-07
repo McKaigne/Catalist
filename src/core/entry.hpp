@@ -95,11 +95,18 @@ enum class CountField { kProgress, kTotalUnits, kVolumes };
 int CountOf(const Entry& target, CountField field);
 
 // A count set. Progress moves as StepProgress moves it; a new total
-// brings the progress down to it; volumes stop at the total volumes.
+// brings the progress down to it, completing a title being watched or
+// rewatched that is now at its total; volumes stop at the total volumes.
 Entry SetCount(Entry target, CountField field, int value, const IsoDate& today);
 
 // The name shown changed, kept as the English title so the original stays.
 Entry SetTitle(Entry target, const std::string& title, const IsoDate& today);
+
+// Why the title cannot take the start or finish date, or nothing when it
+// can: only a completed or rewatched title has a finish date, and it is
+// never before the start. Clearing a date is always allowed.
+std::optional<std::string> DateRefusal(const Entry& target, bool start,
+                                       const std::optional<IsoDate>& day);
 
 // The start date set, or cleared with std::nullopt.
 Entry SetStartDate(Entry target, std::optional<IsoDate> day, const IsoDate& today);

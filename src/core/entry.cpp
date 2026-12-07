@@ -254,6 +254,10 @@ Entry SetCount(Entry target, CountField field, int value, const IsoDate& today) 
 		target.total_units = value;
 		if (value > 0)
 			target.progress = std::min(target.progress, value);
+		bool active =
+		    target.status == WatchStatus::kWatching or target.status == WatchStatus::kRewatching;
+		if (active and AtTotal(target))
+			target = SetStatus(target, WatchStatus::kCompleted, today);
 	} else {
 		target.volumes = value;
 	}
@@ -267,6 +271,25 @@ Entry SetTitle(Entry target, const std::string& title, const IsoDate& today) {
 	target.english_title = title;
 	target.updated_at = today;
 	return target;
+}
+
+std::optional<std::string> DateRefusal(const Entry& target, bool start,
+                                       const std::optional<IsoDate>& day) {
+	if (not day)
+		return std::nullopt;
+	if (start) {
+		if (target.finish_date and *day > *target.finish_date)
+			return std::format("{} finished on {}; a start cannot come after it",
+			                   DisplayName(target), FormatDate(target.finish_date));
+		return std::nullopt;
+	}
+	if (target.status != WatchStatus::kCompleted and target.status != WatchStatus::kRewatching)
+		return std::format("{} is not completed; set it to Completed to give it a finish date",
+		                   DisplayName(target));
+	if (target.start_date and *day < *target.start_date)
+		return std::format("{} started on {}; a finish cannot come before it", DisplayName(target),
+		                   FormatDate(target.start_date));
+	return std::nullopt;
 }
 
 Entry SetStartDate(Entry target, std::optional<IsoDate> day, const IsoDate& today) {

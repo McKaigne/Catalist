@@ -18,7 +18,7 @@ struct IsoDate {
 	int month = 0;
 	int day = 0;
 
-	bool operator==(const IsoDate&) const = default;
+	auto operator<=>(const IsoDate&) const = default;
 };
 
 // The date at the start of text written YYYY-MM-DD, alone or followed by a

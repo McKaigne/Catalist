@@ -111,6 +111,10 @@ void AskDate(App& app, const Entry& title, bool start) {
 		Warn(app, "Enter a real date such as 2026-10-20.");
 		return;
 	}
+	if (auto reason = DateRefusal(title, start, day)) {
+		Fail(app, *reason);
+		return;
+	}
 	ChangeTitle(app, title,
 	            start ? SetStartDate(title, day, today) : SetFinishDate(title, day, today));
 }

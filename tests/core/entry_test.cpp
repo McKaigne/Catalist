@@ -86,3 +86,25 @@ TEST_CASE("mergeImported refreshes totals and fills only what the user left empt
 	mine.status = WatchStatus::kWatching;
 	CHECK_FALSE(catalist::MergeImported(mine, imported).finish_date.has_value());
 }
+
+TEST_CASE("setCount lowering the total to the progress completes a watched title") {
+	auto done = catalist::SetCount(Watching(10, 12), CountField::kTotalUnits, 8, kToday);
+	CHECK(done.progress == 8);
+	CHECK(done.status == WatchStatus::kCompleted);
+	CHECK(FormatDate(done.finish_date) == "2026-10-20");
+	Entry paused = Watching(10, 12);
+	paused.status = WatchStatus::kOnHold;
+	CHECK(catalist::SetCount(paused, CountField::kTotalUnits, 8, kToday).status ==
+	      WatchStatus::kOnHold);
+}
+
+TEST_CASE("a finish date needs a completed title and comes after the start") {
+	Entry open = Watching(4, 12);
+	CHECK(catalist::DateRefusal(open, false, RequireDate("2026-02-01")).has_value());
+	CHECK_FALSE(catalist::DateRefusal(open, false, std::nullopt).has_value());
+	Entry done = catalist::SetStatus(open, WatchStatus::kCompleted, kToday);
+	CHECK_FALSE(catalist::DateRefusal(done, false, RequireDate("2026-02-01")).has_value());
+	CHECK(catalist::DateRefusal(done, false, RequireDate("2025-12-31")).has_value());
+	CHECK(catalist::DateRefusal(done, true, RequireDate("2026-10-21")).has_value());
+	CHECK_FALSE(catalist::DateRefusal(done, true, RequireDate("2026-10-20")).has_value());
+}

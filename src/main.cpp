@@ -13,13 +13,13 @@
 
 namespace {
 
-// Where the list is kept: catalist.csv in the build folder, or in the folder
-// Catalist is run from when that is gone.
+// Where the list is kept: catalist.csv in the project folder, or in the
+// folder Catalist is run from when that is gone.
 std::filesystem::path ListFile() {
 	// The tests point this at a temporary file, away from the real list.
 	if (const char* test_file = std::getenv("CATALIST_CSV"))
 		return test_file;
-	// An installed copy's build folder is gone: use the folder it is run from.
+	// CATALIST_HOME is the project folder, where CMake was run.
 	std::filesystem::path home = CATALIST_HOME;
 	std::error_code ignored;
 	if (not std::filesystem::is_directory(home, ignored))

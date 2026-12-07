@@ -29,9 +29,10 @@ std::vector<std::string> SplitRecords(std::string_view text);
 // The fields of a record, unquoted.
 std::vector<std::string> SplitFields(std::string_view record);
 
-// The title a row holds. Nothing for a row that is not exactly what
-// EncodeEntry writes, so a damaged file is reported instead of being saved
-// over.
+// The title a row holds. Nothing for a damaged row: the wrong number of
+// fields, no title, an unknown type, a status ParseStatus does not know, a
+// number or date that does not read, an id of 0 or a score over 10. A
+// damaged file is then reported instead of being saved over.
 std::optional<Entry> DecodeEntry(const std::vector<std::string>& fields);
 
 // A title as a row of the CSV file, its fields in kHeader's order.

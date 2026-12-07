@@ -1,8 +1,4 @@
-// The home screen and the main menu loop: 1 Anime, 2 Manga, 3 Import &
-// Export, 0 Exit.
-
 #include <algorithm>
-#include <format>
 
 #include "core/lists.hpp"
 #include "menu/common.hpp"
@@ -13,11 +9,6 @@ namespace catalist {
 
 namespace {
 
-// A count in bold, then its label.
-std::string Total(const App& app, size_t count, const char* label) {
-	return std::format("{} {}", Paint(std::to_string(count), kBold, app.color), label);
-}
-
 // The home screen: the logo, how many titles each list has and how many are
 // in progress.
 void DrawHome(App& app) {
@@ -25,12 +16,13 @@ void DrawHome(App& app) {
 	DrawLogo(app);
 	const auto& anime = app.db.GetEntries(MediaType::kAnime);
 	const auto& manga = app.db.GetEntries(MediaType::kManga);
-	size_t open = 0;
-	for (const auto* list : {&anime, &manga})
-		open += CountByStatus(*list, WatchStatus::kWatching) +
-		        CountByStatus(*list, WatchStatus::kRewatching);
-	std::cout << std::format("  {}    {}    {}\n", Total(app, anime.size(), "anime"),
-	                         Total(app, manga.size(), "manga"), Total(app, open, "in progress"))
+	size_t open = CountByStatus(anime, WatchStatus::kWatching) +
+	              CountByStatus(anime, WatchStatus::kRewatching) +
+	              CountByStatus(manga, WatchStatus::kWatching) +
+	              CountByStatus(manga, WatchStatus::kRewatching);
+	std::cout << "  " << Paint(std::to_string(anime.size()), kBold, app.color) << " anime    "
+	          << Paint(std::to_string(manga.size()), kBold, app.color) << " manga    "
+	          << Paint(std::to_string(open), kBold, app.color) << " in progress\n"
 	          << Rule(std::min(app.columns, 80), app.color) << "\n\n";
 	if (anime.empty() and manga.empty())
 		Note(app,

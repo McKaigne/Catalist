@@ -30,3 +30,4 @@ DerivePointerAlignment: false
 PointerAlignment: Left
 TabWidth: 4
 UseTab: ForIndentation
+DisableFormat: true

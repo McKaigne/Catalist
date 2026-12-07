@@ -1,5 +1,5 @@
 * Catalist
-A menu-driven anime and manga tracker for the console, written in *C++23*.
+A terminal watchlist tracker for anime and manga, written in *C++23*.
 Run it, choose a number, and press =0= to exit.
 
 

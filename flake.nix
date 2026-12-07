@@ -1,5 +1,5 @@
 {
-  description = "Catalist - menu-driven anime and manga tracker for the console (C++23)";
+  description = "Catalist - terminal watchlist tracker for anime and manga (C++23)";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -35,7 +35,7 @@
             cmakeFlags = [ "-DBUILD_TESTING=OFF" ];
 
             meta = {
-              description = "Menu-driven anime and manga tracker for the console";
+              description = "Terminal watchlist tracker for anime and manga";
               homepage = "https://github.com/McKaigne/Catalist";
               license = pkgs.lib.licenses.mit;
               platforms = pkgs.lib.platforms.linux;
